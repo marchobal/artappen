@@ -1,0 +1,1365 @@
+{
+ "om": {
+  "källa": "SLU Artdatabanken, Artportalen (Species Observation System), fynd med häckningskriterium 1–16 utom 10 och 14",
+  "år": "2021–2025",
+  "hämtat": "2026-11-30",
+  "metod": "5–95 % av fyndens datum, utvidgat till hela halvmånader. Se verktyg/hackningstid.py.",
+  "gjord": "Svenska djur: verktyg/hackningstid.py --alla (perioder för skyddade arter ur Artfakta/Wikipedia, med källa)"
+ },
+ "arter": {
+  "Acanthis flammea": {
+   "namn": "Gråsiska",
+   "latin": "Acanthis flammea",
+   "från": "04-16",
+   "till": "08-15"
+  },
+  "Accipiter nisus": {
+   "namn": "Sparvhök",
+   "latin": "Accipiter nisus",
+   "från": "05-01",
+   "till": "08-15"
+  },
+  "Acrocephalus arundinaceus": {
+   "namn": "Trastsångare",
+   "latin": "Acrocephalus arundinaceus",
+   "från": "05-01",
+   "till": "07-31"
+  },
+  "Acrocephalus palustris": {
+   "namn": "Kärrsångare",
+   "latin": "Acrocephalus palustris",
+   "från": "06-01",
+   "till": "08-15"
+  },
+  "Acrocephalus schoenobaenus": {
+   "namn": "Sävsångare",
+   "latin": "Acrocephalus schoenobaenus",
+   "från": "06-01",
+   "till": "08-15"
+  },
+  "Acrocephalus scirpaceus": {
+   "namn": "Rörsångare",
+   "latin": "Acrocephalus scirpaceus",
+   "från": "05-16",
+   "till": "08-15"
+  },
+  "Actitis hypoleucos": {
+   "namn": "Drillsnäppa",
+   "latin": "Actitis hypoleucos",
+   "från": "05-01",
+   "till": "07-31"
+  },
+  "Aegithalos caudatus": {
+   "namn": "Stjärtmes",
+   "latin": "Aegithalos caudatus",
+   "från": "03-16",
+   "till": "07-15"
+  },
+  "Aegolius funereus": {
+   "namn": "Pärluggla",
+   "latin": "Aegolius funereus",
+   "från": "03-01",
+   "till": "06-30"
+  },
+  "Alauda arvensis": {
+   "namn": "Sånglärka",
+   "latin": "Alauda arvensis",
+   "från": "04-16",
+   "till": "07-31"
+  },
+  "Alca torda": {
+   "namn": "Tordmule",
+   "latin": "Alca torda",
+   "från": "05-01",
+   "till": "07-31"
+  },
+  "Anas acuta": {
+   "namn": "Stjärtand",
+   "latin": "Anas acuta",
+   "från": "04-01",
+   "till": "08-15"
+  },
+  "Anas crecca": {
+   "namn": "Kricka",
+   "latin": "Anas crecca",
+   "från": "05-01",
+   "till": "07-31"
+  },
+  "Anas platyrhynchos": {
+   "namn": "Gräsand",
+   "latin": "Anas platyrhynchos",
+   "från": "05-01",
+   "till": "08-15"
+  },
+  "Anser anser": {
+   "namn": "Grågås",
+   "latin": "Anser anser",
+   "från": "04-01",
+   "till": "06-30"
+  },
+  "Anthus campestris": {
+   "namn": "Fältpiplärka",
+   "latin": "Anthus campestris",
+   "från": "05-16",
+   "till": "08-15"
+  },
+  "Anthus petrosus": {
+   "namn": "Skärpiplärka",
+   "latin": "Anthus petrosus",
+   "från": "05-01",
+   "till": "08-15"
+  },
+  "Anthus pratensis": {
+   "namn": "Ängspiplärka",
+   "latin": "Anthus pratensis",
+   "från": "05-01",
+   "till": "08-15"
+  },
+  "Anthus trivialis": {
+   "namn": "Trädpiplärka",
+   "latin": "Anthus trivialis",
+   "från": "05-16",
+   "till": "07-31"
+  },
+  "Apus apus": {
+   "namn": "Tornseglare",
+   "latin": "Apus apus",
+   "från": "05-16",
+   "till": "08-15"
+  },
+  "Aquila chrysaetos": {
+   "namn": "Kungsörn",
+   "latin": "Aquila chrysaetos",
+   "från": "03-01",
+   "till": "07-31",
+   "källa": "AF: ägg i mars–början av april, ungen flygfärdig mitten–slutet av juli"
+  },
+  "Ardea alba": {
+   "namn": "Ägretthäger",
+   "latin": "Ardea alba",
+   "från": "03-16",
+   "till": "08-15"
+  },
+  "Ardea cinerea": {
+   "namn": "Gråhäger",
+   "latin": "Ardea cinerea",
+   "från": "03-16",
+   "till": "07-15"
+  },
+  "Arenaria interpres": {
+   "namn": "Roskarl",
+   "latin": "Arenaria interpres",
+   "från": "05-01",
+   "till": "07-31"
+  },
+  "Asio flammeus": {
+   "namn": "Jorduggla",
+   "latin": "Asio flammeus",
+   "från": "04-16",
+   "till": "07-31",
+   "källa": "AF: häckningen börjar i slutet av april i söder, äggläggning mitten av maj–början av juni i norr"
+  },
+  "Asio otus": {
+   "namn": "Hornuggla",
+   "latin": "Asio otus",
+   "från": "05-01",
+   "till": "07-31"
+  },
+  "Astur gentilis": {
+   "namn": "Duvhök",
+   "latin": "Astur gentilis",
+   "från": "03-16",
+   "till": "08-31",
+   "källa": "AF: hänsyn vid aktiva bon 20 mars–20 augusti, ägg i slutet av april"
+  },
+  "Aythya ferina": {
+   "namn": "Brunand",
+   "latin": "Aythya ferina",
+   "från": "05-01",
+   "till": "08-15"
+  },
+  "Aythya fuligula": {
+   "namn": "Vigg",
+   "latin": "Aythya fuligula",
+   "från": "06-01",
+   "till": "08-15"
+  },
+  "Aythya marila": {
+   "namn": "Bergand",
+   "latin": "Aythya marila",
+   "från": "06-16",
+   "till": "08-31"
+  },
+  "Bombycilla garrulus": {
+   "namn": "Sidensvans",
+   "latin": "Bombycilla garrulus",
+   "från": "04-16",
+   "till": "08-31"
+  },
+  "Botaurus stellaris": {
+   "namn": "Rördrom",
+   "latin": "Botaurus stellaris",
+   "från": "04-16",
+   "till": "07-31"
+  },
+  "Branta canadensis": {
+   "namn": "Kanadagås",
+   "latin": "Branta canadensis",
+   "från": "04-16",
+   "till": "07-15"
+  },
+  "Branta leucopsis": {
+   "namn": "Vitkindad gås",
+   "latin": "Branta leucopsis",
+   "från": "05-01",
+   "till": "07-31"
+  },
+  "Bubo bubo": {
+   "namn": "Berguv",
+   "latin": "Bubo bubo",
+   "från": "03-16",
+   "till": "06-15"
+  },
+  "Bubo scandiacus": {
+   "namn": "Fjälluggla",
+   "latin": "Bubo scandiacus",
+   "från": "05-01",
+   "till": "08-15",
+   "källa": "SW: häckningen infaller i maj"
+  },
+  "Bucephala clangula": {
+   "namn": "Knipa",
+   "latin": "Bucephala clangula",
+   "från": "04-01",
+   "till": "07-15"
+  },
+  "Buteo buteo": {
+   "namn": "Ormvråk",
+   "latin": "Buteo buteo",
+   "från": "03-01",
+   "till": "08-15"
+  },
+  "Buteo lagopus": {
+   "namn": "Fjällvråk",
+   "latin": "Buteo lagopus",
+   "från": "05-01",
+   "till": "07-31",
+   "källa": "AF: äggläggning normalt i maj, nordflyttning till början av maj"
+  },
+  "Calcarius lapponicus": {
+   "namn": "Lappsparv",
+   "latin": "Calcarius lapponicus",
+   "från": "06-01",
+   "till": "07-31"
+  },
+  "Calidris alpina": {
+   "namn": "Kärrsnäppa",
+   "latin": "Calidris alpina",
+   "från": "04-16",
+   "till": "07-15"
+  },
+  "Calidris pugnax": {
+   "namn": "Brushane",
+   "latin": "Calidris pugnax",
+   "från": "05-01",
+   "till": "07-15"
+  },
+  "Caprimulgus europaeus": {
+   "namn": "Nattskärra",
+   "latin": "Caprimulgus europaeus",
+   "från": "05-16",
+   "till": "08-15"
+  },
+  "Carduelis carduelis": {
+   "namn": "Steglits",
+   "latin": "Carduelis carduelis",
+   "från": "04-16",
+   "till": "08-31"
+  },
+  "Carpodacus erythrinus": {
+   "namn": "Rosenfink",
+   "latin": "Carpodacus erythrinus",
+   "från": "05-16",
+   "till": "07-31"
+  },
+  "Cepphus grylle": {
+   "namn": "Tobisgrissla",
+   "latin": "Cepphus grylle",
+   "från": "04-16",
+   "till": "08-15"
+  },
+  "Certhia familiaris": {
+   "namn": "Trädkrypare",
+   "latin": "Certhia familiaris",
+   "från": "03-16",
+   "till": "07-15"
+  },
+  "Charadrius hiaticula": {
+   "namn": "Större strandpipare",
+   "latin": "Charadrius hiaticula",
+   "från": "04-16",
+   "till": "07-31"
+  },
+  "Chlidonias niger": {
+   "namn": "Svarttärna",
+   "latin": "Chlidonias niger",
+   "från": "05-16",
+   "till": "08-15"
+  },
+  "Chloris chloris": {
+   "namn": "Grönfink",
+   "latin": "Chloris chloris",
+   "från": "03-16",
+   "till": "08-15"
+  },
+  "Chroicocephalus ridibundus": {
+   "namn": "Skrattmås",
+   "latin": "Chroicocephalus ridibundus",
+   "från": "04-16",
+   "till": "07-31"
+  },
+  "Ciconia ciconia": {
+   "namn": "Vit stork",
+   "latin": "Ciconia ciconia",
+   "från": "03-01",
+   "till": "07-15"
+  },
+  "Cinclus cinclus": {
+   "namn": "Strömstare",
+   "latin": "Cinclus cinclus",
+   "från": "03-16",
+   "till": "07-31"
+  },
+  "Circus aeruginosus": {
+   "namn": "Brun kärrhök",
+   "latin": "Circus aeruginosus",
+   "från": "04-01",
+   "till": "08-15"
+  },
+  "Circus cyaneus": {
+   "namn": "Blå kärrhök",
+   "latin": "Circus cyaneus",
+   "från": "05-01",
+   "till": "07-31",
+   "källa": "AF: ägg i mitten–slutet av maj, åter i slutet av mars–april"
+  },
+  "Circus pygargus": {
+   "namn": "Ängshök",
+   "latin": "Circus pygargus",
+   "från": "05-16",
+   "till": "08-15",
+   "källa": "AF: ägg i genomsnitt 27 maj, återkommer slutet av april–maj, flyttar aug–sep"
+  },
+  "Clangula hyemalis": {
+   "namn": "Alfågel",
+   "latin": "Clangula hyemalis",
+   "från": "03-16",
+   "till": "08-15"
+  },
+  "Coccothraustes coccothraustes": {
+   "namn": "Stenknäck",
+   "latin": "Coccothraustes coccothraustes",
+   "från": "04-16",
+   "till": "08-15"
+  },
+  "Coloeus monedula": {
+   "namn": "Kaja",
+   "latin": "Coloeus monedula",
+   "från": "03-16",
+   "till": "10-15"
+  },
+  "Columba livia f. domestica": {
+   "namn": "Stadsduva",
+   "latin": "Columba livia f. domestica",
+   "från": "01-16",
+   "till": "09-15"
+  },
+  "Columba oenas": {
+   "namn": "Skogsduva",
+   "latin": "Columba oenas",
+   "från": "03-01",
+   "till": "07-31"
+  },
+  "Columba palumbus": {
+   "namn": "Ringduva",
+   "latin": "Columba palumbus",
+   "från": "03-16",
+   "till": "09-15"
+  },
+  "Corvus corax": {
+   "namn": "Korp",
+   "latin": "Corvus corax",
+   "från": "02-16",
+   "till": "07-15"
+  },
+  "Corvus corone": {
+   "namn": "Kråka",
+   "latin": "Corvus corone",
+   "från": "03-16",
+   "till": "07-15"
+  },
+  "Corvus frugilegus": {
+   "namn": "Råka",
+   "latin": "Corvus frugilegus",
+   "från": "03-01",
+   "till": "05-31"
+  },
+  "Coturnix coturnix": {
+   "namn": "Vaktel",
+   "latin": "Coturnix coturnix",
+   "från": "06-01",
+   "till": "08-31",
+   "källa": "AF: de flesta anländer i början av juni, de flesta bon funna i juli, många i augusti"
+  },
+  "Cuculus canorus": {
+   "namn": "Gök",
+   "latin": "Cuculus canorus",
+   "från": "05-01",
+   "till": "08-15"
+  },
+  "Curruca communis": {
+   "namn": "Törnsångare",
+   "latin": "Curruca communis",
+   "från": "05-16",
+   "till": "07-31"
+  },
+  "Curruca curruca": {
+   "namn": "Ärtsångare",
+   "latin": "Curruca curruca",
+   "från": "05-01",
+   "till": "07-31"
+  },
+  "Curruca nisoria": {
+   "namn": "Höksångare",
+   "latin": "Curruca nisoria",
+   "från": "05-16",
+   "till": "07-31"
+  },
+  "Cyanistes caeruleus": {
+   "namn": "Blåmes",
+   "latin": "Cyanistes caeruleus",
+   "från": "04-01",
+   "till": "07-15"
+  },
+  "Cygnus cygnus": {
+   "namn": "Sångsvan",
+   "latin": "Cygnus cygnus",
+   "från": "04-16",
+   "till": "08-31"
+  },
+  "Cygnus olor": {
+   "namn": "Knölsvan",
+   "latin": "Cygnus olor",
+   "från": "04-16",
+   "till": "08-31"
+  },
+  "Delichon urbicum": {
+   "namn": "Hussvala",
+   "latin": "Delichon urbicum",
+   "från": "05-01",
+   "till": "08-31"
+  },
+  "Dendrocopos major": {
+   "namn": "Större hackspett",
+   "latin": "Dendrocopos major",
+   "från": "04-01",
+   "till": "07-15"
+  },
+  "Dryobates minor": {
+   "namn": "Mindre hackspett",
+   "latin": "Dryobates minor",
+   "från": "03-16",
+   "till": "07-15"
+  },
+  "Dryocopus martius": {
+   "namn": "Spillkråka",
+   "latin": "Dryocopus martius",
+   "från": "02-16",
+   "till": "07-15"
+  },
+  "Emberiza calandra": {
+   "namn": "Kornsparv",
+   "latin": "Emberiza calandra",
+   "från": "05-16",
+   "till": "08-15"
+  },
+  "Emberiza citrinella": {
+   "namn": "Gulsparv",
+   "latin": "Emberiza citrinella",
+   "från": "04-16",
+   "till": "07-31"
+  },
+  "Emberiza rustica": {
+   "namn": "Videsparv",
+   "latin": "Emberiza rustica",
+   "från": "06-01",
+   "till": "07-31"
+  },
+  "Emberiza schoeniclus": {
+   "namn": "Sävsparv",
+   "latin": "Emberiza schoeniclus",
+   "från": "04-16",
+   "till": "07-31"
+  },
+  "Erithacus rubecula": {
+   "namn": "Rödhake",
+   "latin": "Erithacus rubecula",
+   "från": "04-16",
+   "till": "08-15"
+  },
+  "Eudromias morinellus": {
+   "namn": "Fjällpipare",
+   "latin": "Eudromias morinellus",
+   "från": "06-01",
+   "till": "07-31"
+  },
+  "Falco columbarius": {
+   "namn": "Stenfalk",
+   "latin": "Falco columbarius",
+   "från": "05-16",
+   "till": "07-31",
+   "källa": "SW: ägg i maj–juni, ruvning cirka en månad"
+  },
+  "Falco peregrinus": {
+   "namn": "Pilgrimsfalk",
+   "latin": "Falco peregrinus",
+   "från": "03-16",
+   "till": "07-31",
+   "källa": "AF: häckningstid mars–juli i södra, april–juli i mellersta och maj–juli i norra Sverige"
+  },
+  "Falco rusticolus": {
+   "namn": "Jaktfalk",
+   "latin": "Falco rusticolus",
+   "från": "03-01",
+   "till": "07-31",
+   "källa": "AF: parning i mars, ägg i början–mitten av april, ungarna lämnar boet midsommar–mitten av juli"
+  },
+  "Falco subbuteo": {
+   "namn": "Lärkfalk",
+   "latin": "Falco subbuteo",
+   "från": "06-01",
+   "till": "08-31",
+   "källa": "SW: ägg i juni, ruvning cirka fyra veckor"
+  },
+  "Falco tinnunculus": {
+   "namn": "Tornfalk",
+   "latin": "Falco tinnunculus",
+   "från": "04-01",
+   "till": "07-31"
+  },
+  "Ficedula albicollis": {
+   "namn": "Halsbandsflugsnappare",
+   "latin": "Ficedula albicollis",
+   "från": "05-01",
+   "till": "07-15"
+  },
+  "Ficedula hypoleuca": {
+   "namn": "Svartvit flugsnappare",
+   "latin": "Ficedula hypoleuca",
+   "från": "05-01",
+   "till": "07-15"
+  },
+  "Ficedula parva": {
+   "namn": "Mindre flugsnappare",
+   "latin": "Ficedula parva",
+   "från": "05-16",
+   "till": "07-31"
+  },
+  "Fringilla coelebs": {
+   "namn": "Bofink",
+   "latin": "Fringilla coelebs",
+   "från": "04-16",
+   "till": "07-31"
+  },
+  "Fringilla montifringilla": {
+   "namn": "Bergfink",
+   "latin": "Fringilla montifringilla",
+   "från": "05-16",
+   "till": "07-31"
+  },
+  "Fulica atra": {
+   "namn": "Sothöna",
+   "latin": "Fulica atra",
+   "från": "04-16",
+   "till": "07-31"
+  },
+  "Gallinago gallinago": {
+   "namn": "Enkelbeckasin",
+   "latin": "Gallinago gallinago",
+   "från": "04-01",
+   "till": "07-31"
+  },
+  "Gallinago media": {
+   "namn": "Dubbelbeckasin",
+   "latin": "Gallinago media",
+   "från": "05-01",
+   "till": "07-31"
+  },
+  "Gallinula chloropus": {
+   "namn": "Rörhöna",
+   "latin": "Gallinula chloropus",
+   "från": "05-01",
+   "till": "08-31"
+  },
+  "Garrulus glandarius": {
+   "namn": "Nötskrika",
+   "latin": "Garrulus glandarius",
+   "från": "03-16",
+   "till": "07-31"
+  },
+  "Gavia arctica": {
+   "namn": "Storlom",
+   "latin": "Gavia arctica",
+   "från": "05-16",
+   "till": "08-31"
+  },
+  "Glaucidium passerinum": {
+   "namn": "Sparvuggla",
+   "latin": "Glaucidium passerinum",
+   "från": "03-01",
+   "till": "07-31"
+  },
+  "Grus grus": {
+   "namn": "Trana",
+   "latin": "Grus grus",
+   "från": "04-01",
+   "till": "08-15"
+  },
+  "Gulosus aristotelis": {
+   "namn": "Toppskarv",
+   "latin": "Gulosus aristotelis",
+   "från": "03-16",
+   "till": "07-31"
+  },
+  "Haematopus ostralegus": {
+   "namn": "Strandskata",
+   "latin": "Haematopus ostralegus",
+   "från": "04-01",
+   "till": "07-15"
+  },
+  "Haliaeetus albicilla": {
+   "namn": "Havsörn",
+   "latin": "Haliaeetus albicilla",
+   "från": "03-01",
+   "till": "07-31",
+   "källa": "AF: äggläggning slutet av februari–mitten av april, ungarna flygga oftast i mitten av juli"
+  },
+  "Hippolais icterina": {
+   "namn": "Härmsångare",
+   "latin": "Hippolais icterina",
+   "från": "06-01",
+   "till": "08-15"
+  },
+  "Hirundo rustica": {
+   "namn": "Ladusvala",
+   "latin": "Hirundo rustica",
+   "från": "05-01",
+   "till": "08-31"
+  },
+  "Hydrocoloeus minutus": {
+   "namn": "Dvärgmås",
+   "latin": "Hydrocoloeus minutus",
+   "från": "05-16",
+   "till": "07-31"
+  },
+  "Hydroprogne caspia": {
+   "namn": "Skräntärna",
+   "latin": "Hydroprogne caspia",
+   "från": "05-01",
+   "till": "08-15"
+  },
+  "Jynx torquilla": {
+   "namn": "Göktyta",
+   "latin": "Jynx torquilla",
+   "från": "05-01",
+   "till": "07-15"
+  },
+  "Lagopus lagopus": {
+   "namn": "Dalripa",
+   "latin": "Lagopus lagopus",
+   "från": "06-01",
+   "till": "08-15"
+  },
+  "Lagopus muta": {
+   "namn": "Fjällripa",
+   "latin": "Lagopus muta",
+   "från": "06-16",
+   "till": "08-15"
+  },
+  "Lanius collurio": {
+   "namn": "Törnskata",
+   "latin": "Lanius collurio",
+   "från": "06-01",
+   "till": "08-15"
+  },
+  "Lanius excubitor": {
+   "namn": "Varfågel",
+   "latin": "Lanius excubitor",
+   "från": "05-16",
+   "till": "07-31"
+  },
+  "Larus argentatus": {
+   "namn": "Gråtrut",
+   "latin": "Larus argentatus",
+   "från": "04-16",
+   "till": "07-31"
+  },
+  "Larus canus": {
+   "namn": "Fiskmås",
+   "latin": "Larus canus",
+   "från": "05-01",
+   "till": "07-31"
+  },
+  "Larus fuscus": {
+   "namn": "Silltrut",
+   "latin": "Larus fuscus",
+   "från": "04-16",
+   "till": "08-15"
+  },
+  "Larus marinus": {
+   "namn": "Havstrut",
+   "latin": "Larus marinus",
+   "från": "04-16",
+   "till": "07-31"
+  },
+  "Limosa limosa": {
+   "namn": "Rödspov",
+   "latin": "Limosa limosa",
+   "från": "04-01",
+   "till": "07-15"
+  },
+  "Linaria cannabina": {
+   "namn": "Hämpling",
+   "latin": "Linaria cannabina",
+   "från": "04-16",
+   "till": "08-15"
+  },
+  "Lophophanes cristatus": {
+   "namn": "Tofsmes",
+   "latin": "Lophophanes cristatus",
+   "från": "03-16",
+   "till": "07-31"
+  },
+  "Loxia curvirostra": {
+   "namn": "Mindre korsnäbb",
+   "latin": "Loxia curvirostra",
+   "från": "02-01",
+   "till": "08-31"
+  },
+  "Loxia pytyopsittacus": {
+   "namn": "Större korsnäbb",
+   "latin": "Loxia pytyopsittacus",
+   "från": "02-01",
+   "till": "07-31"
+  },
+  "Lullula arborea": {
+   "namn": "Trädlärka",
+   "latin": "Lullula arborea",
+   "från": "04-01",
+   "till": "07-31"
+  },
+  "Luscinia luscinia": {
+   "namn": "Näktergal",
+   "latin": "Luscinia luscinia",
+   "från": "06-01",
+   "till": "07-31"
+  },
+  "Luscinia svecica": {
+   "namn": "Blåhake",
+   "latin": "Luscinia svecica",
+   "från": "05-16",
+   "till": "07-31"
+  },
+  "Lyrurus tetrix": {
+   "namn": "Orre",
+   "latin": "Lyrurus tetrix",
+   "från": "03-16",
+   "till": "07-31"
+  },
+  "Mareca penelope": {
+   "namn": "Bläsand",
+   "latin": "Mareca penelope",
+   "från": "05-16",
+   "till": "08-15"
+  },
+  "Mareca strepera": {
+   "namn": "Snatterand",
+   "latin": "Mareca strepera",
+   "från": "05-01",
+   "till": "08-15"
+  },
+  "Melanitta fusca": {
+   "namn": "Svärta",
+   "latin": "Melanitta fusca",
+   "från": "05-01",
+   "till": "08-31"
+  },
+  "Melanitta nigra": {
+   "namn": "Sjöorre",
+   "latin": "Melanitta nigra",
+   "från": "06-16",
+   "till": "08-31"
+  },
+  "Mergellus albellus": {
+   "namn": "Salskrake",
+   "latin": "Mergellus albellus",
+   "från": "02-16",
+   "till": "07-31"
+  },
+  "Mergus merganser": {
+   "namn": "Storskrake",
+   "latin": "Mergus merganser",
+   "från": "05-01",
+   "till": "08-15"
+  },
+  "Mergus serrator": {
+   "namn": "Småskrake",
+   "latin": "Mergus serrator",
+   "från": "05-01",
+   "till": "08-31"
+  },
+  "Milvus migrans": {
+   "namn": "Brun glada",
+   "latin": "Milvus migrans",
+   "från": "04-01",
+   "till": "07-31",
+   "källa": "AF: hänsyn vid boet 1 april–31 juli"
+  },
+  "Milvus milvus": {
+   "namn": "Röd glada",
+   "latin": "Milvus milvus",
+   "från": "04-01",
+   "till": "07-31",
+   "källa": "AF: ägg i april, flygga ungar från början av juli"
+  },
+  "Motacilla alba": {
+   "namn": "Sädesärla",
+   "latin": "Motacilla alba",
+   "från": "05-01",
+   "till": "07-31"
+  },
+  "Motacilla cinerea": {
+   "namn": "Forsärla",
+   "latin": "Motacilla cinerea",
+   "från": "04-16",
+   "till": "07-31"
+  },
+  "Motacilla flava": {
+   "namn": "Gulärla",
+   "latin": "Motacilla flava",
+   "från": "05-16",
+   "till": "07-31"
+  },
+  "Muscicapa striata": {
+   "namn": "Grå flugsnappare",
+   "latin": "Muscicapa striata",
+   "från": "05-16",
+   "till": "08-15"
+  },
+  "Nucifraga caryocatactes": {
+   "namn": "Nötkråka",
+   "latin": "Nucifraga caryocatactes",
+   "från": "04-01",
+   "till": "07-31"
+  },
+  "Numenius arquata": {
+   "namn": "Storspov",
+   "latin": "Numenius arquata",
+   "från": "04-16",
+   "till": "07-31"
+  },
+  "Numenius phaeopus": {
+   "namn": "Småspov",
+   "latin": "Numenius phaeopus",
+   "från": "05-16",
+   "till": "07-31"
+  },
+  "Oenanthe oenanthe": {
+   "namn": "Stenskvätta",
+   "latin": "Oenanthe oenanthe",
+   "från": "05-01",
+   "till": "07-31"
+  },
+  "Pandion haliaetus": {
+   "namn": "Fiskgjuse",
+   "latin": "Pandion haliaetus",
+   "från": "04-01",
+   "till": "08-31",
+   "källa": "AF: hänsyn vid bebodda bon 1 april–31 augusti"
+  },
+  "Panurus biarmicus": {
+   "namn": "Skäggmes",
+   "latin": "Panurus biarmicus",
+   "från": "04-16",
+   "till": "07-31"
+  },
+  "Parus major": {
+   "namn": "Talgoxe",
+   "latin": "Parus major",
+   "från": "04-16",
+   "till": "07-31"
+  },
+  "Passer domesticus": {
+   "namn": "Gråsparv",
+   "latin": "Passer domesticus",
+   "från": "04-01",
+   "till": "07-31"
+  },
+  "Passer montanus": {
+   "namn": "Pilfink",
+   "latin": "Passer montanus",
+   "från": "03-16",
+   "till": "07-31"
+  },
+  "Perdix perdix": {
+   "namn": "Rapphöna",
+   "latin": "Perdix perdix",
+   "från": "05-16",
+   "till": "08-31"
+  },
+  "Periparus ater": {
+   "namn": "Svartmes",
+   "latin": "Periparus ater",
+   "från": "04-01",
+   "till": "07-31"
+  },
+  "Perisoreus infaustus": {
+   "namn": "Lavskrika",
+   "latin": "Perisoreus infaustus",
+   "från": "03-16",
+   "till": "07-15"
+  },
+  "Pernis apivorus": {
+   "namn": "Bivråk",
+   "latin": "Pernis apivorus",
+   "från": "06-01",
+   "till": "08-31",
+   "källa": "AF: anländer andra halvan av maj–början av juni, ungarna flygga efter 40 dygn, flyttar i september"
+  },
+  "Phalacrocorax carbo": {
+   "namn": "Storskarv",
+   "latin": "Phalacrocorax carbo",
+   "från": "03-16",
+   "till": "07-15"
+  },
+  "Phalaropus lobatus": {
+   "namn": "Smalnäbbad simsnäppa",
+   "latin": "Phalaropus lobatus",
+   "från": "05-16",
+   "till": "07-31"
+  },
+  "Phasianus colchicus": {
+   "namn": "Fasan",
+   "latin": "Phasianus colchicus",
+   "från": "04-01",
+   "till": "09-15"
+  },
+  "Phoenicurus ochruros": {
+   "namn": "Svart rödstjärt",
+   "latin": "Phoenicurus ochruros",
+   "från": "04-16",
+   "till": "08-15"
+  },
+  "Phoenicurus phoenicurus": {
+   "namn": "Rödstjärt",
+   "latin": "Phoenicurus phoenicurus",
+   "från": "05-01",
+   "till": "07-31"
+  },
+  "Phylloscopus collybita": {
+   "namn": "Gransångare",
+   "latin": "Phylloscopus collybita",
+   "från": "04-16",
+   "till": "07-31"
+  },
+  "Phylloscopus sibilatrix": {
+   "namn": "Grönsångare",
+   "latin": "Phylloscopus sibilatrix",
+   "från": "05-01",
+   "till": "07-31"
+  },
+  "Phylloscopus trochilus": {
+   "namn": "Lövsångare",
+   "latin": "Phylloscopus trochilus",
+   "från": "05-01",
+   "till": "08-15"
+  },
+  "Pica pica": {
+   "namn": "Skata",
+   "latin": "Pica pica",
+   "från": "02-01",
+   "till": "07-15"
+  },
+  "Picoides tridactylus": {
+   "namn": "Tretåig hackspett",
+   "latin": "Picoides tridactylus",
+   "från": "04-16",
+   "till": "08-15"
+  },
+  "Picus canus": {
+   "namn": "Gråspett",
+   "latin": "Picus canus",
+   "från": "03-16",
+   "till": "07-31"
+  },
+  "Picus viridis": {
+   "namn": "Gröngöling",
+   "latin": "Picus viridis",
+   "från": "04-01",
+   "till": "08-15"
+  },
+  "Plectrophenax nivalis": {
+   "namn": "Snösparv",
+   "latin": "Plectrophenax nivalis",
+   "från": "06-01",
+   "till": "07-31"
+  },
+  "Pluvialis apricaria": {
+   "namn": "Ljungpipare",
+   "latin": "Pluvialis apricaria",
+   "från": "05-01",
+   "till": "08-15"
+  },
+  "Podiceps auritus": {
+   "namn": "Svarthakedopping",
+   "latin": "Podiceps auritus",
+   "från": "04-16",
+   "till": "08-15"
+  },
+  "Podiceps cristatus": {
+   "namn": "Skäggdopping",
+   "latin": "Podiceps cristatus",
+   "från": "04-01",
+   "till": "08-15"
+  },
+  "Podiceps grisegena": {
+   "namn": "Gråhakedopping",
+   "latin": "Podiceps grisegena",
+   "från": "04-01",
+   "till": "08-15"
+  },
+  "Podiceps nigricollis": {
+   "namn": "Svarthalsad dopping",
+   "latin": "Podiceps nigricollis",
+   "från": "04-01",
+   "till": "07-31"
+  },
+  "Poecile cinctus": {
+   "namn": "Lappmes",
+   "latin": "Poecile cinctus",
+   "från": "05-16",
+   "till": "07-15"
+  },
+  "Poecile montanus": {
+   "namn": "Talltita",
+   "latin": "Poecile montanus",
+   "från": "04-01",
+   "till": "08-15"
+  },
+  "Poecile palustris": {
+   "namn": "Entita",
+   "latin": "Poecile palustris",
+   "från": "04-01",
+   "till": "07-15"
+  },
+  "Prunella modularis": {
+   "namn": "Järnsparv",
+   "latin": "Prunella modularis",
+   "från": "04-16",
+   "till": "08-15"
+  },
+  "Pyrrhula pyrrhula": {
+   "namn": "Domherre",
+   "latin": "Pyrrhula pyrrhula",
+   "från": "03-16",
+   "till": "08-31"
+  },
+  "Rallus aquaticus": {
+   "namn": "Vattenrall",
+   "latin": "Rallus aquaticus",
+   "från": "05-16",
+   "till": "08-31"
+  },
+  "Recurvirostra avosetta": {
+   "namn": "Skärfläcka",
+   "latin": "Recurvirostra avosetta",
+   "från": "04-16",
+   "till": "07-31"
+  },
+  "Regulus ignicapilla": {
+   "namn": "Brandkronad kungsfågel",
+   "latin": "Regulus ignicapilla",
+   "från": "04-01",
+   "till": "07-31"
+  },
+  "Regulus regulus": {
+   "namn": "Kungsfågel",
+   "latin": "Regulus regulus",
+   "från": "04-01",
+   "till": "08-15"
+  },
+  "Riparia riparia": {
+   "namn": "Backsvala",
+   "latin": "Riparia riparia",
+   "från": "05-01",
+   "till": "08-15"
+  },
+  "Rissa tridactyla": {
+   "namn": "Tretåig mås",
+   "latin": "Rissa tridactyla",
+   "från": "04-16",
+   "till": "07-31"
+  },
+  "Saxicola rubetra": {
+   "namn": "Buskskvätta",
+   "latin": "Saxicola rubetra",
+   "från": "06-01",
+   "till": "08-15"
+  },
+  "Saxicola rubicola": {
+   "namn": "Svarthakad buskskvätta",
+   "latin": "Saxicola rubicola",
+   "från": "04-01",
+   "till": "08-31"
+  },
+  "Scolopax rusticola": {
+   "namn": "Morkulla",
+   "latin": "Scolopax rusticola",
+   "från": "04-01",
+   "till": "08-15"
+  },
+  "Sitta europaea": {
+   "namn": "Nötväcka",
+   "latin": "Sitta europaea",
+   "från": "03-16",
+   "till": "07-15"
+  },
+  "Somateria mollissima": {
+   "namn": "Ejder",
+   "latin": "Somateria mollissima",
+   "från": "04-16",
+   "till": "07-31"
+  },
+  "Spatula clypeata": {
+   "namn": "Skedand",
+   "latin": "Spatula clypeata",
+   "från": "04-16",
+   "till": "08-15"
+  },
+  "Spatula querquedula": {
+   "namn": "Årta",
+   "latin": "Spatula querquedula",
+   "från": "04-01",
+   "till": "07-31"
+  },
+  "Spinus spinus": {
+   "namn": "Grönsiska",
+   "latin": "Spinus spinus",
+   "från": "04-01",
+   "till": "08-15"
+  },
+  "Stercorarius longicaudus": {
+   "namn": "Fjällabb",
+   "latin": "Stercorarius longicaudus",
+   "från": "06-01",
+   "till": "08-15"
+  },
+  "Stercorarius parasiticus": {
+   "namn": "Kustlabb",
+   "latin": "Stercorarius parasiticus",
+   "från": "05-16",
+   "till": "08-15"
+  },
+  "Sterna hirundo": {
+   "namn": "Fisktärna",
+   "latin": "Sterna hirundo",
+   "från": "05-01",
+   "till": "08-15"
+  },
+  "Sterna paradisaea": {
+   "namn": "Silvertärna",
+   "latin": "Sterna paradisaea",
+   "från": "05-01",
+   "till": "07-31"
+  },
+  "Sternula albifrons": {
+   "namn": "Småtärna",
+   "latin": "Sternula albifrons",
+   "från": "05-01",
+   "till": "07-31"
+  },
+  "Streptopelia decaocto": {
+   "namn": "Turkduva",
+   "latin": "Streptopelia decaocto",
+   "från": "02-16",
+   "till": "08-31"
+  },
+  "Strix aluco": {
+   "namn": "Kattuggla",
+   "latin": "Strix aluco",
+   "från": "03-01",
+   "till": "07-31"
+  },
+  "Strix nebulosa": {
+   "namn": "Lappuggla",
+   "latin": "Strix nebulosa",
+   "från": "04-01",
+   "till": "07-15",
+   "källa": "AF: äggläggning andra veckan i april–mitten av maj"
+  },
+  "Strix uralensis": {
+   "namn": "Slaguggla",
+   "latin": "Strix uralensis",
+   "från": "03-16",
+   "till": "06-30",
+   "källa": "AF: ruvningen börjar slutet av mars–första halvan av april"
+  },
+  "Sturnus vulgaris": {
+   "namn": "Stare",
+   "latin": "Sturnus vulgaris",
+   "från": "04-01",
+   "till": "06-15"
+  },
+  "Surnia ulula": {
+   "namn": "Hökuggla",
+   "latin": "Surnia ulula",
+   "från": "03-01",
+   "till": "07-15",
+   "källa": "AF: häckningen börjar i mars, hänsyn vid boet 10 mars–10 juli"
+  },
+  "Sylvia atricapilla": {
+   "namn": "Svarthätta",
+   "latin": "Sylvia atricapilla",
+   "från": "05-01",
+   "till": "08-15"
+  },
+  "Sylvia borin": {
+   "namn": "Trädgårdssångare",
+   "latin": "Sylvia borin",
+   "från": "05-16",
+   "till": "08-15"
+  },
+  "Tachybaptus ruficollis": {
+   "namn": "Smådopping",
+   "latin": "Tachybaptus ruficollis",
+   "från": "05-01",
+   "till": "09-15"
+  },
+  "Tadorna tadorna": {
+   "namn": "Gravand",
+   "latin": "Tadorna tadorna",
+   "från": "05-01",
+   "till": "07-31"
+  },
+  "Tetrao urogallus": {
+   "namn": "Tjäder",
+   "latin": "Tetrao urogallus",
+   "från": "04-01",
+   "till": "07-31",
+   "källa": "AF: skydd vid lekplatsen 15 feb–15 jun; SW: leken i början av april, äggläggningen klar i mitten av maj, kycklingar i juni"
+  },
+  "Tetrastes bonasia": {
+   "namn": "Järpe",
+   "latin": "Tetrastes bonasia",
+   "från": "05-16",
+   "till": "08-31"
+  },
+  "Thalasseus sandvicensis": {
+   "namn": "Kentsk tärna",
+   "latin": "Thalasseus sandvicensis",
+   "från": "04-16",
+   "till": "07-31"
+  },
+  "Thinornis dubius": {
+   "namn": "Mindre strandpipare",
+   "latin": "Thinornis dubius",
+   "från": "04-16",
+   "till": "07-31"
+  },
+  "Tringa glareola": {
+   "namn": "Grönbena",
+   "latin": "Tringa glareola",
+   "från": "05-01",
+   "till": "07-15"
+  },
+  "Tringa nebularia": {
+   "namn": "Gluttsnäppa",
+   "latin": "Tringa nebularia",
+   "från": "05-01",
+   "till": "07-31"
+  },
+  "Tringa ochropus": {
+   "namn": "Skogssnäppa",
+   "latin": "Tringa ochropus",
+   "från": "04-01",
+   "till": "07-31"
+  },
+  "Tringa totanus": {
+   "namn": "Rödbena",
+   "latin": "Tringa totanus",
+   "från": "04-16",
+   "till": "07-31"
+  },
+  "Troglodytes troglodytes": {
+   "namn": "Gärdsmyg",
+   "latin": "Troglodytes troglodytes",
+   "från": "03-16",
+   "till": "08-31"
+  },
+  "Turdus iliacus": {
+   "namn": "Rödvingetrast",
+   "latin": "Turdus iliacus",
+   "från": "05-16",
+   "till": "07-31"
+  },
+  "Turdus merula": {
+   "namn": "Koltrast",
+   "latin": "Turdus merula",
+   "från": "04-01",
+   "till": "08-15"
+  },
+  "Turdus philomelos": {
+   "namn": "Taltrast",
+   "latin": "Turdus philomelos",
+   "från": "05-01",
+   "till": "07-31"
+  },
+  "Turdus pilaris": {
+   "namn": "Björktrast",
+   "latin": "Turdus pilaris",
+   "från": "04-16",
+   "till": "07-15"
+  },
+  "Turdus torquatus": {
+   "namn": "Ringtrast",
+   "latin": "Turdus torquatus",
+   "från": "06-01",
+   "till": "07-31"
+  },
+  "Turdus viscivorus": {
+   "namn": "Dubbeltrast",
+   "latin": "Turdus viscivorus",
+   "från": "04-16",
+   "till": "07-31"
+  },
+  "Tyto alba": {
+   "namn": "Tornuggla",
+   "latin": "Tyto alba",
+   "från": "04-16",
+   "till": "08-15",
+   "källa": "AF: ägg i slutet av april eller början av maj"
+  },
+  "Uria aalge": {
+   "namn": "Sillgrissla",
+   "latin": "Uria aalge",
+   "från": "05-01",
+   "till": "07-31"
+  },
+  "Vanellus vanellus": {
+   "namn": "Tofsvipa",
+   "latin": "Vanellus vanellus",
+   "från": "04-16",
+   "till": "07-15"
+  }
+ }
+}

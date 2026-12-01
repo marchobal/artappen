@@ -111,6 +111,8 @@
              box-shadow: 0 1px 5px rgba(0,0,0,.25); max-width: 260px; }
   .maphint b { color: var(--sel); }
   .maphint button { margin-left: 6px; padding: 0 6px; font-size: 12px; }
+  .maphint .hackbtn { padding: 1px 8px; border-radius: 999px; }
+  .maphint .hackbtn.on { background: var(--sel); border-color: var(--sel); color: #fff; }
   .leaflet-bar a { background: var(--card); color: var(--text); border-color: var(--line); }
   .leaflet-container { font: inherit; }
   .basemap { filter: grayscale(1) brightness(1.06) contrast(.82); }
@@ -1663,8 +1665,14 @@ async function showSelection(fit) {
   if (!selected || !at) return;
   const my = ++selSeq;
   showHint(`<b>${esc(selected.name)}</b> · hämtar…`);
+  // Bara häckningstiden: hela månader hämtas från GBIF, sedan sållas fynden på datum.
+  // Med ett kort tidsintervall (7 dagar …) används de senaste fem åren i stället.
+  const per = hackningstid(selected.key), hack = baraHackning && per;
+  const nu = new Date().getFullYear();
+  const hackParam = () => (filter.days ? `&year=${nu - 4},${nu}` : (filter.from || filter.to) ? `&year=${filter.from ?? '*'},${filter.to ?? '*'}` : '')
+    + `&month=${+per.från.slice(0, 2)},${+per.till.slice(0, 2)}`;
   const base = `${OCC}?datasetKey=${DATASET}&speciesKey=${selected.key}` +
-    `&geoDistance=${at.lat},${at.lon},${radiusKm()}km${yearParam()}&hasCoordinate=true&limit=300`;
+    `&geoDistance=${at.lat},${at.lon},${radiusKm()}km${hack ? hackParam() : yearParam()}&hasCoordinate=true&limit=300`;
   let recs = [], total = 0;
   try {
     for (let off = 0; off < 1500; off += 300) {
@@ -1674,6 +1682,11 @@ async function showSelection(fit) {
       if (d.endOfRecords) break;
     }
   } catch (e) { showHint(`<b>${esc(selected.name)}</b> · kunde inte hämta`); return; }
+  if (hack) {
+    const fore = recs.length;
+    recs = recs.filter(r => { const md = (r.eventDate || '').slice(5, 10); return md && md >= per.från && md <= per.till; });
+    total = Math.max(recs.length, Math.round(total * (fore ? recs.length / fore : 1)));
+  }
   selLayer.clearLayers();
   obsLayer.setOpacity(0.12);
   const color = css('--sel');
@@ -1699,8 +1712,13 @@ async function showSelection(fit) {
     m.addTo(selLayer);
   }
   const shown = recs.length < total ? `${fmtN(recs.length)} av ${fmtN(total)}` : fmtN(total);
-  showHint(`<b>${esc(selected.name)}</b> · ${shown} obs.<button title="Avmarkera">✕</button>`);
-  hint.getContainer().querySelector('button').onclick = () => clearSelection();
+  const hackText = hack ? ` under häckningstiden, ${datumText(per.från)}–${datumText(per.till)}${filter.days ? ', senaste 5 åren' : ''}` : '';
+  showHint(`<b>${esc(selected.name)}</b> · ${hack && recs.length < total ? 'ca ' : ''}${shown} obs.${hackText}` +
+    (per ? `<button class="hackbtn${hack ? ' on' : ''}" title="${hack ? 'Visa fynden från den valda tiden' : 'Visa bara fynd från häckningstiden'}">Häckningstid</button>` : '') +
+    `<button class="avmarkera" title="Avmarkera">✕</button>`);
+  hint.getContainer().querySelector('.avmarkera').onclick = () => clearSelection();
+  const hb = hint.getContainer().querySelector('.hackbtn');
+  if (hb) hb.onclick = () => { baraHackning = !baraHackning; showSelection(false); };
   selBounds = recs.length ? L.latLngBounds(recs.map(r => [r.decimalLatitude, r.decimalLongitude])) : null;
   selBoundsKey = selected.key;
   if (fit || pendingFit) { pendingFit = false; fitSelection(); }
@@ -2606,6 +2624,23 @@ const rarityReady = fetch('data/raritet.json').then(r => r.ok ? r.json() : null)
 // Raritetskommitténs katalog (data/rk.json, tools/rk_katalog.py): fåglar som är så ovanliga i Sverige att varje fynd granskas.
 // Arter som Rk slutat granska ("slutat") har blivit för vanliga, och kategori D/E är troliga rymlingar.
 let rk = {};
+// Häckningstid per fågelart (data/hackningstid.json, räknad i Svenska djur: verktyg/hackningstid.py).
+// Bokens utbredningskartor visar var fågeln häckar; en markerad fågel kan visas med bara fynd från häckningstiden.
+let hackning = null;
+fetch('data/hackningstid.json').then(r => r.ok ? r.json() : null).then(d => {
+  if (!d) return;
+  hackning = { lat: {}, sv: {} };
+  for (const a of Object.values(d.arter)) { hackning.lat[a.latin] = a; hackning.sv[a.namn.toLowerCase()] = a; }
+  if (selected) showSelection(false);
+}).catch(() => {});
+const MANAD = ['januari', 'februari', 'mars', 'april', 'maj', 'juni', 'juli', 'augusti', 'september', 'oktober', 'november', 'december'];
+const datumText = md => `${+md.slice(3)} ${MANAD[+md.slice(0, 2) - 1]}`;
+function hackningstid(key) {
+  if (!hackning || filter.group !== 'birds') return null;
+  const n = names[key] || {};
+  return hackning.lat[(n.sci || '').split(' ').slice(0, 2).join(' ')] || hackning.sv[(n.swe || '').toLowerCase()] || null;
+}
+let baraHackning = false;
 const rkReady = fetch('data/rk.json').then(r => r.ok ? r.json() : null).then(d => { if (d) rk = d.arter; }).catch(() => {});
 // Skydd mot felkopplade namn: en art som hittats i var fjärde kommun på tio år är ingen raritet.
 const isRkRarity = key => { const a = rk[key]; return !!a && !a.slutat && a.kat !== 'D' && a.kat !== 'E' && !(rarity?.[key]?.share > 0.25); };
