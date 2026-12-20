@@ -27,3 +27,24 @@ self.addEventListener('fetch', e => {
       .catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match('./')))
   );
 });
+
+// ---- Notiser om favoriter (skickas av worker/notiser.js) ----
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data.json(); } catch {}
+  e.waitUntil(self.registration.showNotification(d.title || 'Artappen', {
+    body: d.body || '', tag: d.tag, renotify: !!d.tag && !d.tyst, silent: !!d.tyst, icon: 'icon-192.png', lang: 'sv', data: { url: d.url || './' },
+  }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  // bara adresser inom appen
+  const u = new URL(e.notification.data?.url || './', self.registration.scope);
+  const url = u.href.startsWith(self.registration.scope) ? u.href : self.registration.scope;
+  e.waitUntil((async () => {
+    const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const w = wins.find(c => new URL(c.url).pathname === new URL(self.registration.scope).pathname);
+    if (!w) return self.clients.openWindow(url);
+    await w.focus().catch(() => {});
+    w.postMessage({ visa: new URL(url).hash });
+  })());
+});

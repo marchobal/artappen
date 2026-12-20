@@ -108,7 +108,7 @@
   .mapseg .tripbtn { color: var(--trip); font-weight: 600; padding: 7px 12px; font-size: .85rem; }
   .mapseg .tripbtn.stop { background: var(--trip); color: #fff; }
   .maphint { background: var(--card); color: var(--text); border-radius: 8px; padding: 5px 10px; font-size: 12.5px;
-             box-shadow: 0 1px 5px rgba(0,0,0,.25); max-width: 260px; }
+             box-shadow: 0 1px 5px rgba(0,0,0,.25); max-width: 330px; }
   .maphint b { color: var(--sel); }
   .maphint button { margin-left: 6px; padding: 0 6px; font-size: 12px; }
   .maphint .hackbtn { padding: 1px 8px; border-radius: 999px; }
@@ -158,6 +158,54 @@
   .badge.new { background: transparent; color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
   .badge.ssp { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1px var(--muted); cursor: help; }
   .empty { color: var(--muted); font-size: .9rem; margin: 4px 0; }
+  /* Sökfältet och snabbvalen under kartan */
+  .findbar { display: grid; gap: 8px; margin-bottom: 12px; }
+  .findrow { display: flex; align-items: center; gap: 8px; }
+  .findrow .back { flex: none; padding: 8px 12px; font-size: .88rem; color: var(--accent); white-space: nowrap; }
+  .findrow .infobtn { width: 28px; height: 28px; font-size: 15px; line-height: 26px; }
+  .favbtn { flex: none; width: 32px; height: 32px; padding: 0; border: 0; background: none; font-size: 24px; line-height: 30px; color: var(--muted); vertical-align: -2px; }
+  .favbtn.on { color: #e8a200; }
+  .bellbtn { flex: none; width: 34px; height: 34px; padding: 6px; border: 0; background: none; color: var(--muted); }
+  .bellbtn svg { display: block; width: 22px; height: 22px; }
+  .bellbtn.on { color: var(--accent); } .bellbtn.on svg path:first-child { fill: currentColor; }
+  .notform { display: grid; gap: 12px; margin-top: 14px; }
+  .notform label { font-size: .85rem; color: var(--muted); }
+  .notform .plats { display: flex; gap: 8px; margin-top: 4px; }
+  .notform input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
+  .notform .seg { display: flex; } .notform .seg button { flex: 1; }
+  .notform .hits { display: grid; gap: 4px; } .notform .hits:empty { display: none; }
+  .notform .hits button { text-align: left; font-size: .88rem; }
+  .notform .msg { font-size: .88rem; margin: 0; } .notform .msg:empty { display: none; }
+  .favcard { margin-bottom: 12px; }
+  .favcard[hidden] { display: none; }
+  .findbar [hidden] { display: none !important; }
+  .spsearch { position: relative; flex: 1; min-width: 0; }
+  .spsearch input { width: 100%; font: inherit; font-size: 16px; padding: 7px 12px; border-radius: 10px; border: 1px solid var(--line);
+                    background: var(--bg); color: var(--text); outline: none; }
+  .spsearch input:focus { border-color: var(--accent); }
+  .spsearch input.chosen { font-weight: 700; color: var(--sel); }
+  .spsug { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 20; background: var(--card); border: 1px solid var(--line);
+           border-radius: 12px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+  .listcard .spsug li { margin: 0; padding: 8px 12px; border-radius: 0; }
+  .listcard .spsug li.on, .listcard .spsug li:hover { background: var(--bg); box-shadow: none; }
+  .spsug li small { color: var(--muted); font-style: italic; margin-left: 6px; }
+  .findbar .seg { display: flex; }
+  .findbar .seg button { flex: 1 1 0; padding: 7px 2px; font-size: .85rem; white-space: nowrap; }
+  body.finds .listhead { display: none; }
+  /* Fynden för vald art */
+  .findsec + .findsec { margin-top: 18px; }
+  .findsec h3 { text-transform: none; letter-spacing: 0; font-size: .95rem; color: var(--text); margin: 0 0 6px 2px; }
+  .findsec h3 small { display: block; font-weight: 400; font-size: .82rem; color: var(--muted); }
+  .listcard .findsec li { align-items: flex-start; gap: 10px; padding: 7px 4px; margin: 0; border-radius: 0; border-top: 1px solid var(--line); }
+  .listcard .findsec li:hover { box-shadow: none; background: var(--bg); }
+  .listcard .findsec li.on { background: color-mix(in srgb, var(--sel) 12%, var(--card)); }
+  .findsec li .day { flex: none; width: 5.4em; font-size: .85rem; font-variant-numeric: tabular-nums; }
+  .findsec li .day.new { color: var(--accent); font-weight: 600; }
+  .findsec li .nm { line-height: 1.3; }
+  .findsec li .nm small { display: block; color: var(--muted); font-size: .78rem; overflow: hidden; text-overflow: ellipsis; }
+  @media (min-width: 900px) { .findbar #selKm { display: none; } }
+  /* mobil: med en vald art räcker snabbvalen under kartan */
+  @media (max-width: 899px) { body.finds .controls { display: none; } body.finds .listcard { min-height: 100vh; } }
   .more { display: block; width: 100%; margin-top: 8px; padding: 7px; font-size: .88rem; color: var(--accent);
           background: transparent; border: 1px dashed var(--line); }
 
@@ -265,7 +313,7 @@
     .bottomrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
     .chartcard, .tripcard { height: 206px; }
     body:not(.tripview) .bottomrow { display: none; }
-    .listhead { position: sticky; top: -14px; background: var(--card); margin: -14px -14px 8px; padding: 12px 16px 8px; z-index: 2; }
+    .listhead { position: sticky; top: -14px; background: var(--card); margin: 0 -14px 8px; padding: 2px 16px 8px; z-index: 2; }
     .tripcard { overflow-y: auto; }
     #chart { height: 130px; }
     .right { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
@@ -531,6 +579,7 @@
   <!-- Startsidan -->
   <section class="page-home" id="pageHome">
     <a class="tripnow" id="tripNow" href="#utforska" hidden>Resan pågår · visa resan</a>
+    <section class="card homecard favcard" id="favCard" hidden><h2>Dina favoriter <small id="favSub"></small></h2><ol class="rlist" id="favList"></ol></section>
     <div class="homegrid">
       <section class="card featured" id="featured"><div class="fbody"><div class="kicker">Utvalt nära dig</div><p class="muted">Söker din position…</p></div></section>
       <section class="card homecard"><h2>Ovanligast nära dig <small>senaste 30 dagarna</small></h2><ol class="rlist" id="rareList"><li class="muted">…</li></ol></section>
@@ -640,6 +689,22 @@
 
     <div class="right">
     <section class="card listcard">
+      <div class="findbar">
+        <div class="findrow">
+          <button class="back" id="selBack" hidden>‹ Alla arter</button>
+          <div class="spsearch">
+            <input id="spInput" type="text" placeholder="Sök art" aria-label="Sök art" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"
+                   role="combobox" aria-expanded="false" aria-controls="spSug" aria-autocomplete="list">
+            <ol class="spsug" id="spSug" role="listbox" hidden></ol>
+          </div>
+          <button class="favbtn" id="selFav" hidden></button>
+          <button class="infobtn" id="selInfo" title="Om arten" aria-label="Om arten" hidden>i</button>
+        </div>
+        <div class="seg radiusseg" id="selKm" role="group" aria-label="Avstånd" hidden></div>
+        <div class="seg" id="selDays" role="group" aria-label="Tid" hidden>
+          <button data-days="7">7 dagar</button><button data-days="30">30 dagar</button><button data-days="90">3 mån</button><button data-days="365">1 år</button><button data-days="0">Alla år</button>
+        </div>
+      </div>
       <div class="listhead"><h2><span id="countLabel">Arter i närheten</span> <span id="count"></span></h2><span id="obsCount"></span><span id="status">Söker din position…</span></div>
       <div id="list"><p class="empty">Inga data ännu.</p></div>
     </section>
@@ -734,8 +799,8 @@ const grp = () => GROUPS[filter.group];
 const seasonMonths = () => { const m = new Date().getMonth(); return [m - 1, m, m + 1].map(x => (x + 12) % 12 + 1); };
 const seasonText = () => { const ms = seasonMonths(); return `${MON[ms[0] - 1]}–${MON[ms[2] - 1]}`; };
 // Ett kort tidsintervall (senaste 7, 30 eller 90 dagarna) gäller i stället för år och årstid.
-const DAYS_TEXT = { 7: 'senaste 7 dagarna', 14: 'senaste 14 dagarna', 30: 'senaste 30 dagarna', 90: 'senaste 3 månaderna' };
-const DAYS_SHORT = { 7: '7 dagar', 14: '14 dagar', 30: '30 dagar', 90: '3 mån' };
+const DAYS_TEXT = { 7: 'senaste 7 dagarna', 14: 'senaste 14 dagarna', 30: 'senaste 30 dagarna', 90: 'senaste 3 månaderna', 365: 'senaste året' };
+const DAYS_SHORT = { 7: '7 dagar', 14: '14 dagar', 30: '30 dagar', 90: '3 mån', 365: '1 år' };
 const yearId = () => (filter.days ? `d${filter.days}` : `${filter.from ?? ''}-${filter.to ?? ''}${filter.season ? '-s' + seasonMonths().join('.') : ''}`)
   + (radiusKm() !== 5 ? `-k${radiusKm()}` : '');
 const yearParam = () => filter.days
@@ -955,6 +1020,7 @@ function syncLabels() {
 async function renderCurrent() {
   const my = ++renderSeq;
   syncLabels();
+  if (selected) { showSelection(false); return; }   // en vald art: dess fynd i stället för artlistan
   const r = viewRes();
   if (!r || r.yr !== yearId()) {
     $('count').textContent = ''; $('obsCount').textContent = '';
@@ -991,7 +1057,6 @@ async function renderCurrent() {
   if (my !== renderSeq) return;
   renderList(items());
   done();
-  if (selected) showSelection(false);
   if (!latest) return;
   await latest.done;
   if (my === renderSeq) renderList(items());
@@ -1145,7 +1210,6 @@ function speciesRow(it, max) {
   li.append(fill, name, cnt, ib);
   li.dataset.key = it.key;
   li.title = `${it.sci ? it.sci + ' · ' : ''}tryck för att visa observationerna på kartan`;
-  if (String(it.key) === String(selected?.key)) li.classList.add('sel');
   li.onclick = () => selectSpecies(it);
   return li;
 }
@@ -1367,7 +1431,7 @@ async function openInfo(it) {
     th ? `<b class="badge ${th.code.toLowerCase()}">${th.code}</b> ${th.sv} enligt Rödlistan 2025` : '',
     sub ? `<b class="badge ${THREAT[sub.st].code.toLowerCase()}">${THREAT[sub.st].code}</b> gäller underarten ${esc(sub.ssp)}` : '',
   ].filter(Boolean);
-  const head = `<h2 id="infoTitle">${esc(name)}</h2>${it.sci ? `<div class="info-sci">${esc(it.sci)}</div>` : ''}` +
+  const head = `<h2 id="infoTitle">${esc(name)} ${favButton(it.key)}</h2>${it.sci ? `<div class="info-sci">${esc(it.sci)}</div>` : ''}` +
     (facts.length ? `<div class="info-facts">${facts.map(f => `<span>${f}</span>`).join('')}</div>` : '') +
     (status.length ? `<div class="info-status">${status.map(f => `<div>${f}</div>`).join('')}</div>` : '');
   const mapBtn = it.showAt ? `<button class="primary" id="infoShow">Visa var den sågs</button>`
@@ -1397,7 +1461,7 @@ async function openInfo(it) {
     `<div class="pal-credit">Färgschema och pixelfigur ur foto av <a href="${esc(pal.credit.page)}" target="_blank" rel="noopener">${esc(pal.credit.artist)}</a>` +
     ` · ${esc(pal.credit.license)}</div>` : '';
   $('infoBody').innerHTML = img + head + palBlock + text + (links ? `<div class="info-links">${links}</div>` : '');
-  $('infoMap')?.addEventListener('click', () => { closeInfo(); if (String(selected?.key) !== String(it.key)) selectSpecies(it); else scrollToMap(); });
+  $('infoMap')?.addEventListener('click', () => { closeInfo(); selectSpecies(it); });
   $('infoShow')?.addEventListener('click', () => { closeInfo(); showSpeciesOnMap(it); });
 }
 
@@ -1453,7 +1517,7 @@ if (touchOnly) {
 map.attributionControl.setPrefix(false);
 // OpenStreetMap, tonad till gråskala (se .basemap i CSS) så att observationerna och resan syns bättre.
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  maxZoom: 19, className: 'basemap', attribution: '© OpenStreetMap · Data: GBIF/Artportalen'
+  maxZoom: 19, className: 'basemap', attribution: '© OpenStreetMap · Data: SLU Artdatabanken, GBIF'
 }).addTo(map);
 const obsUrl = () => `https://api.gbif.org/v2/map/occurrence/adhoc/{z}/{x}/{y}@1x.png?datasetKey=${DATASET}${taxonParam(grp())}${yearParam()}&style=classic.poly&bin=hex&hexPerTile=30&srs=EPSG:3857`;
 const OBS_OPACITY = 0.35;
@@ -1488,7 +1552,21 @@ const exploreCircle = L.circle([0, 0], { radius: radiusKm() * 1000, color: css('
 const exploreDot = L.circleMarker([0, 0], { radius: 7, color: '#fff', weight: 2.5, fillColor: css('--explore'), fillOpacity: 1, interactive: false });
 const rejectCircle = L.circle([0, 0], { radius: 1, color: '#888', weight: 1, dashArray: '4 4', fillOpacity: 0.04, interactive: false });
 let follow = true, centered = false;
-map.on('dragstart', () => { follow = false; });
+// Kartan följer bara ens position tills man själv flyttar eller zoomar den; ◎ slår på det igen.
+// Under en resa får man zooma med knapparna eller hjulet och ändå fortsätta följa med.
+function letGo(e) {
+  selHold = false;
+  if (!tripOn || e?.type === 'dragstart' || e?.type === 'touchstart') follow = false;
+}
+map.on('dragstart', letGo);
+{
+  const box = map.getContainer();
+  const on = (t, f) => box.addEventListener(t, f, { passive: true, capture: true });
+  on('wheel', letGo); on('dblclick', letGo);
+  on('touchstart', e => { if (e.touches.length > 1) letGo(e); });
+  on('click', e => { if (e.target.closest('.leaflet-control-zoom')) letGo(e); });
+  on('keydown', e => { if (/^(Arrow|[+=-]$)/.test(e.key)) letGo(e); });
+}
 
 // Resläge uppe till höger på kartan (startar och avslutar en resa)
 const modeCtl = L.control({ position: 'topright' });
@@ -1502,14 +1580,16 @@ modeCtl.addTo(map);
 
 // Radien: en knapprad under tidsknapparna
 $('radiusSeg').innerHTML = RADII.map(k => `<button data-km="${k}">${k} km</button>`).join('');
-$('radiusSeg').onclick = e => { const b = e.target.closest('button'); if (b) setRadius(+b.dataset.km); };
+$('selKm').innerHTML = $('radiusSeg').innerHTML;
+$('selKm').onclick = $('radiusSeg').onclick = e => { const b = e.target.closest('button'); if (b) setRadius(+b.dataset.km); };
 function setRadius(km) {
   if (km === radiusKm()) return;
   filter.km = km;
   radiusCircle.setRadius(km * 1000); exploreCircle.setRadius(km * 1000);
+  // en vald art och kartan någon annanstans: avståndet gäller runt kartans mitt
+  if (selected && selView() === 'map') map.fitBounds(map.getCenter().toBounds(km * 2000), { animate: false });
+  else fitView();
   applyFilter();
-  fitView();
-  if (selected) showSelection(false);
 }
 
 // Knapp under zoom: centrera på det som visas
@@ -1518,7 +1598,7 @@ recenter.onAdd = () => {
   const d = L.DomUtil.create('div', 'leaflet-bar');
   d.innerHTML = '<a href="#" title="Till min position" role="button" style="font-size:16px">◎</a>';
   L.DomEvent.disableClickPropagation(d);
-  d.firstChild.onclick = e => { e.preventDefault(); if (pos && mode !== 'gps') setMode('gps'); else fitView(); updateHereBtn(); };
+  d.firstChild.onclick = e => { e.preventDefault(); selHold = false; if (pos && mode !== 'gps') setMode('gps'); else fitView(); updateHereBtn(); };
   return d;
 };
 recenter.addTo(map);
@@ -1575,22 +1655,22 @@ const searchCenter = () => mode === 'explore' && exploreAt ? exploreAt : pos ? {
 function updateHereBtn() {
   const c = map.getCenter(), at = searchCenter();
   // dold under resan, och så länge kartans mitt ligger inom en tredjedel av cirkeln
-  hereBtn.hidden = tripOn || popOpen || (at && distKm(at, { lat: c.lat, lon: c.lng }) < Math.max(0.3, radiusKm() / 3));
+  hereBtn.hidden = tripOn || popOpen || !!selected || (at && distKm(at, { lat: c.lat, lon: c.lng }) < Math.max(0.3, radiusKm() / 3));
 }
 map.on('moveend', updateHereBtn);
 // medan en punkts ruta är öppen göms knappen, så att den inte skymmer rutan
 let popOpen = false;
 map.on('popupopen', () => { popOpen = true; hereBtn.hidden = true; });
 map.on('popupclose', () => { popOpen = false; updateHereBtn(); });
-hereBtn.onclick = () => {
+hereBtn.onclick = exploreHere;
+function exploreHere() {
   const c = map.getCenter();
   exploreAt = { lat: c.lat, lon: c.lng };
   exploreDot.setLatLng(c); exploreCircle.setLatLng(c);
   if (mode !== 'explore') setMode('explore', false); else { exploreDot.addTo(map); exploreCircle.addTo(map); }
-  if (selected) showSelection(false);
   exploreFetch();
   hereBtn.hidden = true;
-};
+}
 
 function drawTrack() { trackLine.setLatLngs(track.map(p => [p.lat, p.lon])); }
 
@@ -1602,29 +1682,57 @@ function showPosition(p) {
   if (mode !== 'gps') return;
   radiusCircle.addTo(map);
   if (!centered) { fitRing(...ll); centered = true; }
-  else if (follow) map.panTo(ll);
+  else if (follow && !selected) map.panTo(ll);
 }
 
 // ---- Markerad art: visa dess observationer på kartan ----
 let selected = null, selSeq = 0;
 const selLayer = L.layerGroup().addTo(map);
+const selMarkers = new Map();      // fyndets id → punkten på kartan
+let selHold = false;               // listan står still när man valt ett fynd i den, tills man själv rör kartan
 
-function markRows() {
-  document.querySelectorAll('#list li[data-key]').forEach(li => li.classList.toggle('sel', li.dataset.key === String(selected?.key)));
+// Fälten under kartan: artens namn i sökfältet, och snabbvalen för avstånd och tid
+function syncFindbar() {
+  const on = !!selected;
+  document.body.classList.toggle('finds', on);
+  for (const id of ['selBack', 'selInfo', 'selFav', 'selKm', 'selDays']) $(id).hidden = !on;
+  if (on) syncFav($('selFav'), selected.key);
+  const inp = $('spInput');
+  if (document.activeElement !== inp) inp.value = on ? selected.name : '';
+  inp.classList.toggle('chosen', on);
+  document.querySelectorAll('#selDays button').forEach(b => b.classList.toggle('on',
+    +b.dataset.days ? +b.dataset.days === filter.days : !filter.days && !filter.from && !filter.to && !filter.season));
 }
-function clearSelection() {
-  selected = null; selSeq++;
-  selLayer.clearLayers();
+function clearMarkers() { selLayer.clearLayers(); selMarkers.clear(); }
+function clearSelection(render = true) {
+  selected = null; selSeq++; selHold = false; selData = null;
+  clearMarkers();
   showHint(null);
   obsLayer.setOpacity(OBS_OPACITY);
-  markRows();
+  syncFindbar(); updateHereBtn();
+  if (render) renderCurrent();
 }
+// "Alla arter": har man flyttat kartan visas arterna där den står
+$('selBack').onclick = () => {
+  const away = selView() === 'map' && !tripOn;
+  clearSelection(!away);
+  if (away) exploreHere();
+};
+$('selInfo').onclick = () => { const k = selected.key; openInfo({ key: k, ...(names[k] || { swe: selected.name }), gid: filter.group }); };
+$('selDays').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  filter.days = +b.dataset.days || null; filter.from = filter.to = null;
+  if (!filter.days) filter.season = false;      // "Alla år" betyder hela året
+  applyFilter();
+};
 // Från startsidans tips: till kartan, med samma grupp, avstånd och tid som tipset, och arten markerad
 function showSpeciesOnMap(it) {
   if (it.gid && GROUPS[it.gid]) filter.group = it.gid;
   filter.km = it.showAt.km; filter.days = it.showAt.days; filter.from = filter.to = null;
   radiusCircle.setRadius(radiusKm() * 1000); exploreCircle.setRadius(radiusKm() * 1000);
   location.hash = '#utforska';
+  clearMarkers(); selData = null; listMax = {};
+  selHold = true;                  // kartan är inte på plats än: listan gäller platsen man valde
   selected = { key: String(it.key), name: it.swe || it.sci || 'Arten' };
   // fyndet ligger någon annanstans i landet: utforska där
   if (it.showAt.at) {
@@ -1633,22 +1741,69 @@ function showSpeciesOnMap(it) {
     exploreDot.setLatLng([at.lat, at.lon]); exploreCircle.setLatLng([at.lat, at.lon]);
     if (mode !== 'explore') setMode('explore'); else { exploreDot.addTo(map); exploreCircle.addTo(map); }
     pendingFit = true;
-    applyFilter(); markRows(); exploreFetch();
-    setTimeout(() => { map.invalidateSize(); fitView(); fitSelection(); scrollToMap(); }, 350);
+    applyFilter(); exploreFetch();
+    setTimeout(settleSelection, 350);
     return;
   }
   if (mode !== 'gps') setMode('gps');
   pendingFit = true;
   applyFilter();
-  markRows(); showSelection(true);
   // sidbytet (hashchange) skrollar upp till toppen, så kartan visas först när det är gjort
-  setTimeout(() => { map.invalidateSize(); fitView(); fitSelection(); scrollToMap(); }, 350);
+  setTimeout(settleSelection, 350);
 }
+function settleSelection() { map.invalidateSize(); fitView(); fitSelection(); scrollToMap(); }
 function selectSpecies(it) {
-  if (String(selected?.key) === String(it.key)) { clearSelection(); return; }
-  selected = { key: it.key, name: it.swe || it.sci || 'Arten' };
-  markRows();
+  selHold = false;
+  selected = { key: String(it.key), name: it.swe || it.sci || 'Arten' };
+  // arten valdes i listan för platsen: har man flyttat kartan går den tillbaka dit
+  if (selView() === 'map') fitView();
   showSelection(true);
+  scrollToMap();
+}
+
+// ---- Sökfältet: skriv en art, välj bland förslagen ----
+let taxa = [];       // { key, swe, sci, gid, n, dyn }  (dyn = Dyntaxa-id, som Artdatabanken använder)
+const taxaReady = fetch('data/arter.json').then(r => r.ok ? r.json() : null).then(d => {
+  if (!d) return;
+  taxa = Object.entries(d).map(([key, [swe, sci, gid, n, dyn]]) => ({ key, swe, sci, gid, n, dyn }));
+  for (const t of taxa) if (!names[t.key]) names[t.key] = { swe: t.swe, sci: t.sci };
+}).catch(() => {});
+{
+  const inp = $('spInput'), box = $('spSug');
+  let hits = [], at = 0;
+  const close = () => { box.hidden = true; inp.setAttribute('aria-expanded', 'false'); };
+  const find = q => {
+    q = q.trim().toLowerCase(); if (!q) return [];
+    // först namn som börjar så, sedan ord i namnet, sedan var som helst; vanligast först
+    const score = t => { const a = (t.swe || '').toLowerCase(), b = (t.sci || '').toLowerCase();
+      return a.startsWith(q) ? 0 : a.includes(' ' + q) ? 1 : b.startsWith(q) ? 2 : a.includes(q) ? 3 : b.includes(' ' + q) ? 4 : 9; };
+    return taxa.map(t => [score(t), t]).filter(x => x[0] < 9).sort((x, y) => x[0] - y[0] || y[1].n - x[1].n).slice(0, 10).map(x => x[1]);
+  };
+  const draw = () => {
+    box.innerHTML = hits.length ? hits.map((t, i) => `<li role="option" data-i="${i}" class="${i === at ? 'on' : ''}" aria-selected="${i === at}"><span class="nm">${esc(t.swe || t.sci)}<small>${esc(t.sci)}</small></span></li>`).join('')
+      : '<li><span class="muted">Ingen art med det namnet</span></li>';
+    box.hidden = !inp.value.trim(); inp.setAttribute('aria-expanded', String(!box.hidden));
+  };
+  const pick = t => { close(); inp.value = t.swe || t.sci; inp.blur(); pickSpecies(t); };
+  inp.onfocus = () => inp.select();
+  inp.oninput = () => { hits = find(inp.value); at = 0; draw(); };
+  inp.onkeydown = e => {
+    if (e.key === 'Escape') { close(); inp.blur(); return; }
+    if (box.hidden || !hits.length) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); at = (at + (e.key === 'ArrowDown' ? 1 : -1) + hits.length) % hits.length; draw(); }
+    if (e.key === 'Enter') { e.preventDefault(); pick(hits[at]); }
+  };
+  inp.onblur = () => { close(); syncFindbar(); };
+  box.onpointerdown = e => e.preventDefault();      // fältet behåller fokus tills valet är gjort
+  box.onclick = e => { const li = e.target.closest('li[data-i]'); if (li) pick(hits[+li.dataset.i]); };
+}
+// Byter art men låter kartan stå där den står
+function pickSpecies(t) {
+  selHold = false;
+  const there = selView();
+  selected = { key: t.key, name: t.swe || t.sci };
+  if (t.gid !== filter.group) { filter.group = t.gid; pendingFit = there === 'near'; applyFilter(); }
+  else showSelection(there === 'near');
   scrollToMap();
 }
 
@@ -1660,77 +1815,288 @@ function scrollToMap() {
   scrollTo({ top, behavior: 'smooth' });
 }
 
-async function showSelection(fit) {
-  const at = viewPoint();
-  if (!selected || !at) return;
-  const my = ++selSeq;
-  showHint(`<b>${esc(selected.name)}</b> · hämtar…`);
-  // Bara häckningstiden: hela månader hämtas från GBIF, sedan sållas fynden på datum.
-  // Med ett kort tidsintervall (7 dagar …) används de senaste fem åren i stället.
-  const per = hackningstid(selected.key), hack = baraHackning && per;
-  const nu = new Date().getFullYear();
-  const hackParam = () => (filter.days ? `&year=${nu - 4},${nu}` : (filter.from || filter.to) ? `&year=${filter.from ?? '*'},${filter.to ?? '*'}` : '')
-    + `&month=${+per.från.slice(0, 2)},${+per.till.slice(0, 2)}`;
-  const base = `${OCC}?datasetKey=${DATASET}&speciesKey=${selected.key}` +
-    `&geoDistance=${at.lat},${at.lon},${radiusKm()}km${hack ? hackParam() : yearParam()}&hasCoordinate=true&limit=300`;
-  let recs = [], total = 0;
-  try {
-    for (let off = 0; off < 1500; off += 300) {
-      const d = await fetch(`${base}&offset=${off}`).then(r => r.json());
-      if (my !== selSeq) return;
-      total = d.count; recs.push(...d.results);
-      if (d.endOfRecords) break;
+// ---- Fynden för vald art: punkterna på kartan och listan under den ----
+// Två lägen, beroende på var kartan står:
+//   'near' – vid ens position (eller den valda platsen): fynden inom avståndet, och sedan ett utökat område
+//   'map'  – någon annanstans: fynden i den ruta av kartan som syns. Fynden hämtas för ett något större
+//            område, så när man flyttar kartan ändras listan direkt, och nytt hämtas bara utanför det.
+const EXT_KM = { 1: 5, 2: 10, 5: 25, 10: 50, 25: 100 };
+const NEAR_MAX = 900, EXT_MAX = 300, MAP_MAX = 600;
+let selData = null;     // { id, view, at, r, near, ext } eller { id, view, at, r, area }
+let selFetch = null;    // det som hämtas just nu: { id, view, at, r }
+let selErr = false, listMax = {};
+
+function mapSpan() {
+  const c = map.getCenter(), b = map.getBounds(), at = { lat: c.lat, lon: c.lng };
+  return { at, corner: distKm(at, { lat: b.getNorth(), lon: b.getEast() }),
+           half: Math.min(distKm(at, { lat: b.getNorth(), lon: c.lng }), distKm(at, { lat: c.lat, lon: b.getEast() })) };
+}
+function selView() {
+  const at = viewPoint(); if (!at) return 'map';
+  if (selHold) return selData?.view || 'near';
+  const m = mapSpan();
+  return distKm(m.at, at) > radiusKm() || m.half > EXT_KM[radiusKm()] ? 'map' : 'near';
+}
+
+// Tiden som gäller: första och sista dag, månader, och ett datumfilter när bara häckningstiden visas.
+// Med ett kort tidsintervall (7 dagar …) används då de senaste fem åren i stället.
+function selSpan() {
+  const per = hackningstid(selected.key), hack = baraHackning && per, today = new Date();
+  const monthsOf = (a, b) => a <= b ? `&month=${a},${b}` : `&month=${a},12&month=1,${b}`;
+  let a = filter.from ? new Date(filter.from, 0, 1) : null, b = filter.to ? new Date(filter.to, 11, 31) : null;
+  if (filter.days) { a = hack ? new Date(THIS_YEAR - 4, 0, 1) : addDays(today, -filter.days); b = today; }
+  return {
+    a, b, per, hack,
+    months: hack ? monthsOf(+per.från.slice(0, 2), +per.till.slice(0, 2)) : filter.season && !filter.days ? seasonMonths().map(m => `&month=${m}`).join('') : '',
+    ok: hack ? r => { const md = r.t.slice(5, 10); return md && (per.från <= per.till ? md >= per.från && md <= per.till : md >= per.från || md <= per.till); } : () => true,
+  };
+}
+
+const toFind = r => ({ id: (r.occurrenceID || '').split(':').pop() || String(r.key), lat: r.decimalLatitude, lon: r.decimalLongitude,
+  t: (r.eventDate || '').split('/')[0] || String(r.year || ''), n: r.individualCount || 0, loc: r.locality || '',
+  acc: r.coordinateUncertaintyInMeters || 0, rm: r.occurrenceRemarks || '' });
+
+// De senaste fynden inom en cirkel. GBIF kan inte sortera på datum: ryms inte alla fynd hämtas de
+// i tidsfönster bakåt från idag, lagom stora för att ge ungefär 250 fynd var.
+async function newestFinds(key, at, km, span, max, alive) {
+  const base = `${OCC}?datasetKey=${DATASET}&speciesKey=${key}&occurrenceStatus=PRESENT&hasCoordinate=true` +
+    `&geoDistance=${at.lat.toFixed(5)},${at.lon.toFixed(5)},${km.toFixed(1)}km${span.months}&limit=300`;
+  const ask = async (a, b, off = 0) => {
+    const d = await getJSON(`${base}${a || b ? `&eventDate=${a ? ymd(a) : '*'},${b ? ymd(b) : '*'}` : ''}&offset=${off}`);
+    if (!alive()) throw new Error('avbruten');
+    return d;
+  };
+  const pages = async (a, b, d, cap) => {
+    const offs = []; for (let o = 300; o < Math.min(d.count, cap); o += 300) offs.push(o);
+    return [...d.results, ...(await Promise.all(offs.map(o => ask(a, b, o)))).flatMap(x => x.results)];
+  };
+  const all = await ask(span.a, span.b);
+  let recs, done = all.count <= max;
+  if (done) recs = await pages(span.a, span.b, all, max);
+  else {
+    const DAY = 864e5, first = span.a || new Date(1970, 0, 1);
+    let end = span.b && span.b < new Date() ? span.b : new Date();
+    let days = Math.max(1, Math.floor((end - first) / DAY * 250 / all.count));
+    recs = [];
+    for (let i = 0; i < 25 && recs.length < max && end >= first; i++) {
+      const start = new Date(Math.max(addDays(end, -(days - 1)), first));
+      const d = await ask(start, end);
+      if (d.count > 600 && days > 1) { days = Math.max(1, Math.floor(days * 250 / d.count)); continue; }
+      recs.push(...await pages(start, end, d, 600));
+      end = addDays(start, -1);
+      days = Math.max(1, Math.round(days * Math.min(4, Math.max(.5, 250 / (d.count || 1)))));
     }
-  } catch (e) { showHint(`<b>${esc(selected.name)}</b> · kunde inte hämta`); return; }
-  if (hack) {
-    const fore = recs.length;
-    recs = recs.filter(r => { const md = (r.eventDate || '').slice(5, 10); return md && md >= per.från && md <= per.till; });
-    total = Math.max(recs.length, Math.round(total * (fore ? recs.length / fore : 1)));
   }
-  selLayer.clearLayers();
+  const seen = new Set();
+  const list = recs.map(toFind).filter(r => !seen.has(r.id) && seen.add(r.id)).filter(span.ok).sort((x, y) => y.t.localeCompare(x.t));
+  return { recs: list, done, total: done ? list.length : all.count };
+}
+
+// Fynd av en art direkt från Artdatabanken. GBIF ligger en till två veckor efter, så de senaste tre veckorna räcker på kartan.
+// Utan plats söks hela Sverige. Ger null om mellanservern inte svarar (då visas bara GBIF:s fynd).
+async function artFinds(key, at, km, days = 21, max = 500) {
+  await taxaReady;
+  const dyn = taxa.find(t => t.key === key)?.dyn;
+  if (!dyn) return null;
+  const inSweden = at && km <= 300 && at.lat > 54 && at.lat < 70 && at.lon > 10 && at.lon < 25;
+  try {
+    const r = await fetch(SOS_ART, { method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ taxon: dyn, dagar: days, max, ...(inSweden && { lat: at.lat, lon: at.lon, km }) }) });
+    if (!r.ok) return null;
+    return ((await r.json()).fynd || []).filter(f => f.t);
+  } catch { return null; }
+}
+// Lägger till fynden som kommit till Artportalen men inte hunnit till GBIF
+function withFresh(recs, inside, sos) {
+  const sci = names[selected.key]?.sci, span = selSpan();
+  const finds = sos || fresh?.finds.filter(f => f.sci === sci || sciKeys[f.sci] === selected.key);
+  if (!finds) return recs;
+  const have = new Set(recs.map(r => r.id));
+  const from = span.a ? ymd(span.a) : '', to = span.b ? ymd(span.b) : '9';
+  const add = finds.filter(f => !have.has(String(f.id)))
+    .map(f => ({ id: String(f.id), lat: f.lat, lon: f.lon, t: f.t, n: f.n || 0, loc: f.loc || '', acc: f.acc || 0, rm: f.rm || '' }))
+    .filter(f => inside(f) && span.ok(f) && f.t.slice(0, 10) >= from && f.t.slice(0, 10) <= to);
+  return add.length ? [...add, ...recs].sort((x, y) => y.t.localeCompare(x.t)) : recs;
+}
+
+const selId = () => `${selected.key}|${yearId()}|${baraHackning}`;
+// Räcker det som redan är hämtat för kartan som den står nu?
+function selCovers(d, view) {
+  if (!d || d.id !== selId() || d.view !== view) return false;
+  if (view === 'near') { const at = viewPoint(); return d.km === radiusKm() && distKm(d.at, at) < 0.3; }
+  const m = mapSpan();
+  if (distKm(d.at, m.at) + m.corner > d.r) return false;
+  // allt i området är hämtat, eller så har man inte zoomat in så mycket att fler (äldre) fynd får plats
+  return !d.area || d.area.done || (m.corner * 1.5 > d.r * 0.8 && distKm(d.at, m.at) < m.corner * 0.15);
+}
+
+async function showSelection(fit) {
+  if (!selected) return;
+  if (fit) pendingFit = true;
+  renderSeq++;                       // artlistan ska inte ritas över fynden
+  syncFindbar(); updateHereBtn();
   obsLayer.setOpacity(0.12);
-  const color = css('--sel');
-  // fynd med kommentar sist, så att de ritas överst när många punkter ligger tätt
-  recs.sort((a, b) => !!a.occurrenceRemarks - !!b.occurrenceRemarks);
-  for (const r of recs) {
-    const id = (r.occurrenceID || '').split(':').pop();
-    const date = (r.eventDate || '').slice(0, 10) || r.year || 'okänt datum';
-    const html = `<b>${esc(selected.name)}</b><br>${esc(date)}` +
-      (r.individualCount ? ` · ${esc(r.individualCount)} st` : '') +
-      (r.locality ? `<br>${esc(r.locality)}` : '') +
-      (r.coordinateUncertaintyInMeters ? `<br>±${Math.round(r.coordinateUncertaintyInMeters)} m` : '') +
-      (r.occurrenceRemarks ? `<div class="remark">”${esc(r.occurrenceRemarks)}”</div>` : '') +
-      (/^\d+$/.test(id) ? `<br><a href="https://www.artportalen.se/Sighting/${id}" target="_blank" rel="noopener">Visa i Artportalen</a>` : '');
+  const view = selView();
+  if (selCovers(selData, view)) { if (selFetch !== selData) { selSeq++; selFetch = null; } selErr = false; renderFinds(); if (pendingFit) { pendingFit = false; fitSelection(); } return; }
+  if (selCovers(selFetch, view)) { renderFinds(); return; }      // samma hämtning pågår redan
+  const my = ++selSeq, alive = () => my === selSeq;
+  const id = selId(), key = selected.key, span = selSpan(), m = mapSpan();
+  const job = view === 'near' ? { id, view, at: viewPoint(), km: radiusKm(), r: EXT_KM[radiusKm()] }
+                              : { id, view, at: m.at, r: Math.max(2, m.corner * 1.5) };
+  selFetch = job; selErr = false;
+  if (selData && (selData.id !== id || selData.view !== view)) { if (selData.id.split('|')[0] !== key) clearMarkers(); listMax = {}; }
+  renderFinds();
+  // de färskaste fynden kommer från Artdatabanken och läggs till när de är framme
+  const sosP = artFinds(key, job.at, job.r).then(x => { job.sos = x; if (selected && selData === job) renderFinds(); });
+  try {
+    if (view === 'near') {
+      const extP = newestFinds(key, job.at, job.r, span, EXT_MAX, alive).catch(() => null);
+      job.near = await newestFinds(key, job.at, job.km, span, NEAR_MAX, alive);
+      if (!alive()) return;
+      selData = job; renderFinds();
+      if (pendingFit) { pendingFit = false; fitSelection(); }
+      const ext = await extP;
+      if (!alive()) return;
+      const inNear = new Set(job.near.recs.map(r => r.id));
+      job.ext = ext ? { ...ext, recs: ext.recs.filter(r => !inNear.has(r.id) && distKm(job.at, r) > job.km) } : { recs: [], err: true };
+    } else {
+      job.area = await newestFinds(key, job.at, job.r, span, MAP_MAX, alive);
+      if (!alive()) return;
+      selData = job; pendingFit = false;
+    }
+  } catch (e) {
+    if (!alive()) return;
+    selErr = true;
+  }
+  selFetch = null;
+  renderFinds();
+  await sosP;
+}
+
+// Kartan har stannat: listan följer med direkt, och nya fynd hämtas om man lämnat det hämtade området
+let selMoveT = null;
+map.on('moveend', () => {
+  if (!selected || selHold) return;
+  if (selView() === 'map' && selCovers(selData, 'map')) renderFinds();
+  clearTimeout(selMoveT);
+  selMoveT = setTimeout(() => { if (selected && !selHold) showSelection(false); }, 450);
+});
+
+const kmText = d => `${d < 10 ? d.toFixed(1).replace('.', ',') : Math.round(d)} km`;
+const findDay = t => { const d = t.slice(0, 10); if (d.length < 10) return d || 'okänt datum';
+  return whenText(t) + (+d.slice(0, 4) === THIS_YEAR || /^(idag|igår)/.test(dayText(d)) ? '' : ` ${d.slice(0, 4)}`); };
+
+function drawMarkers(main, outer) {
+  const color = css('--sel'), want = new Map([...outer.map(r => [r.id, [r, false]]), ...main.map(r => [r.id, [r, true]])]);
+  for (const [id, m] of selMarkers) if (!want.has(id) && !m.isPopupOpen()) { selLayer.removeLayer(m); selMarkers.delete(id); }
+  // äldst först och fynd med kommentar sist, så att de ritas överst när många punkter ligger tätt
+  for (const [r, isMain] of [...want.values()].reverse().sort((a, b) => a[1] - b[1] || !!a[0].rm - !!b[0].rm)) {
+    const style = { radius: isMain ? 5.5 : 4, fillOpacity: isMain ? 0.85 : 0.45 };
+    const old = selMarkers.get(r.id);
+    if (old) { old.setStyle(style).setRadius(style.radius); continue; }
+    const html = `<b>${esc(selected.name)}</b><br>${esc(findDay(r.t))}` + (r.n ? ` · ${esc(r.n)} st` : '') + (r.loc ? `<br>${esc(r.loc)}` : '') +
+      (r.acc ? `<br>±${Math.round(r.acc)} m` : '') + (r.rm ? `<div class="remark">”${esc(r.rm)}”</div>` : '') +
+      (/^\d+$/.test(r.id) ? `<br><a href="https://www.artportalen.se/Sighting/${r.id}" target="_blank" rel="noopener">Visa i Artportalen</a>` : '');
     // Rapportörens kommentar i Artportalen (finns på ungefär vart tionde fynd): på datorn glöder punkten
     // svagt och kommentaren syns när man hovrar. I mobilen går det inte att hovra: där står den i rutan när man trycker.
-    const rm = touchOnly ? null : r.occurrenceRemarks;
-    const m = L.circleMarker([r.decimalLatitude, r.decimalLongitude], {
-      radius: 5.5, color: '#fff', weight: rm ? 1.1 : 1.2, fillColor: color, fillOpacity: 0.85, bubblingMouseEvents: false,
-      className: rm ? 'hasremark' : ''
-    }).bindPopup(html);
-    if (rm && !touchOnly) m.bindTooltip(`”${esc(rm.length > 160 ? rm.slice(0, 157) + '…' : rm)}”`, { direction: 'top', offset: [0, -6], className: 'obstip' });
-    m.addTo(selLayer);
+    const rm = touchOnly ? '' : r.rm;
+    const m = L.circleMarker([r.lat, r.lon], { ...style, color: '#fff', weight: rm ? 1.1 : 1.2, fillColor: color, bubblingMouseEvents: false,
+      className: rm ? 'hasremark' : '' }).bindPopup(html);
+    if (rm) m.bindTooltip(`”${esc(rm.length > 160 ? rm.slice(0, 157) + '…' : rm)}”`, { direction: 'top', offset: [0, -6], className: 'obstip' });
+    m.on('popupopen popupclose', e => document.querySelectorAll('#list .findsec li').forEach(li => {
+      if (li.dataset.id !== r.id) return;
+      li.classList.toggle('on', e.type === 'popupopen');
+      if (e.type === 'popupopen' && matchMedia('(min-width: 900px)').matches) li.scrollIntoView({ block: 'nearest' });
+    }));
+    m.addTo(selLayer); selMarkers.set(r.id, m);
   }
-  const shown = recs.length < total ? `${fmtN(recs.length)} av ${fmtN(total)}` : fmtN(total);
-  const hackText = hack ? ` under häckningstiden, ${datumText(per.från)}–${datumText(per.till)}${filter.days ? ', senaste 5 åren' : ''}` : '';
-  showHint(`<b>${esc(selected.name)}</b> · ${hack && recs.length < total ? 'ca ' : ''}${shown} obs.${hackText}` +
+}
+
+function findSection(name, title, sub, recs, step, empty, ref) {
+  const sec = document.createElement('section'); sec.className = 'findsec';
+  sec.innerHTML = `<h3>${title}${sub ? ` <small>${sub}</small>` : ''}</h3>`;
+  if (!recs.length) { sec.insertAdjacentHTML('beforeend', `<p class="empty">${empty}</p>`); return sec; }
+  const ol = document.createElement('ol'), n = listMax[name] || step;
+  ol.innerHTML = recs.slice(0, n).map(r => {
+    const info = [r.n ? `${fmtN(+r.n)} ex.` : '', r.rm ? `”${r.rm}”` : ''].filter(Boolean).join(' · ');
+    const recent = r.t.length >= 10 && Date.now() - new Date(r.t.slice(0, 10)) < 8 * 864e5;
+    return `<li data-id="${esc(r.id)}" class="${selMarkers.get(r.id)?.isPopupOpen() ? 'on' : ''}"><span class="day${recent ? ' new' : ''}">${esc(findDay(r.t))}</span>` +
+      `<span class="nm">${esc(r.loc || 'Nyrapporterat')}${info ? `<small>${esc(info)}</small>` : ''}</span>` +
+      (ref ? `<span class="cnt">${kmText(distKm(ref, r))}</span>` : '') + '</li>';
+  }).join('');
+  ol.onclick = e => { const li = e.target.closest('li[data-id]'); if (li) goToFind(li.dataset.id); };
+  sec.appendChild(ol);
+  if (recs.length > n) {
+    const b = document.createElement('button'); b.className = 'more';
+    b.textContent = `Visa fler (${fmtN(recs.length - n)} till)`;
+    b.onclick = () => { listMax[name] = n + 50; renderFinds(); };
+    sec.appendChild(b);
+  }
+  return sec;
+}
+// Ett fynd i listan: visa punkten på kartan. Listan står kvar som den är tills man själv rör kartan.
+function goToFind(id) {
+  const m = selMarkers.get(id); if (!m) return;
+  clearTimeout(selMoveT);
+  selHold = true; follow = false;
+  if (!map.getBounds().pad(-0.1).contains(m.getLatLng())) map.setView(m.getLatLng(), map.getZoom(), { animate: false });
+  m.bringToFront(); m.openPopup();
+  scrollToMap();
+}
+
+function renderFinds() {
+  if (!selected) return;
+  const view = selView(), d = selData?.id === selId() && selData.view === view ? selData : null;
+  const list = $('list'), card = list.parentElement, scroll = card.scrollTop;
+  const when = esc(selSpan().hack ? `häckningstiden, ${datumText(selSpan().per.från)}–${datumText(selSpan().per.till)}${filter.days ? ', senaste 5 åren' : ''}` : yearText());
+  const me = pos && { lat: pos.coords.latitude, lon: pos.coords.longitude };
+  if (!d) {
+    list.innerHTML = `<p class="empty">${selErr ? 'Kunde inte hämta fynden just nu.' : 'Hämtar fynden…'}</p>`;
+    selHint(selErr ? 'kunde inte hämta' : 'hämtar…');
+    return;
+  }
+  const secs = [];
+  const cap = (x, n) => x.done ? fmtN(n) : `de ${fmtN(n)} senaste av ${fmtN(x.total)}`;
+  if (view === 'near') {
+    const near = withFresh(d.near.recs, f => distKm(d.at, f) <= d.km, d.sos);
+    const ext = d.ext && withFresh(d.ext.recs, f => { const k = distKm(d.at, f); return k > d.km && k <= d.r; }, d.sos);
+    drawMarkers(near, ext || []);
+    selBounds = near.length ? L.latLngBounds(near.map(r => [r.lat, r.lon])) : null; selBoundsKey = selected.key;
+    secs.push(findSection('near', mode === 'explore' ? 'Observationer i närheten av platsen' : 'Observationer i närheten av din position',
+      `${d.km} km · ${when}${near.length ? ` · ${cap(d.near, near.length)}` : ''}`, near, 30, `Inga fynd inom ${d.km} km.`, d.at));
+    secs.push(findSection('ext', `Observationer i utökat område`, `${d.km}–${d.r} km${ext?.length ? ` · ${d.ext.done ? fmtN(ext.length) : `de ${fmtN(ext.length)} senaste`}` : ''}`, ext || [], 20,
+      !d.ext ? 'Hämtar…' : d.ext.err ? 'Kunde inte hämta fynden just nu.' : `Inga fynd ${d.km}–${d.r} km bort.`, d.at));
+    selHint(`${cap(d.near, near.length)} obs.`);
+  } else {
+    const all = withFresh(d.area.recs, f => distKm(d.at, f) <= d.r, d.sos), b = map.getBounds();
+    const on = [], off = [];
+    all.forEach(r => (b.contains([r.lat, r.lon]) ? on : off).push(r));
+    drawMarkers(all, []);
+    secs.push(findSection('on', 'Observationer på kartan', `${when}${on.length ? ` · ${d.area.done ? '' : 'de '}${fmtN(on.length)}${d.area.done ? '' : ' senaste'}` : ''}`, on, 30, 'Inga fynd på den här delen av kartan.', me));
+    if (off.length) secs.push(findSection('off', 'Strax utanför kartan', d.area.done ? fmtN(off.length) : '', off, 10, '', me));
+    selHint(`${fmtN(on.length)} obs. på kartan`);
+  }
+  list.replaceChildren(...secs);
+  card.scrollTop = scroll;
+}
+function selHint(text) {
+  const { per, hack } = selSpan();
+  showHint(`<b>${esc(selected.name)}</b> · ${text}` +
     (per ? `<button class="hackbtn${hack ? ' on' : ''}" title="${hack ? 'Visa fynden från den valda tiden' : 'Visa bara fynd från häckningstiden'}">Häckningstid</button>` : '') +
     `<button class="avmarkera" title="Avmarkera">✕</button>`);
-  hint.getContainer().querySelector('.avmarkera').onclick = () => clearSelection();
-  const hb = hint.getContainer().querySelector('.hackbtn');
+  const el = hint.getContainer();
+  el.querySelector('.avmarkera').onclick = () => $('selBack').click();
+  const hb = el.querySelector('.hackbtn');
   if (hb) hb.onclick = () => { baraHackning = !baraHackning; showSelection(false); };
-  selBounds = recs.length ? L.latLngBounds(recs.map(r => [r.decimalLatitude, r.decimalLongitude])) : null;
-  selBoundsKey = selected.key;
-  if (fit || pendingFit) { pendingFit = false; fitSelection(); }
 }
 // När man väljer en art ska alla dess punkter synas: kartan zoomar ut eller flyttas om det behövs, men zoomar aldrig in.
 let selBounds = null, selBoundsKey = null, pendingFit = false;
 function fitSelection() {
+  follow = false;
   if (!selBounds || selBoundsKey !== selected?.key) return;
   const pad = { paddingTopLeft: [50, 56], paddingBottomRight: [20, 44] };
   const inner = map.getBounds().pad(-0.06);
   if (inner.contains(selBounds)) return;
-  follow = false;
   map.fitBounds(selBounds, { ...pad, maxZoom: map.getZoom() });
 }
 
@@ -1816,7 +2182,7 @@ function onFix(p) {
   else maybeUpdate();
   // färska fynd: var 5:e minut, och direkt om man flyttat sig mer än 1 km
   if (!freshTimer) startFresh(); else if (fresh && distKm(fresh, { lat: p.coords.latitude, lon: p.coords.longitude }) > 1) loadFresh();
-  if (document.body.dataset.page === 'home') loadHome();   // startsidan väntar på positionen (hämtar bara om man flyttat sig)
+  if (document.body.dataset.page === 'home') { loadHome(); loadFavs(); }   // startsidan väntar på positionen (hämtar bara om man flyttat sig)
   if (datesPaused && mode === 'gps' && !isFast()) renderCurrent(); // saktat in: visa datumen igen
 }
 
@@ -1924,6 +2290,7 @@ function syncControls() {
   document.querySelectorAll('.radiusseg button').forEach(b => b.classList.toggle('on', +b.dataset.km === radiusKm()));
   const sb = $('seasonBtn'); sb.disabled = !!filter.days; sb.classList.toggle('on', !!filter.season && !filter.days);
   sb.textContent = filter.season ? seasonText() : 'Hela året';
+  syncFindbar();
   sb.title = filter.season ? `Bara fynd från ${seasonText()} (tryck för hela året)` : 'Fynd från hela året (tryck för bara den här årstiden)';
   syncLabels();
 }
@@ -1941,7 +2308,7 @@ function applyFilter() {
 
 $('groupSeg').onclick = e => {
   const b = e.target.closest('button');
-  if (b && b.dataset.group !== filter.group) { if (selected) clearSelection(); filter.group = b.dataset.group; applyFilter(); }
+  if (b && b.dataset.group !== filter.group) { if (selected) clearSelection(false); filter.group = b.dataset.group; applyFilter(); }
 };
 function showYearPick(open) {
   $('yearPick').hidden = !open;
@@ -2593,13 +2960,14 @@ function cloudFrame(now) {
 // ---- Sidorna: Hem, Utforska och Visualiseringar (#hem, #utforska, #visualiseringar) ----
 const PAGES = { '#utforska': 'explore', '#visualiseringar': 'vis', '#rariteter': 'rk' };
 function showPage() {
+  if (openLink(location.hash)) history.replaceState(null, '', '#hem');
   const page = PAGES[location.hash] || 'home';
   const was = document.body.dataset.page;
   document.body.dataset.page = page;
   document.querySelectorAll('#pageNav a').forEach(a => a.classList.toggle('on', a.dataset.page === page));
   if (page !== was) window.scrollTo(0, 0);
   if (page === 'explore' && page !== was) shortenLists();
-  if (page === 'explore') requestAnimationFrame(() => { map.invalidateSize(); drawChart(); drawStrip(); if (mode === 'gps' && follow) fitView(); });
+  if (page === 'explore') requestAnimationFrame(() => { map.invalidateSize(); drawChart(); drawStrip(); if (mode === 'gps' && follow && !selected) fitView(); });
   if (page === 'home') loadHome();
 }
 addEventListener('hashchange', showPage);
@@ -2787,6 +3155,7 @@ async function renderHome() {
 
 // ---- Färska fynd direkt från SLU Artdatabanken (Artportalen läses in där var 5:e minut) ----
 // Mellanservern (worker/) har nyckeln; appen frågar bara efter fynden runt dig den senaste veckan.
+const SOS_ART = 'https://artappen-api.marchobal.workers.dev/art';
 const SOS_API = 'https://artappen-api.marchobal.workers.dev/fynd', FRESH_DAYS = 7, FRESH_EVERY = 5 * 60_000;
 // SOS använder Dyntaxas id, appen GBIF:s: arterna kopplas ihop via det latinska namnet (sparas, 0 = ingen art)
 const SCI_KEY = 'artappen.sciKeys', sciKeys = load(SCI_KEY, {});
@@ -2832,12 +3201,13 @@ async function loadFresh() {
     // Nytt fynd medan appen är öppen: en art som inte fanns med i förra hämtningen, nära dig
     const same = fresh && distKm(fresh, here) < 1, before = same && new Set(fresh.latest.map(x => x.key));
     const news = before ? latest.filter(x => !before.has(x.key)) : [];
-    fresh = { ...here, t: Date.now(), latest, news: new Set([...(same ? fresh.news : []), ...news.map(x => x.key)]) };
+    fresh = { ...here, t: Date.now(), finds, latest, news: new Set([...(same ? fresh.news : []), ...news.map(x => x.key)]) };
     if (news.length) {
       const x = news[0];
       toast(`Nytt fynd nära dig: ${nameOf(x.key)}, ${x.km.toFixed(1).replace('.', ',')} km bort${news.length > 1 ? ` (och ${news.length - 1} till)` : ''}`);
     }
     renderFresh();
+    if (selected) renderFinds();
   } catch (e) { console.warn('Färska fynd:', e); }
   finally { freshBusy = false; }
 }
@@ -2858,6 +3228,192 @@ function startFresh() {
   clearInterval(freshTimer); freshTimer = setInterval(loadFresh, FRESH_EVERY);
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && fresh && Date.now() - fresh.t > FRESH_EVERY) loadFresh(); });
+
+// ---- Favoriter: det senaste fyndet av varje favoritart, nära dig eller i Sverige ----
+// favs[artnyckel] = det högsta fynd-id man sett (Artportalens id växer), 0 = inte hämtat än. Nya fynd räknas tills man öppnat arten.
+const FAV_KEY = 'artappen.favoriter', FAV_KM = 50, FAV_DAYS = 30;
+const favs = load(FAV_KEY, {});
+let favNews = {}, favSeq = 0, favAt = null;      // favNews[key] = { finds, near }
+function syncFav(b, key) {
+  const on = key in favs;
+  b.dataset.fav = key; b.textContent = on ? '★' : '☆'; b.classList.toggle('on', on);
+  b.title = on ? 'Ta bort favoriten' : 'Gör till favorit'; b.setAttribute('aria-label', b.title); b.setAttribute('aria-pressed', String(on));
+}
+const favButton = key => { const b = document.createElement('button'); b.className = 'favbtn'; syncFav(b, String(key)); return b.outerHTML; };
+const syncFavs = () => document.querySelectorAll('.favbtn[data-fav]').forEach(b => syncFav(b, b.dataset.fav));
+document.addEventListener('click', e => {
+  const b = e.target.closest('.favbtn'); if (!b) return;
+  const k = b.dataset.fav;
+  if (k in favs) { delete favs[k]; delete favNews[k]; dropFollow(k); }
+  else { favs[k] = 0; toast(`${nameOf(k)} är nu en favorit. Nya fynd visas på startsidan.`); }
+  save(FAV_KEY, favs); syncFavs(); renderFavs(); loadFavs(true);
+});
+// Samma fråga till GBIF om Artdatabanken inte svarar
+async function gbifNews(key, at, km) {
+  const d = await getJSON(`${OCC}?datasetKey=${DATASET}&speciesKey=${key}&occurrenceStatus=PRESENT&hasCoordinate=true&limit=300` +
+    `&eventDate=${ymd(addDays(new Date(), -FAV_DAYS))},${ymd(new Date())}${at ? `&geoDistance=${at.lat.toFixed(4)},${at.lon.toFixed(4)},${km}km` : ''}`);
+  return d.results.map(toFind).sort((a, b) => b.t.localeCompare(a.t));
+}
+async function loadFavs(force) {
+  const keys = Object.keys(favs); if (!keys.length || document.hidden) return;
+  const here = pos && { lat: pos.coords.latitude, lon: pos.coords.longitude };
+  if (!force && favAt && Date.now() - favAt.t < FRESH_EVERY - 5000 && (!here || (favAt.here && distKm(favAt.here, here) < 2))) return;
+  const my = ++favSeq; favAt = { t: Date.now(), here };
+  await mapLimit(keys, 3, async k => {
+    try {
+      const fol = follows[k], km = fol?.km || FAV_KM;      // en favorit med egen plats (notiser) visar fynden där
+      const get = async at => (await artFinds(k, at, km, FAV_DAYS, at ? 200 : 20)) || gbifNews(k, at, km);
+      const at = fol || here;
+      let finds = at ? await get(at) : [], near = finds.length > 0;
+      if (!near) finds = await get(null);
+      if (my !== favSeq || !(k in favs)) return;
+      favNews[k] = { finds, near };
+      // första gången: det som redan finns räknas inte som nytt
+      if (!favs[k]) { favs[k] = maxId(finds) || 1; save(FAV_KEY, favs); }
+    } catch (e) { console.warn('Favorit:', e); if (my === favSeq) favNews[k] ||= { finds: [], err: true }; }
+    renderFavs();
+  });
+}
+const maxId = finds => finds.reduce((m, f) => Math.max(m, +f.id || 0), 0);
+function renderFavs() {
+  const keys = Object.keys(favs); $('favCard').hidden = !keys.length; if (!keys.length) return;
+  const here = pos && { lat: pos.coords.latitude, lon: pos.coords.longitude };
+  $('favSub').textContent = `senaste ${FAV_DAYS} dagarna`;
+  const rows = keys.map(k => {
+    const x = favNews[k], f = x?.finds[0], nya = x && favs[k] ? x.finds.filter(y => +y.id > favs[k]).length : 0;
+    const where = !x ? 'Hämtar…' : x.err ? 'Kunde inte hämta fynden just nu' : !f ? 'Inga fynd i Sverige den senaste tiden'
+      : [here ? `${kmText(distKm(here, f))} bort` : '', esc(f.loc || '')].filter(Boolean).join(' · ');
+    const row = homeRow({ key: k, gid: taxa.find(t => t.key === k)?.gid }, f ? `<span class="cnt">${f.t.length > 10 ? whenText(f.t) : findDay(f.t)}</span>` : '', where).replace('</li>', bellButton(k) + '</li>');
+    return { nya, t: f?.t || '', html: nya ? row.replace('<small>', `<b class="newtag">${nya === 1 ? 'NY' : `${nya} NYA`}</b><small>`) : row };
+  });
+  // arter med nya fynd först, sedan de senast sedda
+  $('favList').innerHTML = rows.sort((a, b) => !!b.nya - !!a.nya || b.t.localeCompare(a.t)).map(r => r.html).join('');
+}
+$('favList').onclick = e => {
+  const k = e.target.closest('li[data-key]')?.dataset.key; if (!k) return;
+  if (e.target.closest('.bellbtn')) { openFollow(k); return; }
+  const x = favNews[k], f = x?.finds[0], here = pos && { lat: pos.coords.latitude, lon: pos.coords.longitude };
+  if (x) { favs[k] = Math.max(favs[k], maxId(x.finds)); save(FAV_KEY, favs); renderFavs(); }
+  const d = f && here ? distKm(here, f) : Infinity, gid = taxa.find(t => t.key === k)?.gid || 'birds';
+  // ryms fyndet inom 25 km visas kartan runt dig, annars där fyndet gjordes
+  showSpeciesOnMap({ key: k, ...names[k], gid, showAt: { km: [10, 25].find(r => d <= r) || 10, days: FAV_DAYS, ...(f && d > 25 && { at: { lat: f.lat, lon: f.lon } }) } });
+};
+// väntar en stund på positionen, så att det är fynden nära dig som räknas
+taxaReady.then(() => { renderFavs(); if (pos) loadFavs(); else setTimeout(() => { if (!pos) loadFavs(); }, 10_000); });
+setInterval(() => loadFavs(), FRESH_EVERY);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) loadFavs(); });
+
+// ---- Notiser: mellanservern letar efter nya fynd av arten runt en plats och skickar en notis till telefonen ----
+// follows[artnyckel] = { plats, lat, lon, km }. Skickas till servern när något ändras, och en gång om dagen.
+const FOLLOW_KEY = 'artappen.notiser', PUSH_SYNC = 'artappen.notisSynk', PUSH_API = 'https://artappen-api.marchobal.workers.dev/notiser';
+const follows = load(FOLLOW_KEY, {});
+const BELL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg>';
+const bellButton = k => { const t = follows[k] ? `Notiser på: ${follows[k].km} km runt ${follows[k].plats}` : 'Få notiser'; return `<button class="bellbtn${follows[k] ? ' on' : ''}" title="${esc(t)}" aria-label="${esc(t)}">${BELL}</button>`; };
+const pushCall = async (method, body) => {
+  const r = await fetch(PUSH_API, { method, headers: { 'content-type': 'application/json' }, ...(body && { body: JSON.stringify(body) }) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.fel || `HTTP ${r.status}`);
+  return d;
+};
+// Ser till att servern har telefonens adress och rätt arter. hej = arten som får en första provnotis.
+async function syncPush(hej) {
+  await taxaReady;
+  const reg = await navigator.serviceWorker.ready, keys = Object.keys(follows);
+  let sub = await reg.pushManager.getSubscription();
+  if (!keys.length) {
+    if (sub) { await pushCall('DELETE', { endpoint: sub.endpoint }); await sub.unsubscribe(); }
+    return;
+  }
+  if (!sub) {
+    const { nyckel } = await pushCall('GET');
+    const raw = Uint8Array.from(atob(nyckel.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+    sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: raw });
+  }
+  await pushCall('POST', { sub: sub.toJSON(), hej, foljer: keys.map(k => ({ key: k, taxon: taxa.find(t => t.key === k)?.dyn, namn: nameOf(k), ...follows[k] })) });
+  save(PUSH_SYNC, Date.now());
+}
+function dropFollow(k) {
+  if (!follows[k]) return;
+  delete follows[k]; save(FOLLOW_KEY, follows);
+  syncPush().catch(e => console.warn('Notiser:', e));
+}
+function pushProblem() {
+  if ('PushManager' in window && 'Notification' in window && 'serviceWorker' in navigator) return Notification.permission === 'denied' ? 'Notiser är blockerade för Artappen. Tillåt dem i telefonens eller webbläsarens inställningar och försök igen.' : '';
+  return /iPhone|iPad/.test(navigator.userAgent) ? 'På iPhone måste appen ligga på hemskärmen: tryck på Dela, Lägg till på hemskärmen, och öppna Artappen därifrån.' : 'Den här webbläsaren kan inte ta emot notiser.';
+}
+// Rutan där man väljer plats och avstånd och slår på notiserna
+async function openFollow(k, preset) {
+  await taxaReady;
+  infoSeq++; infoOpener = document.activeElement;
+  let f = { km: 25, ...(follows[k] || preset) };
+  const on = !!follows[k], name = nameOf(k);
+  $('infoBody').innerHTML = `<h2 id="infoTitle">Notiser för ${esc(name.toLowerCase())}</h2><div class="notform">
+    <div><label for="notPlats">Plats</label><div class="plats"><input id="notPlats" type="text" placeholder="Till exempel Nyköping" autocomplete="off" enterkeyhint="search"><button id="notSok">Sök</button></div></div>
+    <div class="hits" id="notHits"></div>
+    <div class="seg" id="notKm" role="group" aria-label="Avstånd">${[5, 10, 25, 50].map(n => `<button data-km="${n}">${n} km</button>`).join('')}</div>
+    <p class="msg" id="notMsg" role="status"></p>
+    <button class="primary" id="notPa">${on ? 'Spara' : 'Slå på notiser'}</button>${on ? '<button class="stop" id="notAv">Stäng av</button>' : ''}</div>
+    <p class="info-src">Appen kollar Artportalen var femte minut. Arten, platsen och en adress till din enhet sparas på appens server tills du stänger av. Platssökning: © OpenStreetMap.</p>`;
+  const inp = $('notPlats'), msg = (t, err) => { $('notMsg').textContent = t; $('notMsg').classList.toggle('err', !!err); };
+  const draw = () => document.querySelectorAll('#notKm button').forEach(b => b.classList.toggle('on', +b.dataset.km === f.km));
+  inp.value = f.plats || ''; draw(); msg(pushProblem(), true);
+  $('infoBackdrop').hidden = false; document.body.style.overflow = 'hidden';
+  $('notKm').onclick = e => { const b = e.target.closest('button'); if (b) { f.km = +b.dataset.km; draw(); } };
+  const choose = h => { f = { ...f, plats: h.plats, lat: h.lat, lon: h.lon }; inp.value = h.plats; $('notHits').innerHTML = ''; msg(''); };
+  const search = async () => {
+    const q = inp.value.trim(); if (!q) return [];
+    const d = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=se&accept-language=sv&limit=5&q=${encodeURIComponent(q)}`).then(r => r.json());
+    return d.map(x => ({ plats: x.name || x.display_name.split(',')[0], text: x.display_name.replace(/, (\d{3} ?\d{2}, )?Sverige$/, ''), lat: +x.lat, lon: +x.lon }));
+  };
+  const runSearch = async () => {
+    msg('Söker…');
+    try {
+      const hits = await search();
+      msg(hits.length ? '' : 'Hittade ingen sådan plats.', true);
+      $('notHits').innerHTML = hits.map((h, i) => `<button data-i="${i}">${esc(h.text)}</button>`).join('');
+      $('notHits').onclick = e => { const b = e.target.closest('button'); if (b) choose(hits[+b.dataset.i]); };
+    } catch { msg('Kunde inte söka just nu.', true); }
+  };
+  $('notSok').onclick = runSearch;
+  inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); runSearch(); } };
+  inp.oninput = () => { delete f.lat; };
+  $('notPa').onclick = async () => {
+    if (pushProblem()) { msg(pushProblem(), true); return; }
+    // frågan om lov måste komma direkt på trycket
+    const ok = await Notification.requestPermission();
+    if (ok !== 'granted') { msg(pushProblem() || 'Du behöver tillåta notiser för att få dem.', true); return; }
+    if (f.lat == null) { await runSearch(); if ($('notHits').children.length) msg('Välj platsen i listan.'); return; }
+    const before = follows[k], had = k in favs;
+    $('notPa').disabled = true; msg('Slår på…');
+    follows[k] = { plats: f.plats, lat: f.lat, lon: f.lon, km: f.km };
+    try {
+      await syncPush(k);
+      save(FOLLOW_KEY, follows); favs[k] = 0; save(FAV_KEY, favs); delete favNews[k];
+      syncFavs(); renderFavs(); loadFavs(true); closeInfo();
+      toast(`Notiser på för ${name.toLowerCase()}, ${f.km} km runt ${f.plats}. En provnotis är på väg.`);
+    } catch (e) {
+      if (before) follows[k] = before; else delete follows[k];
+      console.warn('Notiser:', e); if ($('notPa')) { $('notPa').disabled = false; msg(`Det gick inte att slå på notiser (${e.message}).`, true); }
+    }
+  };
+  if (on) $('notAv').onclick = () => { dropFollow(k); favs[k] = 0; save(FAV_KEY, favs); delete favNews[k]; renderFavs(); loadFavs(true); closeInfo(); toast(`Notiser av för ${name.toLowerCase()}.`); };
+}
+// Länkar in i appen: #visa=art,lat,lon (från en notis) och #folj=art,plats,lat,lon,km (förifyllda notiser)
+function openLink(hash) {
+  const m = /^#(visa|folj)=(.+)$/.exec(hash || ''); if (!m) return false;
+  let a; try { a = decodeURIComponent(m[2]).split(','); } catch { return false; }
+  const k = a[0], [lat, lon] = (m[1] === 'visa' ? a.slice(1, 3) : a.slice(2, 4)).map(Number), km = +a[4];
+  if (!(lat > 54 && lat < 70 && lon > 10 && lon < 25)) return false;
+  taxaReady.then(() => {
+    const t = taxa.find(t => t.key === k); if (!t) return;
+    if (m[1] === 'folj') { openFollow(k, { plats: a[1], lat, lon, km: [5, 10, 25, 50].includes(km) ? km : 25 }); return; }
+    if (k in favs && favNews[k]) { favs[k] = Math.max(favs[k], maxId(favNews[k].finds)); save(FAV_KEY, favs); renderFavs(); }
+    showSpeciesOnMap({ key: k, swe: t.swe, sci: t.sci, gid: t.gid, showAt: { km: 10, days: FAV_DAYS, at: { lat, lon } } });
+  });
+  return true;
+}
+navigator.serviceWorker?.addEventListener('message', e => { if (e.data?.visa) openLink(e.data.visa); });
+if (Object.keys(follows).length && window.Notification?.permission === 'granted' && Date.now() - load(PUSH_SYNC, 0) > 864e5) syncPush().catch(e => console.warn('Notiser:', e));
 
 // ---- Röd banner: en riktig raritet har setts i Sverige ----
 // Alla fågelarter med fynd i Sverige de senaste 14 dagarna, jämförda mot Raritetskommitténs lista.
@@ -2932,7 +3488,7 @@ let refitTimer = null;
 new ResizeObserver(() => {
   map.invalidateSize();
   clearTimeout(refitTimer);
-  refitTimer = setTimeout(() => { if ($('map').offsetWidth && mode === 'gps' && follow) fitView(); }, 150);
+  refitTimer = setTimeout(() => { if ($('map').offsetWidth && mode === 'gps' && follow && !selected) fitView(); }, 150);
 }).observe($('map'));
 new ResizeObserver(() => drawChart()).observe($('chart'));
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(e => console.warn('Service worker:', e));
