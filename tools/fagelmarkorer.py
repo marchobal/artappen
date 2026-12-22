@@ -27,7 +27,7 @@ HOGER = {"bjorktrast", "domherre", "fasan", "fiskmas", "grahager", "grasand", "g
          "knolsvan", "koltrast", "ladusvala", "notvacka", "sadesarla", "skrattmas", "sothona", "sparvhok", "stadsduva",
          "storskrake", "stromstare"}
 
-VANTAR = {"knipa", "skrattmas"}   # ska ritas om innan de används: ta bort namnet när den nya bilden är på plats
+VANTAR = set()   # filnamn utan .png på bilder som ska ritas om innan de används
 
 
 def slug(namn):
