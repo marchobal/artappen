@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+"""Pixelfåglarna i fagelmarkorer/ (ritade av ChatGPT) → artikoner och kartmarkörer i appen.
+
+Användning (kräver Pillow):
+    python3 tools/fagelmarkorer.py
+
+Lägg nya bilder i fagelmarkorer/32px/ med artens namn utan prickar och med bindestreck: storre-hackspett.png.
+Arten slås upp i listorna fagelmarkorer/*.json (vetenskapligtNamn, annars taxonId), och annars på det svenska namnet.
+Alla fåglar ska titta åt höger: lägg till namnet i VANSTER om originalet tittar åt vänster, så spegelvänds det här.
+Originalen ändras inte. neutral-fagelmarkor.png används för fågelarter utan egen bild.
+
+Skriver img/markorer/<speciesKey>.png (32 px, ikon) och <speciesKey>-karta.png (34 px, med vit kant så att
+fågeln syns mot kartan), samma sak för "neutral", och data/markorer.json: ["<speciesKey>", ...]
+"""
+import json
+import sys
+from pathlib import Path
+
+from PIL import Image, ImageOps
+
+ROOT = Path(__file__).resolve().parent.parent
+KALLA, UT = ROOT / "fagelmarkorer/32px", ROOT / "img/markorer"
+VANSTER = {"blames", "grasparv", "gronfink", "grongoling", "gronsangare", "gulsparv", "kraka", "kungsfagel",
+           "neutral-fagelmarkor", "notskrika", "pilfink", "rodhake", "sidensvans", "skata", "spillkraka", "steglits",
+           "stjartmes", "storre-hackspett", "svartmes", "talgoxe", "tofsmes", "tradkrypare"}
+HOGER = {"bjorktrast", "domherre", "fasan", "fiskmas", "grahager", "grasand", "gratrut", "havsorn", "kaja", "knipa",
+         "knolsvan", "koltrast", "ladusvala", "notvacka", "sadesarla", "skrattmas", "sothona", "sparvhok", "stadsduva",
+         "storskrake", "stromstare"}
+
+VANTAR = {"knipa", "skrattmas"}   # ska ritas om innan de används: ta bort namnet när den nya bilden är på plats
+
+
+def slug(namn):
+    return namn.lower().translate(str.maketrans("åäöéü ", "aaoeu-"))
+
+
+def med_kant(im):
+    """Vit kant, en pixel bred, runt figuren."""
+    w, h = im.size
+    ut = Image.new("RGBA", (w + 2, h + 2))
+    for dx in (0, 1, 2):
+        for dy in (0, 1, 2):
+            ut.paste((255, 255, 255, 255), (dx, dy), im)
+    ut.paste(im, (1, 1), im)
+    return ut
+
+
+def main():
+    arter = json.loads((ROOT / "data/arter.json").read_text())
+    # samma namn på två arter (Kråka): den med flest fynd gäller
+    nyckel = {slug(v[0]): k for k, v in sorted(arter.items(), key=lambda x: x[1][3]) if v[0] and v[2] == "birds"}
+    dyntaxa = {v[4]: k for k, v in arter.items()}
+    latin = {v[1]: k for k, v in arter.items()}
+    for lista in sorted(KALLA.parent.glob("*.json")):
+        for a in json.loads(lista.read_text()):
+            # latinska namnet först: listan kan ha fel id (kråkan hade svartkråkans)
+            k = latin.get(a.get("vetenskapligtNamn")) or dyntaxa.get(a.get("taxonId"))
+            if k:
+                nyckel[Path(a["png32"]).stem] = k
+    nyckel["neutral-fagelmarkor"] = "neutral"
+    UT.mkdir(parents=True, exist_ok=True)
+    klara = []
+    for f in sorted(KALLA.glob("*.png")):
+        if f.stem in VANTAR:
+            print("väntar med", f.name)
+            continue
+        if f.stem not in nyckel:
+            print("hittar ingen art för", f.name, file=sys.stderr)
+            continue
+        if f.stem not in VANSTER | HOGER:
+            print("OBS:", f.name, "står inte i VANSTER eller HOGER, läggs in som den är", file=sys.stderr)
+        im = Image.open(f).convert("RGBA")
+        if im.size != (32, 32):
+            print("hoppar över", f.name, im.size, "(ska vara 32 × 32)", file=sys.stderr)
+            continue
+        if f.stem in VANSTER:
+            im = ImageOps.mirror(im)
+        im.save(UT / f"{nyckel[f.stem]}.png", optimize=True)
+        med_kant(im).save(UT / f"{nyckel[f.stem]}-karta.png", optimize=True)
+        klara.append(nyckel[f.stem])
+    (ROOT / "data/markorer.json").write_text(json.dumps([k for k in klara if k != "neutral"]) + "\n")
+    print(len(klara), "bilder klara")
+
+
+if __name__ == "__main__":
+    main()

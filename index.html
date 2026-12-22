@@ -128,6 +128,15 @@
     50% { filter: drop-shadow(0 0 2px rgba(214, 51, 108, .46)); transform: scale(1.18); }
   }
   @media (prefers-reduced-motion: reduce) { .hasremark { animation: none; filter: drop-shadow(0 0 2px rgba(214, 51, 108, .4)); } }
+  /* pixelfåglarna (img/markorer) visas alltid i hela pixlar: 32 px, eller 34 med vit kant på kartan */
+  .fagelmarkor { image-rendering: pixelated; }
+  .fagelmarkor.remark { animation: fagelpuls 1.5s linear infinite; }
+  @keyframes fagelpuls {
+    0%, 100% { filter: drop-shadow(0 0 1px rgba(214, 51, 108, .3)); }
+    50% { filter: drop-shadow(0 0 3px rgba(214, 51, 108, .75)); }
+  }
+  @media (prefers-reduced-motion: reduce) { .fagelmarkor.remark { animation: none; filter: drop-shadow(0 0 2px rgba(214, 51, 108, .6)); } }
+  .ic img.fagel { width: 32px !important; height: 32px !important; image-rendering: pixelated; }
   .leaflet-control-attribution { font-size: 10px; opacity: .7; }
 
   /* Artlistan */
@@ -261,6 +270,7 @@
   .pal-row { display: flex; align-items: center; gap: 12px; margin: 4px 0 2px; }
   .pal-row .palette { flex: 1; }
   .sprite { width: 48px; height: 48px; image-rendering: pixelated; flex: none; }
+  .sprite.fagel { width: 64px; height: 64px; }
   .pal-credit { font-size: .72rem; color: var(--muted); margin-bottom: 10px; }
   .pal-credit a { color: inherit; }
   li .minipal { display: inline-flex; vertical-align: 1px; margin-left: 7px; height: 8px; width: 34px; border-radius: 2px; overflow: hidden; }
@@ -1487,6 +1497,17 @@ async function renderTrip() {
 // data/palettes.json byggs på Macen (tools/): fotot friläggs och färgerna räknas fram ur fågeln.
 let palettes = {};
 fetch('data/palettes.json').then(r => r.ok ? r.json() : {}).then(d => { palettes = d || {}; renderCurrent(); }).catch(() => {});
+// Pixelfåglar ritade av ChatGPT (fagelmarkorer/, tools/fagelmarkorer.py): artens ikon och markör på kartan.
+// Fågelarter utan egen bild får den neutrala fågeln på kartan, och som ikon om de inte har någon figur ur foto.
+let markorer = new Set();
+fetch('data/markorer.json').then(r => r.ok ? r.json() : []).then(d => { markorer = new Set(d); renderCurrent(); if (selData) redrawMarkers(); }).catch(() => {});
+const fagelBild = (key, karta) => `img/markorer/${markorer.has(String(key)) ? key : 'neutral'}${karta ? '-karta' : ''}.png`;
+function artIkon(key, gid) {
+  const pal = palettes[key];
+  const bild = markorer.has(String(key)) || (!pal && gid === 'birds') ? `<img class="fagel" src="${fagelBild(key)}" alt="">`
+    : pal ? `<img src="${esc(pal.sprite)}" alt="">` : `<img class="grp" src="${GROUP_IMG[gid] || GROUP_IMG.birds}" alt="">`;
+  return `<span class="ic">${bild}</span>`;
+}
 // Bredd efter andel, men minst 8 % så att små accentfärger (steglitsens röda) syns
 const paletteHTML = (colors, minShare = 0.08) =>
   colors.map(([r, g, b, f]) => `<i style="background:rgb(${r},${g},${b});flex:${Math.max(f, minShare).toFixed(3)}"></i>`).join('');
@@ -1586,9 +1607,11 @@ async function openInfo(it) {
     info.xc ? `<a href="https://xeno-canto.org/species/${esc(info.xc)}" target="_blank" rel="noopener">Lyssna på xeno-canto</a>` : '',
   ].filter(Boolean).join('');
   const pal = palettes[it.key];
-  const palBlock = pal ? `<div class="pal-row"><img class="sprite" src="${esc(pal.sprite)}" alt="Pixelfigur av ${esc(name)}">` +
+  const egen = markorer.has(String(it.key));
+  const figur = egen || pal ? `<img class="sprite${egen ? ' fagel' : ''}" src="${esc(egen ? fagelBild(it.key) : pal.sprite)}" alt="Pixelfigur av ${esc(name)}">` : '';
+  const palBlock = egen && !pal ? `<div class="pal-row">${figur}</div><div class="pal-credit">Pixelfigur: ChatGPT</div>` : pal ? `<div class="pal-row">${figur}` +
     `<div class="palette" title="Färgschema">${paletteHTML(pal.colors)}</div></div>` +
-    `<div class="pal-credit">Färgschema och pixelfigur ur foto av <a href="${esc(pal.credit.page)}" target="_blank" rel="noopener">${esc(pal.credit.artist)}</a>` +
+    `<div class="pal-credit">${egen ? 'Pixelfigur: ChatGPT · Färgschema' : 'Färgschema och pixelfigur'} ur foto av <a href="${esc(pal.credit.page)}" target="_blank" rel="noopener">${esc(pal.credit.artist)}</a>` +
     ` · ${esc(pal.credit.license)}</div>` : '';
   $('infoBody').innerHTML = img + head + palBlock + text + (links ? `<div class="info-links">${links}</div>` : '');
   $('infoMap')?.addEventListener('click', () => { closeInfo(); selectSpecies(it); });
@@ -2117,23 +2140,58 @@ const kmText = d => `${d < 10 ? d.toFixed(1).replace('.', ',') : Math.round(d)} 
 const findDay = t => { const d = t.slice(0, 10); if (d.length < 10) return d || 'okänt datum';
   return whenText(t) + (+d.slice(0, 4) === THIS_YEAR || /^(idag|igår)/.test(dayText(d)) ? '' : ` ${d.slice(0, 4)}`); };
 
+// Fåglar visas som pixelfåglar. Där fynden ligger tätt får de nyaste en fågel och resten blir prickar,
+// så att fåglarna inte täcker varandra. Räknas om när man zoomar.
+const FAGEL_AVST = 26, FAGEL_MAX = 150;   // minsta avstånd mellan två fåglar i pixlar, och högst så många på kartan
+let drawn = null;                         // det som ritades senast: [main, outer]
+const redrawMarkers = () => { if (selected && drawn) drawMarkers(...drawn); };
+map.on('zoomend', redrawMarkers);
+const arFagel = key => (taxa.find(t => t.key === String(key))?.gid ?? filter.group) === 'birds';
+function fagelPlatser(recs) {
+  const ut = new Set(), rutor = new Map(), z = map.getZoom();
+  if (!arFagel(selected.key)) return ut;
+  // din egen position ska synas: ingen fågel ovanpå den
+  if (pos) { const p = map.project([pos.coords.latitude, pos.coords.longitude], z).add([0, 11]);
+    rutor.set(`${Math.floor(p.x / FAGEL_AVST)},${Math.floor(p.y / FAGEL_AVST)}`, [p]); }
+  for (const r of recs) {
+    if (ut.size >= FAGEL_MAX) break;
+    const p = map.project([r.lat, r.lon], z), x = Math.floor(p.x / FAGEL_AVST), y = Math.floor(p.y / FAGEL_AVST);
+    let fri = true;
+    for (let i = -1; i <= 1 && fri; i++) for (let j = -1; j <= 1 && fri; j++)
+      if ((rutor.get(`${x + i},${y + j}`) || []).some(q => Math.hypot(q.x - p.x, q.y - p.y) < FAGEL_AVST)) fri = false;
+    if (!fri) continue;
+    const k = `${x},${y}`; rutor.set(k, [...(rutor.get(k) || []), p]); ut.add(r.id);
+  }
+  return ut;
+}
 function drawMarkers(main, outer) {
+  drawn = [main, outer];
+  const faglar = fagelPlatser([...main, ...outer]);
   const color = css('--sel'), want = new Map([...outer.map(r => [r.id, [r, false]]), ...main.map(r => [r.id, [r, true]])]);
   for (const [id, m] of selMarkers) if (!want.has(id) && !m.isPopupOpen()) { selLayer.removeLayer(m); selMarkers.delete(id); }
   // äldst först och fynd med kommentar sist, så att de ritas överst när många punkter ligger tätt
   for (const [r, isMain] of [...want.values()].reverse().sort((a, b) => a[1] - b[1] || !!a[0].rm - !!b[0].rm)) {
-    const style = { radius: isMain ? 5.5 : 4, fillOpacity: isMain ? 0.85 : 0.45 };
+    const style = { radius: isMain ? (faglar.size ? 4 : 5.5) : (faglar.size ? 3 : 4), fillOpacity: isMain ? 0.85 : 0.45 };
     const old = selMarkers.get(r.id);
-    if (old) { old.setStyle(style).setRadius(style.radius); continue; }
+    const fagel = faglar.has(r.id);
+    if (old && (old.fagel === fagel || old.isPopupOpen())) {
+      if (old.fagel) old.setOpacity(isMain ? 1 : 0.6); else old.setStyle(style).setRadius(style.radius);
+      continue;
+    }
+    if (old) { selLayer.removeLayer(old); selMarkers.delete(r.id); }
     const html = `<b>${esc(selected.name)}</b><br>${esc(findDay(r.t))}` + (r.n ? ` · ${esc(r.n)} st` : '') + (r.loc ? `<br>${esc(r.loc)}` : '') +
       (r.acc ? `<br>±${Math.round(r.acc)} m` : '') + (r.rm ? `<div class="remark">”${esc(r.rm)}”</div>` : '') +
       (/^\d+$/.test(r.id) ? `<br><a href="https://www.artportalen.se/Sighting/${r.id}" target="_blank" rel="noopener">Visa i Artportalen</a>` : '');
     // Rapportörens kommentar i Artportalen (finns på ungefär vart tionde fynd): på datorn glöder punkten
     // svagt och kommentaren syns när man hovrar. I mobilen går det inte att hovra: där står den i rutan när man trycker.
     const rm = touchOnly ? '' : r.rm;
-    const m = L.circleMarker([r.lat, r.lon], { ...style, color: '#fff', weight: rm ? 1.1 : 1.2, fillColor: color, bubblingMouseEvents: false,
+    const m = fagel ? L.marker([r.lat, r.lon], { opacity: isMain ? 1 : 0.6, keyboard: false, alt: selected.name, riseOnHover: true,
+      icon: L.icon({ iconUrl: fagelBild(selected.key, true), iconSize: [34, 34], iconAnchor: [17, 28], popupAnchor: [0, -24], tooltipAnchor: [0, -18],
+                     className: 'fagelmarkor' + (rm ? ' remark' : '') }) }).bindPopup(html)
+      : L.circleMarker([r.lat, r.lon], { ...style, color: '#fff', weight: rm ? 1.1 : 1.2, fillColor: color, bubblingMouseEvents: false,
       className: rm ? 'hasremark' : '' }).bindPopup(html);
     if (rm) m.bindTooltip(`”${esc(rm.length > 160 ? rm.slice(0, 157) + '…' : rm)}”`, { direction: 'top', offset: [0, -6], className: 'obstip' });
+    m.fagel = fagel;
     m.on('popupopen popupclose', e => document.querySelectorAll('#list .findsec li').forEach(li => {
       if (li.dataset.id !== r.id) return;
       li.classList.toggle('on', e.type === 'popupopen');
@@ -2171,7 +2229,8 @@ function goToFind(id) {
   clearTimeout(selMoveT);
   selHold = true; follow = false;
   if (!map.getBounds().pad(-0.1).contains(m.getLatLng())) map.setView(m.getLatLng(), map.getZoom(), { animate: false });
-  m.bringToFront(); m.openPopup();
+  if (m.fagel) m.setZIndexOffset(1000); else m.bringToFront();
+  m.openPopup();
   scrollToMap();
 }
 
@@ -2530,8 +2589,7 @@ async function backfillTrip() {
 }
 // alla arter längs resan (alla grupper) för det valda året
 const tripSpeciesCount = pts => new Set(pts.flatMap(p => Object.values(spOf(p) || {}).flatMap(m => Object.keys(m)))).size;
-const spIcon = (key, gid) => { const pal = palettes[key];
-  return `<span class="ic">${pal ? `<img src="${esc(pal.sprite)}" alt="">` : `<img class="grp" src="img/${gid}.png" alt="">`}</span>`; };
+const spIcon = artIkon;
 // Varje art får en färg: färgschemats första färg om det finns, annars en nyans ur nyckeln
 function spColor(key) {
   const pal = palettes[key];
@@ -3251,10 +3309,7 @@ function pickFeatured(byRank) {
   return pick;
 }
 const nameOf = k => names[k]?.swe || names[k]?.sci || '…';
-function icon(key, gid) {
-  const pal = palettes[key];
-  return `<span class="ic">${pal ? `<img src="${esc(pal.sprite)}" alt="">` : `<img class="grp" src="${GROUP_IMG[gid] || GROUP_IMG.birds}" alt="">`}</span>`;
-}
+const icon = artIkon;
 const dayText = d => { const diff = Math.round((new Date(ymd(new Date())) - new Date(d)) / 864e5);
   return diff <= 0 ? 'idag' : diff === 1 ? 'igår' : `${+d.slice(8, 10)} ${MON[+d.slice(5, 7) - 1]}`; };
 function homeRow(x, right, sub) {
