@@ -586,7 +586,7 @@
       <section class="card homecard"><h2>Senaste fynden <small id="latestSub">inom 10 km</small></h2><ol class="rlist" id="latestList"><li class="muted">…</li></ol></section>
       <section class="card homecard"><h2>Vanligast just nu <small>senaste 30 dagarna</small></h2><ol class="rlist" id="topNear"><li class="muted">…</li></ol></section>
     </div>
-    <p class="homenote" id="homeNote"><span id="freshNote" hidden>Senaste fynden kommer direkt från Artportalen via SLU Artdatabanken, som tar emot nya rapporter var 5:e minut. Övriga fynd</span><span id="gbifNote">Fynd</span> från Artportalen via GBIF, som uppdateras ungefär en gång i veckan. Hur ovanlig en art är räknas på i hur många kommuner den hittats de senaste tio åren. Arter som är vanliga just runt dig de senaste fem åren räknas inte som ovanliga här.</p>
+    <p class="homenote" id="homeNote"><span id="freshNote" hidden></span><span id="gbifNote"></span>Fynden kommer från Artportalen. De senaste dagarna hämtas direkt från SLU Artdatabanken, som tar emot nya rapporter var 5:e minut, och äldre fynd via GBIF, som uppdateras ungefär en gång i veckan. Hur ovanlig en art är räknas på i hur många kommuner den hittats de senaste tio åren. Arter som är vanliga just runt dig de senaste fem åren räknas inte som ovanliga här.</p>
     <p class="homenote">Genom att använda denna applikation åtar jag mig att följa <a href="https://www.slu.se/artdatabanken/rapportering-och-fynd/oppna-data-och-apier/api-villkor/" target="_blank" rel="noopener">regler för användning av SLU Artdatabankens information</a>, inklusive att respektera tredje mans upphovsrätt. Detta åtagande görs även direkt mot SLU. Vid brott mot detta kan jag förlora rätten att använda applikationen.</p>
   </section>
 
@@ -843,11 +843,100 @@ async function facet(g, lat, lon, extra) {
   return { counts: (data.facets?.[0]?.counts || []).map(c => ({ key: c.name, n: c.count })), total: data.count };
 }
 
+// ---- Gränsen mellan GBIF och Artdatabanken ----
+// GBIF får Artportalens fynd ungefär en gång i veckan, Artdatabanken var 5:e minut. Fynden räknas därför från GBIF
+// fram till gränsdagen och från Artdatabanken från gränsdagen och framåt (worker/rakna.js).
+// Svarar inte mellanservern används bara GBIF, som förut.
+const API = 'https://artappen-api.marchobal.workers.dev';
+const EDGE_KEY = 'artappen.grans', DYN_KEY = 'artappen.dynKeys';
+let edge = load(EDGE_KEY, null);
+// Sista dagen som GBIF har nästan komplett: minst hälften så många fynd som samma veckodag veckan före.
+// Dagen räknas ändå från Artdatabanken, och dagen före också, eftersom sent rapporterade fynd ofta saknas där.
+async function findEdge() {
+  const today = new Date();
+  const r = await fetch(`${OCC}?datasetKey=${DATASET}&eventDate=${ymd(addDays(today, -35))},${ymd(today)}&limit=0&facet=eventDate&facetLimit=300`);
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const n = Object.fromEntries(((await r.json()).facets?.[0]?.counts || []).map(c => [c.name, c.count]));   // fynd utan klockslag räcker som mått
+  for (let i = 0; i < 28; i++) {
+    const d = ymd(addDays(today, -i)), before = n[ymd(addDays(today, -i - 7))] || 0;
+    if (before && (n[d] || 0) >= before / 2) return { gbif: d, från: ymd(addDays(today, -i - 1)) };
+  }
+  return null;
+}
+const edgeReady = (edge && Date.now() - edge.t < 3600_000) ? Promise.resolve(edge)
+  : Promise.resolve().then(findEdge).then(d => { if (d) { edge = { ...d, t: Date.now() }; save(EDGE_KEY, edge); } return edge; }).catch(() => edge);
+const prevDay = d => ymd(addDays(new Date(d + 'T12:00'), -1));
+// Den del av den valda tiden som tas från Artdatabanken: { a, b } som datum, eller null
+function recentSpan(days = filter.days, from = filter.from, to = filter.to) {
+  if (!edge?.från || (to && to < THIS_YEAR)) return null;
+  const today = ymd(new Date());
+  let a = edge.från;
+  if (days) { const s = ymd(addDays(new Date(), -days)); if (s > a) a = s; }
+  if (from && `${from}-01-01` > a) a = `${from}-01-01`;
+  return a <= today ? { a, b: today } : null;     // årstiden (månaden före, denna och nästa) rymmer alltid de senaste dagarna
+}
+// GBIF:s del: samma tid som yearParam, men bara fram till dagen före. null = GBIF behövs inte alls.
+function gbifParam(span, days = filter.days) {
+  if (!span) return yearParam();
+  const end = prevDay(span.a);
+  if (days) { const start = ymd(addDays(new Date(), -days)); return start > end ? null : `&eventDate=${start},${end}`; }
+  return yearParam() + `&eventDate=*,${end}`;
+}
+// Artdatabankens Dyntaxa-id → appens art (GBIF). Underarter och nya namn slås upp via det latinska namnet.
+const dynKeys = load(DYN_KEY, {});
+async function keyOfDyn(ids) {
+  await taxaReady;
+  for (const t of taxa) if (t.dyn && !dynKeys[t.dyn]) dynKeys[t.dyn] = t.key;
+  const unknown = ids.filter(id => dynKeys[id] === undefined).slice(0, 20);
+  if (unknown.length) {
+    try {
+      const d = await fetch(`${API}/taxa`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ids: unknown }) }).then(r => r.json());
+      // samma svenska namn som en känd art går först: då hittas också arter som bytt släkte (duvhök: Astur gentilis)
+      for (const id of unknown) { const sv = (d[id]?.[1] || '').toLowerCase();
+        dynKeys[id] = !d[id] ? 0 : taxa.find(t => sv && (t.swe || '').toLowerCase() === sv)?.key || await gbifKeyOf(d[id][0], d[id][1]); }
+      save(DYN_KEY, dynKeys);
+    } catch {}
+  }
+  return id => dynKeys[id] || null;
+}
+// Fynden per art från Artdatabanken: { gid: { counts: [{ key, n, last }], total } }. Utan plats: hela Sverige.
+async function sosCounts(at, km, span, gids) {
+  const r = await fetch(`${API}/rakna`, { method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ från: span.a, till: span.b, grupper: gids, ...(at && { lat: at.lat, lon: at.lon, km }) }) });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const d = await r.json();
+  const keyOf = await keyOfDyn(Object.values(d.grupper).flat().map(x => x[0]));
+  return Object.fromEntries(gids.map(g => {
+    const m = new Map();
+    for (const [id, n, last] of d.grupper[g] || []) {
+      const k = keyOf(id); if (!k) continue;
+      const o = m.get(k) || { key: k, n: 0, last: '' };
+      o.n += n; if ((last || '') > o.last) o.last = last.slice(0, 10);
+      m.set(k, o);
+    }
+    return [g, { counts: [...m.values()], total: d.totalt[g] || 0 }];
+  }));
+}
+// GBIF:s räkning plus Artdatabankens, största först
+function mergeCounts(g, s) {
+  if (!s) return g;
+  const m = new Map(g.counts.map(c => [c.key, { ...c }]));
+  for (const c of s.counts) { const o = m.get(c.key); if (o) o.n += c.n; else m.set(c.key, { key: c.key, n: c.n }); }
+  return { counts: [...m.values()].sort((a, b) => b.n - a.n), total: g.total + s.total };
+}
+
 // Alla djurgrupper på en gång, så att man kan växla grupp utan ny hämtning.
 async function fetchAll(lat, lon) {
-  const ids = Object.keys(GROUPS);
-  const res = await Promise.all(ids.map(id => facet(GROUPS[id], lat, lon, yearParam())));
-  return { lat, lon, yr: yearId(), t: Date.now(), latest: {}, byGroup: Object.fromEntries(ids.map((id, i) => [id, res[i]])) };
+  await edgeReady;
+  const ids = Object.keys(GROUPS), yr = yearId();
+  const span = recentSpan(), gp = gbifParam(span);
+  let [res, rec] = await Promise.all([
+    Promise.all(ids.map(id => gp == null ? { counts: [], total: 0 } : facet(GROUPS[id], lat, lon, gp))),
+    span ? sosCounts({ lat, lon }, radiusKm(), span, ids).catch(e => { console.warn('Artdatabanken:', e); return null; }) : null,
+  ]);
+  if (span && !rec) res = await Promise.all(ids.map(id => facet(GROUPS[id], lat, lon, yearParam())));   // bara GBIF
+  return { lat, lon, yr, t: Date.now(), latest: {}, recent: rec,
+           byGroup: Object.fromEntries(ids.map((id, i) => [id, mergeCounts(res[i], rec?.[id])])) };
 }
 
 // Din position: hämtar där du är. Pågår en resa sparas också en punkt.
@@ -976,6 +1065,7 @@ function latestFor(r, gid, keys, compute = true) {
     }
     r.latest[gid] = e;
   }
+  if (r.recent) applyRecent(e, r, gid, keys);
   if (compute) {
     const need = keys.filter(k => !e.asked.has(k));
     if (need.length) {
@@ -986,9 +1076,23 @@ function latestFor(r, gid, keys, compute = true) {
   return e;
 }
 
+// De senaste dagarna vet Artdatabanken redan när arten sågs senast. Det gäller före GBIF:s datum, även i en sparad uträkning.
+// Ger de nycklar som fick ett datum.
+function applyRecent(e, r, gid, keys, leaves = dateLeaves()) {
+  const rec = new Map((r.recent?.[gid]?.counts || []).map(c => [c.key, c.last]));
+  return keys.filter(k => {
+    const d = rec.get(k), i = d ? leaves.findIndex(L => ymd(L.a) <= d && d <= ymd(L.b)) : -1;
+    if (i < 0) return false;
+    e.map[k] = leaves[i].label; if (leaves[i].fresh) e.fresh[k] = leaves[i].fresh; else delete e.fresh[k];
+    return true;
+  });
+}
 async function findLatest(e, r, gid, keys) {
   const g = GROUPS[gid], leaves = dateLeaves();
   if (!leaves.length) return;
+  keys = keys.filter(k => !applyRecent(e, r, gid, [k], leaves).length);   // de som Artdatabanken redan har datum för
+  e.onProgress?.();
+  if (!keys.length) return;
   // leaves[lo..hi] är sammanhängande: från leaves[hi].a (äldst) till leaves[lo].b (nyast)
   async function resolve(lo, hi, ks) {
     if (!ks.length) return;
@@ -1947,7 +2051,8 @@ async function showSelection(fit) {
   if (selData && (selData.id !== id || selData.view !== view)) { if (selData.id.split('|')[0] !== key) clearMarkers(); listMax = {}; }
   renderFinds();
   // de färskaste fynden kommer från Artdatabanken och läggs till när de är framme
-  const sosP = artFinds(key, job.at, job.r).then(x => { job.sos = x; if (selected && selData === job) renderFinds(); });
+  const sosDays = edge?.från ? Math.min(31, Math.max(21, Math.ceil((Date.now() - new Date(edge.från)) / 864e5) + 1)) : 21;
+  const sosP = artFinds(key, job.at, job.r, sosDays).then(x => { job.sos = x; if (selected && selData === job) renderFinds(); });
   try {
     if (view === 'near') {
       const extP = newestFinds(key, job.at, job.r, span, EXT_MAX, alive).catch(() => null);
@@ -3052,19 +3157,26 @@ async function loadHome() {
   const geo = `&geoDistance=${here.lat},${here.lon},${HOME_KM}km`;
   const date = days => `&eventDate=${ymd(addDays(new Date(), -days))},${ymd(new Date())}`;
   try {
-    await Promise.all([rarityReady, rkReady]);
+    await Promise.all([rarityReady, rkReady, edgeReady]);
+    // de senaste dagarna från Artdatabanken, resten från GBIF (samma del gäller både 30 dagar och fem år)
+    let span = recentSpan(HOME_DAYS, null, null), rec = null;
+    if (span) rec = await sosCounts(here, HOME_KM, span, Object.keys(GROUPS)).catch(() => null);
+    if (!rec) span = null;
+    const before = span ? `&eventDate=*,${prevDay(span.a)}` : '';
+    const facOf = d => ({ counts: (d.facets?.[0]?.counts || []).map(c => ({ key: c.name, n: c.count })), total: d.count });
     // arterna per djurgrupp senaste 30 dagarna
     const fac = await Promise.all(Object.entries(GROUPS).map(async ([gid, g]) => {
-      const d = await getJSON(`${OCC}?datasetKey=${DATASET}${taxonParam(g)}${geo}${date(HOME_DAYS)}&occurrenceStatus=PRESENT&limit=0&facet=speciesKey&facetLimit=1000`);
-      return (d.facets?.[0]?.counts || []).map(c => ({ key: c.name, n: c.count, gid }));
+      const d = span && span.a <= ymd(addDays(new Date(), -HOME_DAYS)) ? { facets: [] }
+        : await getJSON(`${OCC}?datasetKey=${DATASET}${taxonParam(g)}${geo}${span ? `&eventDate=${ymd(addDays(new Date(), -HOME_DAYS))},${prevDay(span.a)}` : date(HOME_DAYS)}&occurrenceStatus=PRESENT&limit=0&facet=speciesKey&facetLimit=1000`);
+      return mergeCounts(facOf(d), rec?.[gid]).counts.map(c => ({ ...c, gid }));
     }));
     // Hur vanlig är arten just här? Fynden inom 10 km de senaste fem åren, rangordnade inom djurgruppen.
     // En art kan vara ovanlig i Sverige men vanlig där den finns (vildkaninen i Nyköping): då är den ingen överraskning här.
     const y = new Date().getFullYear();
     const fac5 = await Promise.all(Object.entries(GROUPS).map(async ([gid, g]) => {
-      const d = await getJSON(`${OCC}?datasetKey=${DATASET}${taxonParam(g)}${geo}&year=${y - 5},${y}&occurrenceStatus=PRESENT&limit=0&facet=speciesKey&facetLimit=1000`);
-      const counts = d.facets?.[0]?.counts || [];
-      return counts.map((c, i) => [c.name, { n5: c.count, pct: i / counts.length }]);
+      const d = await getJSON(`${OCC}?datasetKey=${DATASET}${taxonParam(g)}${geo}&year=${y - 5},${y}${before}&occurrenceStatus=PRESENT&limit=0&facet=speciesKey&facetLimit=1000`);
+      const counts = mergeCounts(facOf(d), rec?.[gid]).counts;
+      return counts.map((c, i) => [c.key, { n5: c.n, pct: i / counts.length }]);
     }));
     const local = Object.fromEntries(fac5.flat());
     // senaste fynden: kortaste tidsfönster som ger några fynd (GBIF kan inte sortera på datum)
@@ -3422,11 +3534,18 @@ const RK_DAYS = 14, RK_HIDE = 'artappen.rkHidden';
 let rkFinds = [];
 async function loadRarityAlert() {
   await rkReady;
+  await edgeReady;
   const span = `&eventDate=${ymd(addDays(new Date(), -RK_DAYS))},${ymd(new Date())}`;
+  // de senaste dagarna från Artdatabanken (hela Sverige), resten från GBIF
+  const recent = recentSpan(RK_DAYS, null, null), rec = recent && await sosCounts(null, 0, recent, ['birds']).catch(() => null);
   const d = await getJSON(`${OCC}?datasetKey=${DATASET}&taxonKey=212&country=SE${span}&occurrenceStatus=PRESENT&limit=0&facet=speciesKey&facetLimit=1500`);
-  const keys = (d.facets?.[0]?.counts || []).map(c => c.name).filter(isRkRarity);
+  const keys = [...new Set([...(rec?.birds.counts || []).map(c => c.key), ...(d.facets?.[0]?.counts || []).map(c => c.name)])].filter(isRkRarity);
   const finds = await Promise.all(keys.slice(0, 25).map(async k => {
-    const r = await getJSON(`${OCC}?datasetKey=${DATASET}&speciesKey=${k}&country=SE${span}&occurrenceStatus=PRESENT&hasCoordinate=true&limit=50`);
+    const [r, fresh] = await Promise.all([getJSON(`${OCC}?datasetKey=${DATASET}&speciesKey=${k}&country=SE${span}&occurrenceStatus=PRESENT&hasCoordinate=true&limit=50`),
+                                          rec ? artFinds(k, null, 0, RK_DAYS, 1) : null]);
+    const f = fresh?.[0];
+    if (f && (!r.results.length || f.t.slice(0, 10) >= r.results.map(o => o.eventDate || '').sort().at(-1).slice(0, 10)))
+      return { key: k, date: f.t.slice(0, 10), lat: f.lat, lon: f.lon, place: (f.loc || '').replace(/,\s*[A-ZÅÄÖ][a-zåäö]{0,2}$/, ''), region: '' };
     const o = (r.results || []).filter(o => o.eventDate).sort((a, b) => b.eventDate.localeCompare(a.eventDate))[0];
     return o && { key: k, date: o.eventDate.slice(0, 10), lat: o.decimalLatitude, lon: o.decimalLongitude,
                   // Artportalens lokalnamn slutar med landskapets förkortning ("…, Tvååker, Hl"): den står redan i landskapet
