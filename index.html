@@ -746,6 +746,30 @@ const GROUPS = {
              red: [['Amphibia', 'CLASS'], ['Squamata', 'ORDER']], label: 'Grod- och kräldjur',
              noun: 'arter av grod- och kräldjur', none: 'observationer av grod- och kräldjur' },
 };
+// Arter som bytt släkte i Dyntaxa. GBIF känner inte igen det nya namnet och kopplar fynden bara till släktet, så de saknar
+// artnyckel där. De hämtas i stället med Dyntaxa-id. GBIF:s nyckel för artens gamla namn → Dyntaxa-id (samma lista i tools/artnamn.py).
+const NYTT_NAMN = {
+  2480589: 100001,    // duvhök
+  7937336: 100028,    // mindre strandpipare
+  7261816: 205998,    // nordfladdermus
+  2432359: 100051,    // sydfladdermus
+  5846383: 6003894,   // rostgumpsvala
+  2480850: 205492,    // dvärgrördrom
+  11705322: 6324139,  // tibetpipare
+  9722670: 6324140,   // kamtjatkapipare
+  6542444: 205946,    // stenpiplärka
+};
+const nyttNamn = Object.fromEntries(Object.entries(NYTT_NAMN).map(([key, dyn]) => [dyn, key]));
+const spParam = key => NYTT_NAMN[key] ? `&taxonID=urn:lsid:dyntaxa.se:Taxon:${NYTT_NAMN[key]}` : `&speciesKey=${key}`;
+const keyOfRec = o => o.speciesKey ? String(o.speciesKey) : nyttNamn[(o.taxonID || '').split(':').pop()] || null;
+// Antalet fynd per art ur ett GBIF-svar som frågats med SP_FACET, störst först
+const SP_FACET = '&facet=speciesKey&facet=taxonId';
+function spCounts(d) {
+  const f = name => (d.facets || []).find(x => x.field === name)?.counts || [];
+  const lost = f('TAXON_ID').map(c => ({ key: nyttNamn[c.name.split(':').pop()], n: c.count })).filter(c => c.key);
+  const ut = f('SPECIES_KEY').map(c => ({ key: c.name, n: c.count })).filter(c => !NYTT_NAMN[c.key]);
+  return [...ut, ...lost].sort((a, b) => b.n - a.n);
+}
 const taxonParam = g => g.keys.map(k => `&taxonKey=${k}`).join('');
 const OCC = 'https://api.gbif.org/v1/occurrence/search';
 const THIS_YEAR = new Date().getFullYear();
@@ -836,11 +860,11 @@ function distKm(a, b) {
 // ---- Hämtning från GBIF ----
 async function facet(g, lat, lon, extra) {
   const url = `${OCC}?datasetKey=${DATASET}${taxonParam(g)}&geoDistance=${lat},${lon},${radiusKm()}km${extra}` +
-    `&limit=0&facet=speciesKey&facetLimit=1000`;
+    `&limit=0${SP_FACET}&facetLimit=1000`;
   const res = await fetch(url);
   if (!res.ok) throw new Error('HTTP ' + res.status);
   const data = await res.json();
-  return { counts: (data.facets?.[0]?.counts || []).map(c => ({ key: c.name, n: c.count })), total: data.count };
+  return { counts: spCounts(data), total: data.count };
 }
 
 // ---- Gränsen mellan GBIF och Artdatabanken ----
@@ -848,7 +872,7 @@ async function facet(g, lat, lon, extra) {
 // fram till gränsdagen och från Artdatabanken från gränsdagen och framåt (worker/rakna.js).
 // Svarar inte mellanservern används bara GBIF, som förut.
 const API = 'https://artappen-api.marchobal.workers.dev';
-const EDGE_KEY = 'artappen.grans', DYN_KEY = 'artappen.dynKeys';
+const EDGE_KEY = 'artappen.grans', DYN_KEY = 'artappen.dynKeys.v2';
 let edge = load(EDGE_KEY, null);
 // Sista dagen som GBIF har nästan komplett: minst hälften så många fynd som samma veckodag veckan före.
 // Dagen räknas ändå från Artdatabanken, och dagen före också, eftersom sent rapporterade fynd ofta saknas där.
@@ -886,14 +910,15 @@ function gbifParam(span, days = filter.days) {
 const dynKeys = load(DYN_KEY, {});
 async function keyOfDyn(ids) {
   await taxaReady;
-  for (const t of taxa) if (t.dyn && !dynKeys[t.dyn]) dynKeys[t.dyn] = t.key;
+  for (const t of taxa) if (t.dyn) dynKeys[t.dyn] = t.key;
   const unknown = ids.filter(id => dynKeys[id] === undefined).slice(0, 20);
   if (unknown.length) {
     try {
       const d = await fetch(`${API}/taxa`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ids: unknown }) }).then(r => r.json());
+      // artpar ("Anser fabalis/serrirostris") och hybrider räknas inte till någon art, precis som hos GBIF
       // samma svenska namn som en känd art går först: då hittas också arter som bytt släkte (duvhök: Astur gentilis)
       for (const id of unknown) { const sv = (d[id]?.[1] || '').toLowerCase();
-        dynKeys[id] = !d[id] ? 0 : taxa.find(t => sv && (t.swe || '').toLowerCase() === sv)?.key || await gbifKeyOf(d[id][0], d[id][1]); }
+        dynKeys[id] = !d[id] || /\/| x /.test(d[id][0]) ? 0 : taxa.find(t => sv && (t.swe || '').toLowerCase() === sv)?.key || await gbifKeyOf(d[id][0], d[id][1]); }
       save(DYN_KEY, dynKeys);
     } catch {}
   }
@@ -1489,6 +1514,7 @@ async function speciesInfo(key, sci) {
     const claim = p => e.claims?.[p]?.[0]?.mainsnak?.datavalue?.value;
     Object.assign(info, { wiki: e.sitelinks?.svwiki?.title, image: claim('P18'), dyntaxa: claim('P1939'), xc: claim('P2426') });
   }
+  if (!info.wiki && NYTT_NAMN[key]) info.wiki = names[key]?.swe;   // Wikidata har ofta en egen post för det nya namnet
   // 2) Kort text från svenska Wikipedia
   if (info.wiki) {
     const d = await fetch(`https://sv.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(info.wiki)}`).then(r => r.ok ? r.json() : null).catch(() => null);
@@ -1963,7 +1989,7 @@ const toFind = r => ({ id: (r.occurrenceID || '').split(':').pop() || String(r.k
 // De senaste fynden inom en cirkel. GBIF kan inte sortera på datum: ryms inte alla fynd hämtas de
 // i tidsfönster bakåt från idag, lagom stora för att ge ungefär 250 fynd var.
 async function newestFinds(key, at, km, span, max, alive) {
-  const base = `${OCC}?datasetKey=${DATASET}&speciesKey=${key}&occurrenceStatus=PRESENT&hasCoordinate=true` +
+  const base = `${OCC}?datasetKey=${DATASET}${spParam(key)}&occurrenceStatus=PRESENT&hasCoordinate=true` +
     `&geoDistance=${at.lat.toFixed(5)},${at.lon.toFixed(5)},${km.toFixed(1)}km${span.months}&limit=300`;
   const ask = async (a, b, off = 0) => {
     const d = await getJSON(`${base}${a || b ? `&eventDate=${a ? ymd(a) : '*'},${b ? ymd(b) : '*'}` : ''}&offset=${off}`);
@@ -2805,7 +2831,7 @@ async function placeSigns(m, pts) {
   await mapLimit(pick, 4, async (c, i) => {
     if (my !== signSeq || !bioMap) return;
     let d;
-    try { d = await getJSON(`${OCC}?datasetKey=${DATASET}&taxonKey=${c.k}&geoDistance=${c.p.lat},${c.p.lon},${radiusKm()}km${yearParam()}&hasCoordinate=true&occurrenceStatus=PRESENT&limit=40`); }
+    try { d = await getJSON(`${OCC}?datasetKey=${DATASET}${NYTT_NAMN[c.k] ? spParam(c.k) : `&taxonKey=${c.k}`}&geoDistance=${c.p.lat},${c.p.lon},${radiusKm()}km${yearParam()}&hasCoordinate=true&occurrenceStatus=PRESENT&limit=40`); }
     catch { return; }
     if (my !== signSeq || !bioMap) return;
     const recs = (d.results || []).filter(o => o.decimalLatitude != null);
@@ -3163,18 +3189,18 @@ async function loadHome() {
     if (span) rec = await sosCounts(here, HOME_KM, span, Object.keys(GROUPS)).catch(() => null);
     if (!rec) span = null;
     const before = span ? `&eventDate=*,${prevDay(span.a)}` : '';
-    const facOf = d => ({ counts: (d.facets?.[0]?.counts || []).map(c => ({ key: c.name, n: c.count })), total: d.count });
+    const facOf = d => ({ counts: spCounts(d), total: d.count });
     // arterna per djurgrupp senaste 30 dagarna
     const fac = await Promise.all(Object.entries(GROUPS).map(async ([gid, g]) => {
       const d = span && span.a <= ymd(addDays(new Date(), -HOME_DAYS)) ? { facets: [] }
-        : await getJSON(`${OCC}?datasetKey=${DATASET}${taxonParam(g)}${geo}${span ? `&eventDate=${ymd(addDays(new Date(), -HOME_DAYS))},${prevDay(span.a)}` : date(HOME_DAYS)}&occurrenceStatus=PRESENT&limit=0&facet=speciesKey&facetLimit=1000`);
+        : await getJSON(`${OCC}?datasetKey=${DATASET}${taxonParam(g)}${geo}${span ? `&eventDate=${ymd(addDays(new Date(), -HOME_DAYS))},${prevDay(span.a)}` : date(HOME_DAYS)}&occurrenceStatus=PRESENT&limit=0${SP_FACET}&facetLimit=1000`);
       return mergeCounts(facOf(d), rec?.[gid]).counts.map(c => ({ ...c, gid }));
     }));
     // Hur vanlig är arten just här? Fynden inom 10 km de senaste fem åren, rangordnade inom djurgruppen.
     // En art kan vara ovanlig i Sverige men vanlig där den finns (vildkaninen i Nyköping): då är den ingen överraskning här.
     const y = new Date().getFullYear();
     const fac5 = await Promise.all(Object.entries(GROUPS).map(async ([gid, g]) => {
-      const d = await getJSON(`${OCC}?datasetKey=${DATASET}${taxonParam(g)}${geo}&year=${y - 5},${y}${before}&occurrenceStatus=PRESENT&limit=0&facet=speciesKey&facetLimit=1000`);
+      const d = await getJSON(`${OCC}?datasetKey=${DATASET}${taxonParam(g)}${geo}&year=${y - 5},${y}${before}&occurrenceStatus=PRESENT&limit=0${SP_FACET}&facetLimit=1000`);
       const counts = mergeCounts(facOf(d), rec?.[gid]).counts;
       return counts.map((c, i) => [c.key, { n5: c.n, pct: i / counts.length }]);
     }));
@@ -3189,8 +3215,8 @@ async function loadHome() {
     if (my !== homeSeq) return;
     const species = fac.flat();
     const keyGroup = Object.fromEntries(species.map(s => [s.key, s.gid]));
-    latest = latest.filter(o => o.speciesKey && o.eventDate)
-      .map(o => ({ key: String(o.speciesKey), date: o.eventDate.slice(0, 10), gid: keyGroup[o.speciesKey],
+    latest = latest.filter(o => keyOfRec(o) && o.eventDate)
+      .map(o => ({ key: keyOfRec(o), date: o.eventDate.slice(0, 10), gid: keyGroup[keyOfRec(o)],
                    km: distKm(here, { lat: o.decimalLatitude, lon: o.decimalLongitude }) }))
       .sort((a, b) => b.date.localeCompare(a.date));
     const seen = new Set(); latest = latest.filter(o => !seen.has(o.key) && seen.add(o.key)).slice(0, 6);
@@ -3362,7 +3388,7 @@ document.addEventListener('click', e => {
 });
 // Samma fråga till GBIF om Artdatabanken inte svarar
 async function gbifNews(key, at, km) {
-  const d = await getJSON(`${OCC}?datasetKey=${DATASET}&speciesKey=${key}&occurrenceStatus=PRESENT&hasCoordinate=true&limit=300` +
+  const d = await getJSON(`${OCC}?datasetKey=${DATASET}${spParam(key)}&occurrenceStatus=PRESENT&hasCoordinate=true&limit=300` +
     `&eventDate=${ymd(addDays(new Date(), -FAV_DAYS))},${ymd(new Date())}${at ? `&geoDistance=${at.lat.toFixed(4)},${at.lon.toFixed(4)},${km}km` : ''}`);
   return d.results.map(toFind).sort((a, b) => b.t.localeCompare(a.t));
 }
@@ -3538,10 +3564,10 @@ async function loadRarityAlert() {
   const span = `&eventDate=${ymd(addDays(new Date(), -RK_DAYS))},${ymd(new Date())}`;
   // de senaste dagarna från Artdatabanken (hela Sverige), resten från GBIF
   const recent = recentSpan(RK_DAYS, null, null), rec = recent && await sosCounts(null, 0, recent, ['birds']).catch(() => null);
-  const d = await getJSON(`${OCC}?datasetKey=${DATASET}&taxonKey=212&country=SE${span}&occurrenceStatus=PRESENT&limit=0&facet=speciesKey&facetLimit=1500`);
-  const keys = [...new Set([...(rec?.birds.counts || []).map(c => c.key), ...(d.facets?.[0]?.counts || []).map(c => c.name)])].filter(isRkRarity);
+  const d = await getJSON(`${OCC}?datasetKey=${DATASET}&taxonKey=212&country=SE${span}&occurrenceStatus=PRESENT&limit=0${SP_FACET}&facetLimit=1500`);
+  const keys = [...new Set([...(rec?.birds.counts || []).map(c => c.key), ...spCounts(d).map(c => c.key)])].filter(isRkRarity);
   const finds = await Promise.all(keys.slice(0, 25).map(async k => {
-    const [r, fresh] = await Promise.all([getJSON(`${OCC}?datasetKey=${DATASET}&speciesKey=${k}&country=SE${span}&occurrenceStatus=PRESENT&hasCoordinate=true&limit=50`),
+    const [r, fresh] = await Promise.all([getJSON(`${OCC}?datasetKey=${DATASET}${spParam(k)}&country=SE${span}&occurrenceStatus=PRESENT&hasCoordinate=true&limit=50`),
                                           rec ? artFinds(k, null, 0, RK_DAYS, 1) : null]);
     const f = fresh?.[0];
     if (f && (!r.results.length || f.t.slice(0, 10) >= r.results.map(o => o.eventDate || '').sort().at(-1).slice(0, 10)))

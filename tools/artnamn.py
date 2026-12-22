@@ -21,6 +21,19 @@ ROOT = Path(__file__).resolve().parent.parent
 DATASET = "38b4c89f-584c-41bb-bd8f-cd1def33e92f"
 UA = "ArtappenTools/1.1 (https://github.com/marchobal/artappen; privat artapp) python-urllib"
 
+# Arter som bytt släkte i Dyntaxa (se NYTT_NAMN i index.html och tools/raritet.py): namn och Dyntaxa-id sätts här
+NYTT_NAMN = {
+    "2480589": ("Duvhök", "Astur gentilis", 100001),
+    "7937336": ("Mindre strandpipare", "Thinornis dubius", 100028),
+    "7261816": ("Nordfladdermus", "Cnephaeus nilssonii", 205998),
+    "2432359": ("Sydfladdermus", "Cnephaeus serotinus", 100051),
+    "5846383": ("Rostgumpsvala", "Cecropis rufula", 6003894),
+    "2480850": ("Dvärgrördrom", "Botaurus minutus", 205492),
+    "11705322": ("Tibetpipare", "Anarhynchus atrifrons", 6324139),
+    "9722670": ("Kamtjatkapipare", "Anarhynchus mongolus", 6324140),
+    "6542444": ("Stenpiplärka", "Anthus japonicus", 205946),
+}
+
 
 def get(url):
     for attempt in range(7):
@@ -34,6 +47,8 @@ def get(url):
 
 
 def namn(key):
+    if key in NYTT_NAMN:
+        return NYTT_NAMN[key]
     v = get(f"https://api.gbif.org/v1/species/{key}/vernacularNames?limit=300")
     s = get(f"https://api.gbif.org/v1/species/{key}")
     swe = [r for r in v["results"] if r.get("language") == "swe"]

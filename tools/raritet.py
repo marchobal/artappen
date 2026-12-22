@@ -24,6 +24,11 @@ ROOT = Path(__file__).resolve().parent.parent
 DATASET = "38b4c89f-584c-41bb-bd8f-cd1def33e92f"
 UA = "ArtappenTools/1.1 (https://github.com/marchobal/artappen; privat artapp) python-urllib"
 GROUPS = {"mammals": [359], "birds": [212], "herps": [131, 11592253, 11418114]}
+# Arter som bytt släkte i Dyntaxa: GBIF kopplar fynden bara till släktet, så de räknas med Dyntaxa-id.
+# GBIF:s nyckel för artens gamla namn → Dyntaxa-id (samma lista som NYTT_NAMN i index.html, namnen i artnamn.py)
+NYTT_NAMN = {"birds": {"2480589": 100001, "7937336": 100028, "5846383": 6003894, "2480850": 205492,
+                       "11705322": 6324139, "9722670": 6324140, "6542444": 205946},
+             "mammals": {"7261816": 205998, "2432359": 100051}}
 LAST = date.today().year - 1
 YEARS = f"{LAST - 9},{LAST}"
 BASE = f"https://api.gbif.org/v1/occurrence/search?datasetKey={DATASET}&country=SE&year={YEARS}&occurrenceStatus=PRESENT&limit=0"
@@ -44,6 +49,17 @@ def get(url):
 def facet(url, field="speciesKey", limit=5000):
     d = get(f"{url}&facet={field}&facetLimit={limit}")
     return {c["name"]: c["count"] for c in (d["facets"][0]["counts"] if d["facets"] else [])}
+
+
+def bytta():
+    """{grupp: {nyckel: [kommuner, fynd]}} för arterna i NYTT_NAMN"""
+    ut = {}
+    for g, m in NYTT_NAMN.items():
+        for k, dyn in m.items():
+            url = f"{BASE}&taxonID=urn:lsid:dyntaxa.se:Taxon:{dyn}"
+            kommuner = [x for x in facet(url, "gadmLevel2Gid", 1000) if x.startswith("SWE.")]
+            ut.setdefault(g, {})[k] = [len(kommuner), get(url)["count"]]
+    return ut
 
 
 def main():
@@ -68,6 +84,8 @@ def main():
             if i % 40 == 0:
                 print(f"  {i + 1} av {len(omraden)}", flush=True)
     out = {g: {k: [spread.get(k, 0), n] for k, n in m.items()} for g, m in counts.items()}
+    for g, m in bytta().items():
+        out[g].update(m)
     (ROOT / "data/raritet.json").write_text(json.dumps({
         "years": YEARS, "fetched": date.today().isoformat(), "omraden": len(omraden),
         "källa": "GBIF.org, Artportalen (SLU Artdatabanken), CC0", "grupper": out,
