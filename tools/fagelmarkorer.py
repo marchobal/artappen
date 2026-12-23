@@ -20,12 +20,23 @@ from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
 KALLA, UT = ROOT / "fagelmarkorer/32px", ROOT / "img/markorer"
-VANSTER = {"blames", "grasparv", "gronfink", "grongoling", "gronsangare", "gulsparv", "kraka", "kungsfagel",
-           "neutral-fagelmarkor", "notskrika", "pilfink", "rodhake", "sidensvans", "skata", "spillkraka", "steglits",
-           "stjartmes", "storre-hackspett", "svartmes", "talgoxe", "tofsmes", "tradkrypare"}
-HOGER = {"bjorktrast", "domherre", "fasan", "fiskmas", "grahager", "grasand", "gratrut", "havsorn", "kaja", "knipa",
-         "knolsvan", "koltrast", "ladusvala", "notvacka", "sadesarla", "skrattmas", "sothona", "sparvhok", "stadsduva",
-         "storskrake", "stromstare"}
+VANSTER = {"artsangare", "backsvala", "bergfink", "blahake", "blames", "bofink", "drillsnappa", "entita", "gardsmyg",
+           "gra-flugsnappare", "grasiska", "grasparv", "gronbena", "gronfink", "grongoling", "gronsangare",
+           "gronsiska", "gulsparv", "karrsnappa", "kraka", "kungsfagel", "lappmes", "lappsparv", "lavskrika",
+           "ljungpipare", "lovsangare", "mindre-korsnabb", "morkulla", "neutral-fagelmarkor", "notskrika", "pilfink",
+           "rodhake", "rorsangare", "sanglarka", "savsangare", "sidensvans", "silvertarna", "skata", "snosparv",
+           "spillkraka", "steglits", "stenknack", "stjartmes", "storre-hackspett", "svarthatta", "svartmes",
+           "talgoxe", "talltita", "taltrast", "tofsmes", "tofsvipa", "tradkrypare", "tradpiplarka"}
+HOGER = {"angspiplarka", "berguv", "bjorktrast", "blasand", "brushane", "buskskvatta", "dalripa", "domherre",
+         "dubbeltrast", "duvhok", "enkelbeckasin", "fasan", "fiskmas", "fisktarna", "fjallripa", "gluttsnappa", "gok",
+         "goktyta", "gragas", "grahager", "gransangare", "grasand", "gratrut", "gularla", "hampling", "harmsangare",
+         "havsorn", "hornuggla", "hussvala", "jarnsparv", "kaja", "kanadagas", "karrsangare", "kattuggla", "knipa",
+         "knolsvan", "koltrast", "korp", "kricka", "ladusvala", "naktergal", "notkraka", "notvacka", "ormvrak",
+         "orre", "raka", "ringduva", "rodbena", "rodstjart", "rodvingetrast", "sadesarla", "salskrake", "sangsvan",
+         "savsparv", "skaggdopping", "skogssnappa", "skrattmas", "slaguggla", "smadopping", "smalnabbad-simsnappa",
+         "sothona", "sparvhok", "stadsduva", "stare", "stenskvatta", "storre-korsnabb", "storskarv", "storskrake",
+         "stromstare", "svartvit-flugsnappare", "tjader", "tornfalk", "tornsangare", "tornseglare", "tornskata",
+         "tradgardssangare", "trana", "videsparv", "vigg", "vitkindad-gas"}
 
 VANTAR = set()   # filnamn utan .png på bilder som ska ritas om innan de används
 
