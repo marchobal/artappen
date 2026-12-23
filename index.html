@@ -138,6 +138,12 @@
   @media (prefers-reduced-motion: reduce) { .fagelmarkor.remark { animation: none; filter: drop-shadow(0 0 2px rgba(214, 51, 108, .6)); } }
   .ic img.fagel { width: 32px !important; height: 32px !important; image-rendering: pixelated; }
   .leaflet-control-attribution { font-size: 10px; opacity: .7; }
+  .leaflet-control-attribution.smal { opacity: 1; cursor: pointer; border-radius: 13px; margin: 0 8px 8px !important; }
+  .leaflet-control-attribution.smal:not(.visa) { width: 26px; height: 26px; padding: 0; overflow: hidden; font-size: 0; background: rgba(255,255,255,.85); }
+  .leaflet-control-attribution.smal:not(.visa) > * { display: none; }
+  .leaflet-control-attribution.smal:not(.visa)::before { content: '©'; display: block; font-size: 14px; line-height: 26px; text-align: center; color: #555; }
+  .leaflet-control-attribution.smal.visa { padding: 5px 10px; background: rgba(255,255,255,.95); max-width: calc(100vw - 60px); }
+  .leaflet-bottom.leaflet-right:has(.smal.visa) { z-index: 1001; }
 
   /* Artlistan */
   ol { list-style: none; padding: 0; margin: 0; }
@@ -169,6 +175,7 @@
   .empty { color: var(--muted); font-size: .9rem; margin: 4px 0; }
   /* Sökfältet och snabbvalen under kartan */
   .findbar { display: grid; gap: 8px; margin-bottom: 12px; }
+  .left > .findbar { position: relative; z-index: 5; }   /* mobil: ovanför kartan */
   .findrow { display: flex; align-items: center; gap: 8px; }
   .findrow .back { flex: none; padding: 8px 12px; font-size: .88rem; color: var(--accent); white-space: nowrap; }
   .findrow .infobtn { width: 28px; height: 28px; font-size: 15px; line-height: 26px; }
@@ -195,8 +202,8 @@
   .spsearch input.chosen { font-weight: 700; color: var(--sel); }
   .spsug { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 20; background: var(--card); border: 1px solid var(--line);
            border-radius: 12px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
-  .listcard .spsug li { margin: 0; padding: 8px 12px; border-radius: 0; }
-  .listcard .spsug li.on, .listcard .spsug li:hover { background: var(--bg); box-shadow: none; }
+  .findbar .spsug li { position: relative; display: flex; align-items: baseline; gap: 8px; font-size: .9rem; cursor: pointer; margin: 0; padding: 8px 12px; border-radius: 0; }
+  .findbar .spsug li.on, .findbar .spsug li:hover { background: var(--bg); box-shadow: none; }
   .spsug li small { color: var(--muted); font-style: italic; margin-left: 6px; }
   .findbar .seg { display: flex; }
   .findbar .seg button { flex: 1 1 0; padding: 7px 2px; font-size: .85rem; white-space: nowrap; }
@@ -269,8 +276,7 @@
   /* Färgschema och pixelfigur (byggs i förväg på Macen från frilagda foton) */
   .palette { display: flex; height: 22px; border-radius: 6px; overflow: hidden; margin: 2px 0 4px; }
   .palette i { display: block; min-width: 0; }
-  .pal-row { display: flex; align-items: center; gap: 12px; margin: 4px 0 2px; }
-  .pal-row .palette { flex: 1; }
+  .info-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; } .info-head > div { flex: 1; min-width: 0; }
   .sprite { width: 48px; height: 48px; image-rendering: pixelated; flex: none; }
   .sprite.fagel { width: 64px; height: 64px; }
   .pal-credit { font-size: .72rem; color: var(--muted); margin-bottom: 10px; }
@@ -420,6 +426,7 @@
   .rare.r2, .rare.r1 { background: var(--bg); color: var(--muted); border-color: var(--line); }
   .homenote { font-size: .74rem; color: var(--muted); margin: 10px 2px 0; }
   .homenote a { color: inherit; }
+  .omappen { margin: 12px 2px 0; } .omappen summary { cursor: pointer; color: var(--muted); font-size: .88rem; padding: 6px 0; width: max-content; }
   /* ovanliga besökare: datumet först, sedan arten */
   .rlist .when { flex: none; width: 3.6em; font-weight: 700; font-size: .9rem; font-variant-numeric: tabular-nums; }
   #rareList .nm { white-space: normal; line-height: 1.25; }
@@ -639,8 +646,10 @@
       <section class="card homecard" id="rareCard" style="order:1"><h2><span id="rareTitle">Ovanliga besökare</span> <small id="rareSub">senaste veckan · inom 10 km</small></h2><ol class="rlist" id="rareList"><li class="muted">…</li></ol><button class="oldbtn" id="rareOld" type="button" hidden>Visa äldre</button></section>
       <section class="card homecard" style="order:2"><h2>Vanligast just nu <small>senaste 30 dagarna</small></h2><ol class="rlist" id="topNear"><li class="muted">…</li></ol></section>
     </div>
+    <details class="omappen"><summary>Om appen</summary>
     <p class="homenote" id="homeNote"><span id="freshNote" hidden></span><span id="gbifNote"></span>Fynden kommer från Artportalen. De senaste dagarna hämtas direkt från SLU Artdatabanken, som tar emot nya rapporter var 5:e minut, och äldre fynd via GBIF, som uppdateras ungefär en gång i veckan. Hur ovanlig en art är räknas på i hur många kommuner den hittats de senaste tio åren. Ovanliga besökare är arter som setts här högst två av de fem åren före och som inte är vanliga i Sverige.</p>
     <p class="homenote">Genom att använda denna applikation åtar jag mig att följa <a href="https://www.slu.se/artdatabanken/rapportering-och-fynd/oppna-data-och-apier/api-villkor/" target="_blank" rel="noopener">regler för användning av SLU Artdatabankens information</a>, inklusive att respektera tredje mans upphovsrätt. Detta åtagande görs även direkt mot SLU. Vid brott mot detta kan jag förlora rätten att använda applikationen.</p>
+    </details>
   </section>
 
   <!-- Rariteter: alla rariteter som setts i Sverige de senaste veckorna -->
@@ -1643,7 +1652,9 @@ async function openInfo(it) {
     th ? `<b class="badge ${th.code.toLowerCase()}">${th.code}</b> ${th.sv} enligt Rödlistan 2025` : '',
     sub ? `<b class="badge ${THREAT[sub.st].code.toLowerCase()}">${THREAT[sub.st].code}</b> gäller underarten ${esc(sub.ssp)}` : '',
   ].filter(Boolean);
-  const head = `<h2 id="infoTitle">${esc(name)} ${favButton(it.key)}</h2>${it.sci ? `<div class="info-sci">${esc(it.sci)}</div>` : ''}` +
+  const pal = palettes[it.key], egen = markorer.has(String(it.key));
+  const figur = egen || pal ? `<img class="sprite${egen ? ' fagel' : ''}" src="${esc(egen ? fagelBild(it.key) : pal.sprite)}" alt="">` : '';
+  const head = `<div class="info-head">${figur}<div><h2 id="infoTitle">${esc(name)} ${favButton(it.key)}</h2>${it.sci ? `<div class="info-sci">${esc(it.sci)}</div>` : ''}</div></div>` +
     (facts.length ? `<div class="info-facts">${facts.map(f => `<span>${f}</span>`).join('')}</div>` : '') +
     (status.length ? `<div class="info-status">${status.map(f => `<div>${f}</div>`).join('')}</div>` : '');
   const mapBtn = it.showAt ? `<button class="primary" id="infoShow">Visa var den sågs</button>`
@@ -1667,12 +1678,8 @@ async function openInfo(it) {
     info.dyntaxa ? `<a href="https://artfakta.se/taxa/${esc(info.dyntaxa)}" target="_blank" rel="noopener">Artfakta</a>` : '',
     info.xc ? `<a href="https://xeno-canto.org/species/${esc(info.xc)}" target="_blank" rel="noopener">Lyssna på xeno-canto</a>` : '',
   ].filter(Boolean).join('');
-  const pal = palettes[it.key];
-  const egen = markorer.has(String(it.key));
-  const figur = egen || pal ? `<img class="sprite${egen ? ' fagel' : ''}" src="${esc(egen ? fagelBild(it.key) : pal.sprite)}" alt="Pixelfigur av ${esc(name)}">` : '';
-  const palBlock = egen && !pal ? `<div class="pal-row">${figur}</div><div class="pal-credit">Pixelfigur: ChatGPT</div>` : pal ? `<div class="pal-row">${figur}` +
-    `<div class="palette" title="Färgschema">${paletteHTML(pal.colors)}</div></div>` +
-    `<div class="pal-credit">${egen ? 'Pixelfigur: ChatGPT · Färgschema' : 'Färgschema och pixelfigur'} ur foto av <a href="${esc(pal.credit.page)}" target="_blank" rel="noopener">${esc(pal.credit.artist)}</a>` +
+  const palBlock = pal ? `<div class="palette" title="Färgschema">${paletteHTML(pal.colors)}</div>` +
+    `<div class="pal-credit">${egen ? 'Färgschema' : 'Färgschema och pixelfigur'} ur foto av <a href="${esc(pal.credit.page)}" target="_blank" rel="noopener">${esc(pal.credit.artist)}</a>` +
     ` · ${esc(pal.credit.license)}</div>` : '';
   $('infoBody').innerHTML = img + head + palBlock + text + (links ? `<div class="info-links">${links}</div>` : '');
   $('infoMap')?.addEventListener('click', () => { closeInfo(); selectSpecies(it); });
@@ -1904,7 +1911,13 @@ const selLayer = L.layerGroup().addTo(map);
 const selMarkers = new Map();      // fyndets id → punkten på kartan
 let selHold = false;               // listan står still när man valt ett fynd i den, tills man själv rör kartan
 
-// Fälten under kartan: artens namn i sökfältet, och snabbvalen för avstånd och tid
+// Sökfältet med artens namn och snabbvalen för avstånd och tid: ovanför kartan i mobilen, så att listan
+// kommer direkt under kartan, och överst i listan på datorn
+{
+  const smal = matchMedia('(max-width: 899px)'), falt = document.querySelector('.findbar'), lista = falt.parentElement;
+  const flytta = () => smal.matches ? document.querySelector('.mapcard').before(falt) : lista.prepend(falt);
+  smal.addEventListener('change', flytta); flytta();
+}
 function syncFindbar() {
   const on = !!selected;
   document.body.classList.toggle('finds', on);
@@ -2023,7 +2036,7 @@ function pickSpecies(t) {
 // I mobilen ligger kartan under listan: skrolla ner till kartan.
 function scrollToMap() {
   if (!matchMedia('(max-width: 899px)').matches) return;
-  const top = document.querySelector('.mapcard').getBoundingClientRect().top + scrollY
+  const top = document.querySelector('.findbar').getBoundingClientRect().top + scrollY
             - 8;
   scrollTo({ top, behavior: 'smooth' });
 }
@@ -2314,7 +2327,7 @@ function renderFinds() {
     const ext = d.ext && withFresh(d.ext.recs, f => { const k = distKm(d.at, f); return k > d.km && k <= d.r; }, d.sos);
     drawMarkers(near, ext || []);
     selBounds = near.length ? L.latLngBounds(near.map(r => [r.lat, r.lon])) : null; selBoundsKey = selected.key;
-    secs.push(findSection('near', mode === 'explore' ? 'Observationer i närheten av platsen' : 'Observationer i närheten av din position',
+    secs.push(findSection('near', 'Observationer i närheten',
       `${d.km} km · ${when}${near.length ? ` · ${cap(d.near, near.length)}` : ''}`, near, 30, `Inga fynd inom ${d.km} km.`, d.at));
     secs.push(findSection('ext', `Observationer i utökat område`, `${d.km}–${d.r} km${ext?.length ? ` · ${d.ext.done ? fmtN(ext.length) : `de ${fmtN(ext.length)} senaste`}` : ''}`, ext || [], 20,
       !d.ext ? 'Hämtar…' : d.ext.err ? 'Kunde inte hämta fynden just nu.' : `Inga fynd ${d.km}–${d.r} km bort.`, d.at));
@@ -3469,8 +3482,7 @@ async function renderHome() {
   const it = { key: f.key, swe: names[f.key]?.swe, sci: names[f.key]?.sci, n: f.n, gid: f.gid, km: HOME_KM, when: `senaste ${HOME_DAYS} dagarna`, showAt: { km: HOME_KM, days: HOME_DAYS } };
   const body = `<div class="fbody"><div class="kicker">Utvalt nära dig</div><div class="fhead"><div class="fname">${esc(nameOf(f.key))}</div>`
     + `<button class="primary fshow" type="button">VISA FYND</button></div></div>`;
-  // knappen går direkt till kartan, resten av kortet öppnar artinfon
-  el.onclick = e => e.target.closest('.fshow') ? showSpeciesOnMap(it) : openInfo(it);
+  el.onclick = () => showSpeciesOnMap(it);
   el.innerHTML = body;
   try {
     const info = await speciesInfo(f.key, names[f.key]?.sci);
@@ -3487,9 +3499,11 @@ async function renderHome() {
     if (v) sparaArt({ key: v.key, gid: v.gid, last: v.last, here: { lat: homeRes.lat, lon: homeRes.lon } });
     return;
   }
-  const k = li.dataset.key, x = homeRes?.species.find(s => s.key === k);
-  openInfo({ key: k, swe: names[k]?.swe, sci: names[k]?.sci, n: x?.n, gid: li.dataset.gid || x?.gid || 'birds', km: HOME_KM, when: `senaste ${HOME_DAYS} dagarna`,
-             last: freshLast(k), showAt: { km: HOME_KM, days: HOME_DAYS } });
+  // till kartan där arten sågs; mer om arten finns bakom dess i-knapp. Äldre fynd behöver längre tid för att synas.
+  const k = li.dataset.key, x = homeRes?.species.find(s => s.key === k), v = id === 'rareList' && [...(homeRes?.visitors || []), ...(homeRes?.older || [])].find(o => o.key === k);
+  const sedan = v ? (Date.now() - new Date(v.last)) / 864e5 : 0;
+  showSpeciesOnMap({ key: k, swe: names[k]?.swe, sci: names[k]?.sci, gid: li.dataset.gid || x?.gid || 'birds',
+                     showAt: { km: HOME_KM, days: sedan < HOME_DAYS - 1 ? HOME_DAYS : sedan < 89 ? 90 : 365 } });
 });
 
 // ---- Färska fynd direkt från SLU Artdatabanken (Artportalen läses in där var 5:e minut) ----

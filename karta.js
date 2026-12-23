@@ -83,6 +83,17 @@
     });
   };
 
+  // Smal skärm: kartans källor ligger bakom en liten knapp i hörnet i stället för över hela kartans nederkant
+  L.Map.addInitHook(function () {
+    this.whenReady(() => {
+      const c = this.attributionControl?.getContainer(); if (!c) return;
+      const smal = () => c.classList.toggle('smal', this.getSize().x < 560);
+      smal(); this.on('resize', smal);
+      c.addEventListener('click', e => { if (!e.target.closest('a')) c.classList.toggle('visa'); });
+      c.title = 'Kartans källor';
+    });
+  });
+
   // Leaflets egen hjulzoom tar små steg med en animation för varje. Här följer kartan hjulet eller styrplattan
   // steglöst, mot platsen under pekaren. medCtrl: zooma bara vid nyp eller med Ctrl/⌘, så att sidan går att skrolla.
   window.mjukZoom = (map, { medCtrl = false } = {}) => {
