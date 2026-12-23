@@ -14,6 +14,12 @@
   const MAX_FYND = 1500, MAX_BESOK = 150, GROV = 2000, MAX_STEG = 6;
   const ROSA = '#d6336c', ANDRA = ['#1c7ed6', '#e8590c', '#2b8a3e'];
   const MANADER = ['januari', 'februari', 'mars', 'april', 'maj', 'juni', 'juli', 'augusti', 'september', 'oktober', 'november', 'december'];
+  const VDAG = ['sön', 'mån', 'tis', 'ons', 'tor', 'fre', 'lör'];
+  // Några orter att känna igen sig på. Bakgrundskartan har inga ortsnamn här, så att inget namn skrivs två gånger.
+  const ORTER = [['Stockholm', 59.33, 18.06], ['Göteborg', 57.71, 11.97], ['Malmö', 55.6, 13], ['Uppsala', 59.86, 17.64], ['Västerås', 59.61, 16.55], ['Örebro', 59.27, 15.21], ['Linköping', 58.41, 15.62], ['Norrköping', 58.59, 16.18], ['Jönköping', 57.78, 14.16], ['Helsingborg', 56.05, 12.69],
+    ['Umeå', 63.83, 20.26], ['Sundsvall', 62.39, 17.31], ['Gävle', 60.67, 17.14], ['Luleå', 65.58, 22.15], ['Östersund', 63.18, 14.64], ['Kalmar', 56.66, 16.36], ['Karlskrona', 56.16, 15.59], ['Växjö', 56.88, 14.81], ['Halmstad', 56.67, 12.86], ['Karlstad', 59.38, 13.5], ['Falun', 60.61, 15.63],
+    ['Visby', 57.64, 18.3], ['Nyköping', 58.75, 17.01], ['Eskilstuna', 59.37, 16.51], ['Södertälje', 59.2, 17.63], ['Västervik', 57.76, 16.64], ['Skövde', 58.39, 13.85], ['Borås', 57.72, 12.94], ['Kristianstad', 56.03, 14.16], ['Norrtälje', 59.76, 18.7], ['Kiruna', 67.86, 20.23], ['Skellefteå', 64.75, 20.95],
+    ['Örnsköldsvik', 63.29, 18.72], ['Hudiksvall', 61.73, 17.1], ['Mora', 61.01, 14.54], ['Nynäshamn', 58.9, 17.95], ['Enköping', 59.64, 17.08], ['Varberg', 57.11, 12.25], ['Trollhättan', 58.28, 12.29], ['Oskarshamn', 57.26, 16.45], ['Borgholm', 56.88, 16.66], ['Laholm', 56.51, 13.04]];
   const el = id => document.getElementById(id);
 
   // Tiden räknas i dygn (decimaltal) i klockan som fyndet rapporterades med
@@ -120,6 +126,11 @@
     if (S.slut - S.d0 < 21) S.d0 = S.slut - 21;
     S.andra = andra.map(o => ({ ...o, k: o.k.filter(v => v.b >= S.d0 && v.a < S.slut) })).filter(o => o.k.some(v => v.n >= 5))
       .sort((a, b) => b.n - a.n).slice(0, 3).map((o, i) => ({ ...o, farg: ANDRA[i] }));
+    // När figuren flyttar sig: under tystnaden mellan två besök, minst ett och ett halvt dygn så att det aldrig blir ett ryck
+    S.resa = []; let fore = -Infinity;
+    for (let k = 1; k < spar.length; k++) { const a = spar[k - 1].b, b = spar[k].a, m = (a + b) / 2;
+      const t0 = Math.max(fore, Math.min(a + .5, m - .75)), t1 = Math.min(S.slut - .1, Math.max(t0 + .75, b, m + .75)); S.resa.push([t0, t1]); fore = t1; }
+    S.perDag = new Map(); for (const s of spar) for (const [d, n] of s.dag) S.perDag.set(d, (S.perDag.get(d) || 0) + n);
     // en rad per plats i tidslinjen
     S.rader = [];
     for (const s of spar) { let r = S.rader.find(r => distKm(r, s) <= BESOK_KM); if (!r) S.rader.push(r = { lat: s.lat, lon: s.lon, namn: s.namn, lokal: s.lokal, s: [] }); r.s.push(s); s.rad = r; }
@@ -155,33 +166,61 @@
     const mx = (a.lat + b.lat) / 2 + (b.lon - a.lon) * .09, my = (a.lon + b.lon) / 2 - (b.lat - a.lat) * .3, u = 1 - t;
     return [u * u * a.lat + 2 * u * t * mx + t * t * b.lat, u * u * a.lon + 2 * u * t * my + t * t * b.lon];
   }
-  const strecka = (a, b, t, stil) => L.polyline(Array.from({ length: 25 }, (_, k) => bage(a, b, t * k / 24)), stil);
+  const bagen = (a, b, n = 60) => Array.from({ length: n + 1 }, (_, k) => bage(a, b, k / n));
+  const lugn = matchMedia('(prefers-reduced-motion: reduce)');
+  let etiketter = [], linje = [];
   function ritaKarta() {
     if (!karta) {
-      karta = L.map('spKarta', { zoomControl: false, scrollWheelZoom: false, dragging: !touchOnly, zoomSnap: .1 });
+      karta = L.map('spKarta', { zoomControl: !touchOnly, dragging: !touchOnly, zoomSnap: .1, zoomDelta: 1, minZoom: 4, maxZoom: 14 });
       karta.attributionControl.setPrefix(false);
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 13, className: 'basemap', attribution: '© OpenStreetMap · Data: SLU Artdatabanken, GBIF' }).addTo(karta);
+      mjukZoom(karta, { medCtrl: true });
       lager = L.layerGroup().addTo(karta); linjer = L.layerGroup().addTo(karta);
+      karta.on('zoomend', placeraNamn);
     }
-    lager.clearLayers(); nummer = [];
-    const lapp = (m, v, text, y) => m.bindTooltip(`${esc(v)}<br><small>${text}</small>`, { permanent: true, direction: 'bottom', offset: [0, y], className: 'splapp' });
+    lager.clearLayers(); linjer.clearLayers(); nummer = []; etiketter = [];
+    const lapp = (p, html, r, viktig, klass = '') => etiketter.push({ r, viktig, m: L.marker(p, { interactive: false, keyboard: false, icon: L.divIcon({ className: '', iconSize: [0, 0], html: `<div class="splapp ${klass}">${html}</div>` }) }).addTo(lager) });
     for (const o of S.andra) {
-      o.k.forEach((v, i) => { if (i) strecka(o.k[i - 1], v, 1, { color: o.farg, weight: 1.5, dashArray: '2 5', opacity: .55, interactive: false }).addTo(lager);
-        const m = L.circleMarker([v.lat, v.lon], { radius: v.n >= 5 ? 6 : 3, color: '#fff', weight: 1.5, fillColor: o.farg, fillOpacity: .75 }).addTo(lager);
-        if (v.n >= 5 && !S.rader.some(r => distKm(r, v) <= BESOK_KM)) lapp(m, v.namn, spann(v), 6); });
+      o.k.forEach((v, i) => { if (i) L.polyline(bagen(o.k[i - 1], v, 30), { color: o.farg, weight: 1.5, dashArray: '2 5', opacity: .6, interactive: false }).addTo(lager);
+        L.circleMarker([v.lat, v.lon], { radius: v.n >= 5 ? 6 : 3, color: '#fff', weight: 1.5, fillColor: o.farg, fillOpacity: .85, interactive: false }).addTo(lager); });
     }
     for (const r of S.rader) {
       if (Math.min(...r.s.map(s => s.acc)) >= GROV) L.circle([r.lat, r.lon], { radius: Math.min(...r.s.map(s => s.acc)), color: ROSA, weight: 1, dashArray: '3 4', fillOpacity: .06, interactive: false }).addTo(lager);
       const nr = r.s.map(s => S.spar.indexOf(s) + 1);
       const m = L.marker([r.lat, r.lon], { icon: L.divIcon({ className: '', html: `<div class="spnr${nr.length > 1 ? ' fler' : ''}">${nr.join(' · ')}</div>`, iconSize: [26, 26] }) }).addTo(lager);
-      lapp(m, r.visa, r.s.map(s => dag(s.a)).join(', '), 10); nummer.push([m, r.s[0].a]);
+      lapp([r.lat, r.lon], `${esc(r.visa)}<br><small>${r.s.map(s => dag(s.a)).join(', ')}</small>`, 14, true); nummer.push([m, r.s[0].a]);
       m.on('click', () => { stopp(); T = r.s.at(-1).b + .01; visa(); });
     }
+    const namngivna = [...S.rader];
+    for (const o of S.andra) for (const v of o.k) if (v.n >= 5 && !namngivna.some(r => distKm(r, v) <= BESOK_KM)) {
+      namngivna.push(v); lapp([v.lat, v.lon], `${esc(v.namn)}<br><small>${spann(v)}</small>`, 8, false); }
+    for (const [namn, lat, lon] of ORTER) if (!namngivna.some(v => v.namn === namn || distKm(v, { lat, lon }) < 12)) lapp([lat, lon], esc(namn), 0, false, 'ort');
+    linje = S.steg.map((l, k) => { const svag = l.tro === 'svagt';
+      return { p: bagen(S.spar[k], S.spar[k + 1]), t: 0, l: L.polyline([], { color: ROSA, weight: svag ? 2 : 3, dashArray: svag ? '2 7' : '7 7', opacity: svag ? .7 : .9, smoothFactor: 0, interactive: false }).addTo(linjer) }; });
     figur?.remove();
-    figur = L.marker([S.spar[0].lat, S.spar[0].lon], { interactive: false, zIndexOffset: 1000, icon: L.divIcon({ className: 'spfigur', html: `<img src="${esc(S.bild)}" alt="">`, iconSize: [52, 52], iconAnchor: [26, 60] }) }).addTo(karta);
+    figur = L.marker([S.spar[0].lat, S.spar[0].lon], { interactive: false, zIndexOffset: 1000, icon: L.divIcon({ className: 'spfigur', html: `<div><img src="${esc(S.bild)}" alt=""></div>`, iconSize: [52, 52], iconAnchor: [26, 60] }) }).addTo(karta);
     karta.invalidateSize();
     const p = S.rader.map(r => [r.lat, r.lon]);
-    if (p.length > 1) karta.fitBounds(p, { paddingTopLeft: [56, 70], paddingBottomRight: [56, 64], maxZoom: 10 }); else karta.setView(p[0], 9);
+    if (p.length > 1) karta.fitBounds(p, { paddingTopLeft: [56, 76], paddingBottomRight: [56, 64], maxZoom: 10, animate: false }); else karta.setView(p[0], 9, { animate: false });
+    if (!karta.bakgrundLagd) { karta.bakgrundLagd = true; bakgrundskarta(karta, { ortsnamn: false }); }
+    placeraNamn();
+  }
+  // Namnen får aldrig hamna på varandra eller på en siffra: prova under, höger, vänster och över.
+  // Stoppen i spåret syns alltid, andra namn bara om de får plats.
+  function placeraNamn() {
+    if (!S?.rader) return;
+    const pt = p => karta.latLngToContainerPoint(p), krock = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+    const tagna = S.rader.map(r => { const p = pt([r.lat, r.lon]), w = r.s.length > 1 ? 11 + 9 * r.s.length : 14; return [p.x - w, p.y - 14, p.x + w, p.y + 14]; });
+    for (const o of S.andra) for (const v of o.k) if (v.n >= 5) { const p = pt([v.lat, v.lon]); tagna.push([p.x - 6, p.y - 6, p.x + 6, p.y + 6]); }
+    const stor = karta.getSize();
+    for (const e of etiketter) {
+      const d = e.m.getElement()?.firstChild; if (!d) continue;
+      const w = d.offsetWidth, h = d.offsetHeight, r = e.r + 2, p = pt(e.m.getLatLng());
+      const val = e.r ? [[-w / 2, r], [r + 2, -h / 2], [-w - r - 2, -h / 2], [-w / 2, -h - r]] : [[-w / 2, -h / 2]];
+      const ruta = ([x, y]) => [p.x + x, p.y + y, p.x + x + w, p.y + y + h];
+      const bra = val.find(v => { const b = ruta(v); return b[0] > 2 && b[1] > 2 && b[2] < stor.x - 2 && b[3] < stor.y - 18 && !tagna.some(t => krock(b, t)); }) || (e.viktig ? val[0] : null);
+      d.style.visibility = bra ? '' : 'hidden'; if (!bra) continue;
+      d.style.left = `${bra[0]}px`; d.style.top = `${bra[1]}px`; tagna.push(ruta(bra));
+    }
   }
 
   let W = 360; const X0 = 14, RH = 108, TOP = 36;
@@ -222,6 +261,17 @@
     h += `<line id="spNu" y1="${TOP - 4}" y2="${H - 14}" stroke="#1d1f1c" stroke-width="1.2" opacity=".5"/><image id="spNuBild" href="${esc(S.bild)}" width="24" height="24" y="-1" style="image-rendering:pixelated"/>`;
     const svg = el('spTid'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = h;
   }
+  // Dagarna direkt under kartan: spårets rapporter dag för dag, och en markör som går jämnt framåt
+  function dagremsa() {
+    const px = (W - 2 * X0) / (S.slut - S.d0), b = Math.max(2, Math.min(7, px * .8)), mx = Math.max(...S.perDag.values());
+    let staplar = '', h = '';
+    for (const [d, n] of S.perDag) { const hh = 4 + 22 * Math.sqrt(n / mx); staplar += `<rect x="${x(d + .5) - b / 2}" y="${32 - hh}" width="${b}" height="${hh}" rx="1.5"/>`; }
+    for (let d = S.d0; d < S.slut; d++) { const n = datum(d).getUTCDate(), stor = n === 1, halv = [8, 15, 22].includes(n) && px >= 3; h += `<line x1="${x(d)}" x2="${x(d)}" y1="32" y2="${stor ? 40 : halv ? 38 : 35}" stroke="#b9b6ac"/>`;
+      if ((stor || (halv && px * 7 > 38) || (n === 15 && px * 15 > 38)) && x(d) > 24 && x(d) < W - 24) h += `<text x="${x(d)}" y="51" text-anchor="middle"${stor ? ' style="font-weight:700"' : ''}>${dag(d)}</text>`; }
+    const svg = el('spDagar'); svg.setAttribute('viewBox', `0 0 ${W} 58`);
+    svg.innerHTML = `<clipPath id="spKlipp"><rect id="spGatt" x="0" y="0" width="0" height="33"/></clipPath><g fill="${ROSA}" opacity=".25">${staplar}</g><g fill="${ROSA}" clip-path="url(#spKlipp)">${staplar}</g>${h}`
+      + `<line x1="${X0}" x2="${W - X0}" y1="32" y2="32" stroke="#b9b6ac" stroke-width="1.5"/><line id="spGatt2" x1="${X0}" x2="${X0}" y1="32" y2="32" stroke="${ROSA}" stroke-width="3" stroke-linecap="round"/><circle id="spKnopp" cy="32" r="7" fill="${ROSA}" stroke="#fff" stroke-width="2"/>`;
+  }
   // Ett stopp i närbild, dag för dag
   function stoppet(nr) {
     const s = S.spar[nr], a = Math.floor(s.a), b = Math.floor(s.b);
@@ -240,48 +290,54 @@
       + (alt ? `<div class="spalt"><span>Kan också vara</span>${alt}</div>` : '');
     if (S.html !== html) { S.html = html; S.stoppNr = nr; el('spStopp').innerHTML = html; }
   }
+  const mjuk = t => t * t * t * (t * (6 * t - 15) + 10);
+  let text0 = '';
   function visa() {
-    const nu = el('spNu'); if (!S?.spar || !nu) return;
+    const nu = el('spNu'); if (!S?.spar || !nu || !el('spKnopp')) return;
     const { spar, slut } = S, xx = x(Math.min(T, slut)); nu.setAttribute('x1', xx); nu.setAttribute('x2', xx);
+    el('spNuBild').setAttribute('x', Math.min(W - 26, xx - 12));
+    el('spKnopp').setAttribute('cx', xx); el('spGatt').setAttribute('width', xx); el('spGatt2').setAttribute('x2', xx);
     let i = -1; spar.forEach((s, k) => { if (s.a <= T) i = k; });
-    linjer.clearLayers();
-    const drag = (k, t) => strecka(spar[k - 1], spar[k], t, { color: ROSA, weight: S.steg[k - 1].tro === 'svagt' ? 1.5 : 2.5, dashArray: S.steg[k - 1].tro === 'svagt' ? '2 7' : '6 7', opacity: S.steg[k - 1].tro === 'svagt' ? .6 : .85, interactive: false }).addTo(linjer);
-    for (let k = 1; k <= i; k++) drag(k, 1);
-    const s = spar[Math.max(0, i)], n = spar[i + 1]; let pos = [s.lat, s.lon], text, borta = i < 0;
-    const tyst = Math.floor(Math.min(T, slut - 1)) - Math.floor(s.b);
-    if (i < 0) text = `${dag(T)}<small>inga rapporter än</small>`;
-    else if (T >= slut) { borta = tyst > 1; text = `${slut > idag() ? 'I dag' : dag(slut - 1)}<small>${esc(s.rad.visa)}: ${tyst <= 0 ? 'rapporterad i dag' : tyst === 1 ? 'senast rapporterad i går' : `inga rapporter på ${dagar(tyst)}, och inget möjligt nytt fynd`}</small>`; }
-    else if (T <= s.b + 1) {
-      // tysta dagar mitt i ett besök visas också som tysta
-      let sist = Math.floor(s.a); for (const d of s.dag.keys()) if (d <= T && d > sist) sist = d;
-      for (const [a, b] of s.span) if (a <= T) sist = Math.max(sist, Math.min(b, Math.floor(T)));
-      const u = Math.floor(T) - sist; borta = u > 1;
-      text = `${dag(T)}<small>${esc(s.rad.visa)}${borta ? `: inga rapporter på ${dagar(u)}` : ''}</small>`;
-    }
-    else { borta = true; text = `${dag(T)}<small>inga rapporter på ${dagar(Math.max(1, tyst))}</small>`;
-      if (n) { const t = Math.min(1, (T - s.b - 1) / Math.max(.1, n.a - s.b - 1)); pos = bage(s, n, t); drag(i + 1, t); } }
-    figur.setLatLng(pos); const fe = figur.getElement(); fe.classList.toggle('tyst', borta); fe.classList.toggle('hopp', !borta && !!raf);
+    // var figuren är, och linjen bakom den
+    let pos = [spar[0].lat, spar[0].lon];
+    S.resa.forEach(([t0, t1], k) => {
+      const t = T >= t1 ? 1 : T <= t0 ? 0 : mjuk((T - t0) / (t1 - t0)), o = linje[k];
+      if (t) pos = bage(spar[k], spar[k + 1], t);
+      if (t !== o.t) { o.t = t; const n = Math.floor(t * 60); o.l.setLatLngs(t ? [...o.p.slice(0, n + 1), bage(spar[k], spar[k + 1], t)] : []); }
+    });
+    // texten
+    const s = spar[Math.max(0, i)], n = spar[i + 1], d = Math.floor(Math.min(T, slut - 1));
+    let sist = Math.floor(s.a); for (const k of s.dag.keys()) if (k <= d && k > sist) sist = k;
+    for (const [a, b] of s.span) if (a <= T) sist = Math.max(sist, Math.min(b, d));
+    const tyst = d - sist, idagN = s.dag.get(d), har = i >= 0 && !tyst, borta = i < 0 || tyst > 1;
+    const rubrik = T >= slut ? (slut > idag() ? 'I dag' : dag(slut - 1)) : `${VDAG[datum(d).getUTCDay()]} ${dag(d)}`;
+    const text = `${rubrik}<small>${i < 0 ? 'inga rapporter än' : har ? `${esc(s.rad.visa)}: ${idagN ? antal(idagN, 'rapport', 'rapporter') : 'rapporterad'}`
+      : T >= slut ? `${esc(s.rad.visa)}: ${tyst === 1 ? 'senast rapporterad i går' : `inga rapporter på ${dagar(tyst)}, och inget möjligt nytt fynd`}`
+      : `${esc(s.rad.visa)}: inga rapporter på ${dagar(tyst)}`}</small>`;
+    if (text !== text0) { text0 = text; el('spLage').innerHTML = text; el('spNuBild').setAttribute('opacity', borta ? .4 : 1); }
+    // Leaflet avrundar till hela bildpunkter: lägg till resten, annars går figuren i små ryck. Ett litet skutt per dag med rapporter.
+    figur.setLatLng(pos); const fe = figur.getElement(); fe.classList.toggle('tyst', borta);
+    const p = karta.project(pos).subtract(karta.getPixelOrigin()), q = p.round(), hopp = raf && har && !lugn.matches ? 8 * Math.sin(Math.PI * (T - Math.floor(T))) : 0;
+    fe.firstChild.style.transform = `translate3d(${(p.x - q.x).toFixed(2)}px,${(p.y - q.y - hopp).toFixed(2)}px,0)`;
     nummer.forEach(([m, a]) => m.getElement()?.firstChild.classList.toggle('v', a > T));
-    const b = el('spNuBild'); b.setAttribute('x', Math.min(W - 26, xx - 12)); b.setAttribute('opacity', borta ? .4 : 1);
-    el('spLage').innerHTML = text;
     stoppet(i >= 0 && n && T > Math.min(s.b + 3, (s.b + n.a) / 2) ? i + 1 : Math.max(0, i));
   }
-  function stopp() { cancelAnimationFrame(raf); raf = 0; el('spSpela').textContent = '▶'; }
+  function stopp() { cancelAnimationFrame(raf); raf = 0; el('spSpela').textContent = '▶'; el('spStopp').style.minHeight = ''; }
   el('spSpela').onclick = () => {
     if (!S?.spar) return;
     if (raf) { stopp(); visa(); return; }
     if (T >= S.slut) T = S.spar[0].a - 1.5;
     el('spSpela').textContent = '❚❚';
-    const fart = Math.max(5, (S.slut - S.d0) / 8); let f = performance.now();
-    const ett = n => { const dt = Math.min(250, n - f) / 1000; f = n;
-      const s = S.spar.find(s => T >= s.a && T <= s.b + 1);
-      T += dt * (s ? Math.max(1.1, (s.b - s.a) / 1.6) : fart);
+    // alla dagar går lika fort: tre dagar per sekund, lite fortare bara om spåret är riktigt långt
+    const fart = Math.max(3, (S.slut - S.d0) / 26); let f = performance.now();
+    el('spStopp').style.minHeight = `${el('spStopp').offsetHeight}px`;   // så att sidan inte hoppar medan den spelar
+    const ett = n => { const dt = Math.max(0, Math.min(100, n - f)) / 1000; f = n; T += dt * fart;
       if (T >= S.slut) { T = S.slut; stopp(); visa(); return; }
       raf = requestAnimationFrame(ett); visa(); };
     raf = requestAnimationFrame(ett);
   };
-  { // dra i tidslinjen
-    const svg = el('spTid'); let ner = false;
+  for (const svg of [el('spTid'), el('spDagar')]) { // dra i dagarna eller i tidslinjen
+    let ner = false;
     const till = e => { if (!S?.spar) return; const b = svg.getBoundingClientRect(), px = (W - 2 * X0) / (S.slut - S.d0);
       stopp(); T = Math.max(S.d0, Math.min(S.slut, S.d0 + ((e.clientX - b.left) / b.width * W - X0) / px)); visa(); };
     svg.onpointerdown = e => { ner = true; svg.setPointerCapture(e.pointerId); };
@@ -303,7 +359,7 @@
     const n = S.spar.length;
     el('spSumma').textContent = n === 1 ? 'Inget spår till andra platser' : `${n} stopp · ${dagar(Math.floor(S.spar.at(-1).b) - Math.floor(S.spar[0].a) + 1)} · ${Math.round(km / 10) * 10} km`;
     el('spOm').hidden = !S.valda.length;
-    ritaKarta(); tidslinje(); visa();
+    ritaKarta(); tidslinje(); dagremsa(); visa();
     hamtaTyst(S.spar, S.id);
   }
   el('spOm').onclick = () => { S.valda = []; ritaAllt(); };

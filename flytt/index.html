@@ -132,6 +132,7 @@
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="../karta.js"></script>
 <script>
 // Artlistan byggs ur Svenska djur med tools/flyttfaglar.py. Egna texter per art kan läggas här.
 const HINTS = {
@@ -155,6 +156,7 @@ let rows = 0, minP = 0, gain = 1;
 const map = L.map('map', { zoomControl: false, zoomAnimation: false, attributionControl: true,
   zoomSnap: 0.05, zoomDelta: 0.5, minZoom: 3, maxZoom: 12,
   bounceAtZoomLimits: false });   // ingen studs: kartan står still i startläget när man försöker zooma ut
+mjukZoom(map);
 map.attributionControl.setPosition('bottomleft');
 // Sverige centrerat och så stort som fönstret tillåter. Panelen ligger ovanpå och tonas bort.
 function fitSweden() {

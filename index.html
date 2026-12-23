@@ -14,6 +14,7 @@
 <title>Artappen</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="karta.js"></script>
 <style>
   :root {
     --bg: #f6f5f1; --card: #ffffff; --text: #1d1f1c; --muted: #6b6f68;
@@ -115,7 +116,6 @@
   .maphint .hackbtn.on { background: var(--sel); border-color: var(--sel); color: #fff; }
   .leaflet-bar a { background: var(--card); color: var(--text); border-color: var(--line); }
   .leaflet-container { font: inherit; }
-  .basemap { filter: grayscale(1) brightness(1.06) contrast(.82); }
   .leaflet-popup-content { font-size: 13px; }
   .leaflet-popup-content .remark, .obstip .remark { margin-top: 4px; white-space: normal; }
   .obstip { width: max-content; max-width: 240px; white-space: normal; font-size: 12px; }
@@ -433,15 +433,16 @@
   #spKarta { height: 360px; background: #ddd; z-index: 0; }
   .spnr { width: 26px; height: 26px; border-radius: 13px; background: var(--sel); color: #fff; font: 700 13px/22px -apple-system, sans-serif; text-align: center; border: 2px solid #fff; box-shadow: 0 1px 4px #0004; transition: opacity .3s; }
   .spnr.fler { width: max-content; padding: 0 7px; transform: translateX(calc(13px - 50%)); } .spnr.v { opacity: .25; }
-  .leaflet-tooltip.splapp { background: none; border: 0; box-shadow: none; padding: 0; font-weight: 700; font-size: 12px; line-height: 1.15; text-align: center; color: var(--text); text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 4px #fff; }
-  .splapp::before { display: none; } .splapp small { font-weight: 500; color: #555; }
+  .splapp { position: absolute; width: max-content; font-weight: 700; font-size: 12.5px; line-height: 1.15; text-align: center; color: var(--text); text-shadow: 0 0 2px #f5efdf, 0 0 3px #f5efdf, 0 0 4px #f5efdf, 0 0 5px #f5efdf; pointer-events: none; }
+  .splapp small { font-weight: 500; font-size: 11px; color: #555; } .splapp.ort { font-weight: 500; font-size: 11.5px; color: #77746b; }
   .spfigur img { width: 52px; height: 52px; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 2px 2px #0005); }
-  .spfigur.tyst img { opacity: .35; } .spfigur.hopp img { animation: sphopp .45s infinite alternate; }
-  @keyframes sphopp { to { transform: translateY(-7px); } }
-  @media (prefers-reduced-motion: reduce) { .spfigur.hopp img { animation: none; } }
+  .spfigur.tyst img { opacity: .35; } .spfigur img { transition: opacity .5s; }
+  .spfigur, .spfigur div { will-change: transform; }
+  @media (min-width: 700px) { #spKarta { height: 440px; } }
   .spstyr { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-top: 1px solid var(--line); }
   #spSpela { width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 0; background: var(--accent); color: #fff; font-size: 17px; flex: none; }
-  #spLage { font-weight: 600; line-height: 1.25; } #spLage small { display: block; font-weight: 400; color: var(--muted); }
+  #spLage { font-weight: 700; font-size: 1.15rem; line-height: 1.25; min-height: 3.6em; font-variant-numeric: tabular-nums; } #spLage small { display: block; font-size: .9rem; font-weight: 400; color: var(--muted); }
+  #spDagar { display: block; width: 100%; touch-action: pan-y; cursor: pointer; } #spDagar text { font: 10.5px -apple-system, sans-serif; fill: var(--muted); }
   .spstopp { padding: 12px 14px 14px; border-top: 1px solid var(--line); }
   .spstopp h2 { display: flex; justify-content: space-between; gap: 8px; margin: 0; font-size: 1.05rem; color: var(--text); text-transform: none; letter-spacing: 0; } .spstopp h2 b { color: var(--sel); white-space: nowrap; }
   .spstopp p { margin: 2px 0 8px; color: var(--muted); font-size: .9rem; }
@@ -658,11 +659,12 @@
       <div class="card spkort">
         <div id="spKarta"></div>
         <div class="spstyr"><button id="spSpela" type="button" aria-label="Spela upp spåret">▶</button><div id="spLage"></div></div>
+        <svg id="spDagar" role="img" aria-label="Dagarna i spåret. Dra för att flytta i tiden."></svg>
         <div class="spstopp" id="spStopp"></div>
       </div>
       <button class="oldbtn" id="spOm" type="button" hidden>Tillbaka till appens förslag</button>
       <div class="card spkort"><svg id="spTid" role="img" aria-label="Rapporter per dag på varje plats"></svg></div>
-      <p class="homenote">Rosa är spåret, andra färger är troligen andra individer. Rak linje betyder inga rapporter, inte att arten saknas. Appen vet inte om det är samma individ: den kopplar ihop platser som ligger nära varandra i tid och avstånd, och aldrig rapporter som krockar.</p>
+      <p class="homenote">Rosa är spåret, andra färger är troligen andra individer. Rak linje betyder inga rapporter, inte att arten saknas. Appen vet inte om det är samma individ: den kopplar ihop platser som ligger nära varandra i tid och avstånd, och aldrig rapporter som krockar. Fynd: SLU Artdatabanken och GBIF.</p>
     </div>
   </section>
 
@@ -1711,7 +1713,8 @@ const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).
 const touchOnly = matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
 // Alla kartor: en punkts ruta flyttas fram så att den inte hamnar under knapparna i hörnen och upptill
 L.Popup.mergeOptions({ autoPanPaddingTopLeft: L.point(56, 64), autoPanPaddingBottomRight: L.point(20, 48) });
-const map = L.map('map', { zoomControl: true, attributionControl: true, dragging: !touchOnly, zoomSnap: 0.25, zoomDelta: 0.5 }).setView([62.5, 16], 4);
+const map = L.map('map', { zoomControl: true, attributionControl: true, dragging: !touchOnly, zoomSnap: 0.25, zoomDelta: 1, maxZoom: 19 }).setView([62.5, 16], 4);
+mjukZoom(map);
 if (touchOnly) {
   const box = $('map');
   box.classList.add('twofinger');
@@ -1727,12 +1730,10 @@ if (touchOnly) {
   map.on('zoomstart movestart', () => tip.classList.remove('show'));
 }
 map.attributionControl.setPrefix(false);
-// OpenStreetMap, tonad till gråskala (se .basemap i CSS) så att observationerna och resan syns bättre.
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  maxZoom: 19, className: 'basemap', attribution: '© OpenStreetMap · Data: SLU Artdatabanken, GBIF'
-}).addTo(map);
+bakgrundskarta(map);
+map.attributionControl.addAttribution('Fynd: SLU Artdatabanken, GBIF');
 const obsUrl = () => `https://api.gbif.org/v2/map/occurrence/adhoc/{z}/{x}/{y}@1x.png?datasetKey=${DATASET}${taxonParam(grp())}${yearParam()}&style=classic.poly&bin=hex&hexPerTile=30&srs=EPSG:3857`;
-const OBS_OPACITY = 0.35;
+const OBS_OPACITY = 0.42;
 // GBIF:s kartserver svarar ibland 503 (överbelastad) med en bild där felkoden står i stora röda siffror.
 // Därför hämtas rutorna med fetch: bara svar som är OK visas, annars försöker den igen lite senare
 // och lämnar annars rutan tom.
@@ -1755,7 +1756,7 @@ const SafeTiles = L.TileLayer.extend({
     return img;
   }
 });
-const obsLayer = new SafeTiles(obsUrl(), { maxZoom: 19, opacity: OBS_OPACITY }).addTo(map);
+const obsLayer = new SafeTiles(obsUrl(), { maxZoom: 19, opacity: OBS_OPACITY, updateWhenZooming: false }).addTo(map);
 const trackLine = L.polyline([], { color: css('--trip'), weight: 3, opacity: 0.8 }).addTo(map);
 const radiusCircle = L.circle([0, 0], { radius: radiusKm() * 1000, color: css('--me'), weight: 1.5, opacity: 0.5, fill: false, interactive: false, className: 'myring' });
 const accCircle = L.circle([0, 0], { radius: 1, stroke: false, fillColor: css('--me'), fillOpacity: 0.12, interactive: false });
@@ -2915,10 +2916,11 @@ function openBioMap() {
   $('infoBackdrop').hidden = false; document.body.style.overflow = 'hidden';
   requestAnimationFrame(() => {
     bioMap?.remove();
-    bioMap = L.map('bioMap', { zoomSnap: 0.25, zoomDelta: 0.5 });
+    bioMap = L.map('bioMap', { zoomSnap: 0.25, zoomDelta: 1, maxZoom: 19 });
+    mjukZoom(bioMap);
     bioMap.attributionControl.setPrefix(false);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, className: 'basemap', attribution: '© OpenStreetMap' }).addTo(bioMap);
-    L.tileLayer.wms(NMD_WMS, { layers: NMD_LAYER, format: 'image/png', transparent: true, opacity: 0.8, maxZoom: 19,
+    bakgrundskarta(bioMap);
+    L.tileLayer.wms(NMD_WMS, { layers: NMD_LAYER, format: 'image/png', transparent: true, opacity: 0.8, maxZoom: 19, updateWhenZooming: false,
                                attribution: 'Marktäcke: Naturvårdsverket, NMD 2023' }).addTo(bioMap);
     const ll = pts.map(p => [p.lat, p.lon]);
     L.polyline(ll, { color: '#1b1b1b', weight: 7, opacity: 0.5 }).addTo(bioMap);
