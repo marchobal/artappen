@@ -340,7 +340,7 @@
 
   /* ---- Sidorna: Hem, Utforska och Visualiseringar ---- */
   body:not([data-page=explore]) .explore-only { display: none !important; }
-  body:not([data-page=home]) .page-home, body:not([data-page=vis]) .page-vis, body:not([data-page=rk]) .page-rk { display: none; }
+  body:not([data-page=home]) .page-home, body:not([data-page=vis]) .page-vis, body:not([data-page=rk]) .page-rk, body:not([data-page=sp]) .page-sp { display: none; }
   body[data-page=rk] .rkbanner { display: none; }
   a.brand { color: inherit; text-decoration: none; }
   .pagenav { display: flex; gap: 4px; }
@@ -373,6 +373,7 @@
 
   /* Startsidan */
   .page-home, .page-vis, .page-rk { max-width: 980px; margin: 0 auto; }
+  .page-sp { max-width: 640px; margin: 0 auto; }
   .page-rk { max-width: 720px; }
   .page-rk h1 { font-size: 1.3rem; margin: 4px 2px 2px; }
   .page-rk p.lead { color: var(--muted); margin: 0 2px 14px; font-size: .92rem; }
@@ -422,6 +423,40 @@
   /* ovanliga besökare: datumet först, sedan arten */
   .rlist .when { flex: none; width: 3.6em; font-weight: 700; font-size: .9rem; font-variant-numeric: tabular-nums; }
   #rareList .nm { white-space: normal; line-height: 1.25; }
+  .rlist .spara { flex: none; font-size: .85rem; font-weight: 600; padding: 6px 12px; }
+  .rlist .nm small .rare { font-size: .66rem; padding: 1px 6px; margin-right: 4px; }
+  .spbak { display: inline-block; padding: 4px 2px 8px; color: var(--accent); text-decoration: none; }
+  .sphead { display: flex; align-items: center; gap: 10px; padding: 0 4px 10px; }
+  .sphead img { width: 48px; height: 48px; image-rendering: pixelated; object-fit: contain; }
+  .sphead h1 { font-size: 1.2rem; line-height: 1.2; margin: 0; } .sphead small { color: var(--muted); }
+  .spkort { padding: 0; overflow: hidden; } #spOm { margin: 0 0 12px; }
+  #spKarta { height: 360px; background: #ddd; z-index: 0; }
+  .spnr { width: 26px; height: 26px; border-radius: 13px; background: var(--sel); color: #fff; font: 700 13px/22px -apple-system, sans-serif; text-align: center; border: 2px solid #fff; box-shadow: 0 1px 4px #0004; transition: opacity .3s; }
+  .spnr.fler { width: max-content; padding: 0 7px; transform: translateX(calc(13px - 50%)); } .spnr.v { opacity: .25; }
+  .leaflet-tooltip.splapp { background: none; border: 0; box-shadow: none; padding: 0; font-weight: 700; font-size: 12px; line-height: 1.15; text-align: center; color: var(--text); text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 4px #fff; }
+  .splapp::before { display: none; } .splapp small { font-weight: 500; color: #555; }
+  .spfigur img { width: 52px; height: 52px; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 2px 2px #0005); }
+  .spfigur.tyst img { opacity: .35; } .spfigur.hopp img { animation: sphopp .45s infinite alternate; }
+  @keyframes sphopp { to { transform: translateY(-7px); } }
+  @media (prefers-reduced-motion: reduce) { .spfigur.hopp img { animation: none; } }
+  .spstyr { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-top: 1px solid var(--line); }
+  #spSpela { width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 0; background: var(--accent); color: #fff; font-size: 17px; flex: none; }
+  #spLage { font-weight: 600; line-height: 1.25; } #spLage small { display: block; font-weight: 400; color: var(--muted); }
+  .spstopp { padding: 12px 14px 14px; border-top: 1px solid var(--line); }
+  .spstopp h2 { display: flex; justify-content: space-between; gap: 8px; margin: 0; font-size: 1.05rem; color: var(--text); text-transform: none; letter-spacing: 0; } .spstopp h2 b { color: var(--sel); white-space: nowrap; }
+  .spstopp p { margin: 2px 0 8px; color: var(--muted); font-size: .9rem; }
+  .sptro { font-size: .72rem; font-weight: 600; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line); white-space: nowrap; }
+  .sptro.troligt { background: var(--bar); color: var(--accent); border-color: transparent; } .sptro.möjligt { background: #fff4d6; color: #8a5a00; border-color: transparent; }
+  .spdagar { display: flex; } .spdagar div { flex: 1; min-width: 0; text-align: center; font-size: 10px; color: var(--muted); line-height: 1.2; }
+  .spdagar i { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 62px; border-bottom: 2px solid #b9b6ac; font: 700 13px/1.25 -apple-system, sans-serif; color: var(--sel); margin-bottom: 4px; }
+  .spdagar i::after { content: ""; display: block; width: 62%; max-width: 22px; height: var(--h, 0); background: var(--sel); border-radius: 3px 3px 0 0; }
+  .spdagar.tat i { font-size: 11px; } .spdagar .ej i { border-bottom-color: #e6e3db; } .spdagar .nu { color: var(--text); font-weight: 700; }
+  .spstopp blockquote { margin: 8px 0 0; padding-left: 10px; border-left: 3px solid var(--line); font-size: .86rem; } .spstopp blockquote small { color: var(--muted); }
+  .spalt { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; } .spalt span { flex-basis: 100%; font-size: .8rem; color: var(--muted); }
+  .spalt button { font-size: .85rem; padding: 6px 10px; text-align: left; } .spalt small { display: block; color: var(--muted); font-size: .74rem; }
+  #spTid { display: block; width: 100%; touch-action: pan-y; cursor: pointer; }
+  #spTid text { font: 12px -apple-system, sans-serif; fill: var(--muted); } #spTid .m { font-weight: 600; } #spTid .d { font-size: 10px; }
+  #spTid .n { font-weight: 600; font-size: 13px; fill: var(--text); } #spTid .u { font-size: 11px; } #spTid .s { font-size: 11.5px; font-weight: 700; }
   .rlist .oldhead { cursor: default; color: var(--muted); font-size: .8rem; font-weight: 600; padding-top: 14px; }
   .oldbtn { width: 100%; margin-top: 8px; font-size: .85rem; color: var(--accent); }
   .rlist .newtag { font-size: .62rem; font-weight: 700; color: #fff; background: var(--accent); border-radius: 4px; padding: 1px 4px; margin-left: 5px; vertical-align: 1px; }
@@ -612,6 +647,23 @@
     <h1>Rariteter i Sverige</h1>
     <p class="lead">Arter på Raritetskommitténs lista som rapporterats till Artportalen de senaste två veckorna. Fynden är inte granskade än, och GBIF får dem ungefär en gång i veckan, så de allra senaste dagarna saknas.</p>
     <section class="card homecard"><ol class="rlist rklist" id="rkList"><li class="muted">Hämtar rariteterna…</li></ol></section>
+  </section>
+
+  <!-- Spåra: ett möjligt spår av en ovanlig besökare (spara.js) -->
+  <section class="page-sp" id="pageSp">
+    <a class="spbak" href="#hem">‹ Hem</a>
+    <div class="sphead"><img id="spBild" alt=""><div><h1 id="spNamn"></h1><small id="spSumma"></small></div></div>
+    <p class="muted" id="spBesked" hidden></p>
+    <div id="spInnehall" hidden>
+      <div class="card spkort">
+        <div id="spKarta"></div>
+        <div class="spstyr"><button id="spSpela" type="button" aria-label="Spela upp spåret">▶</button><div id="spLage"></div></div>
+        <div class="spstopp" id="spStopp"></div>
+      </div>
+      <button class="oldbtn" id="spOm" type="button" hidden>Tillbaka till appens förslag</button>
+      <div class="card spkort"><svg id="spTid" role="img" aria-label="Rapporter per dag på varje plats"></svg></div>
+      <p class="homenote">Rosa är spåret, andra färger är troligen andra individer. Rak linje betyder inga rapporter, inte att arten saknas. Appen vet inte om det är samma individ: den kopplar ihop platser som ligger nära varandra i tid och avstånd, och aldrig rapporter som krockar.</p>
+    </div>
   </section>
 
   <!-- Visualiseringar -->
@@ -3156,7 +3208,7 @@ function cloudFrame(now) {
 }
 
 // ---- Sidorna: Hem, Utforska och Visualiseringar (#hem, #utforska, #visualiseringar) ----
-const PAGES = { '#utforska': 'explore', '#visualiseringar': 'vis', '#rariteter': 'rk' };
+const PAGES = { '#utforska': 'explore', '#visualiseringar': 'vis', '#rariteter': 'rk', '#spara': 'sp' };
 function showPage() {
   if (openLink(location.hash)) history.replaceState(null, '', '#hem');
   const page = PAGES[location.hash] || 'home';
@@ -3167,6 +3219,7 @@ function showPage() {
   if (page === 'explore' && page !== was) shortenLists();
   if (page === 'explore') requestAnimationFrame(() => { map.invalidateSize(); drawChart(); drawStrip(); if (mode === 'gps' && follow && !selected) fitView(); });
   if (page === 'home') loadHome();
+  if (page === 'sp') window.visaSpara?.(); else window.stoppaSpara?.();
 }
 addEventListener('hashchange', showPage);
 // listorna visar de tio första arterna varje gång man kommer till Utforska; "Visa alla" fäller ut dem
@@ -3365,7 +3418,7 @@ function renderVisitors() {
   const h = homeRes;
   if (!h.visitors) { $('rareOld').hidden = true; $('rareList').innerHTML = `<li class="muted">${h.visErr ? 'Kunde inte hämta fynden just nu.' : 'Letar ovanliga besökare…'}</li>`; return; }
   const now = h.visitors, open = h.showOld || !now.length;
-  const row = x => homeRow(x, rarePill(x.key), `${fmtN(x.n)} ${x.n === 1 ? 'rapport' : 'rapporter'}`)
+  const row = x => homeRow(x, '<button class="spara" type="button">Spåra</button>', `${rarePill(x.key)}${fmtN(x.n)} ${x.n === 1 ? 'rapport' : 'rapporter'}`)
     .replace('<span class="ic">', `<span class="when">${dayText(x.last)}</span><span class="ic">`);
   // något ovanligt just nu: rutan ligger högt. Annars längst ner, med äldre fynd.
   $('rareCard').style.order = now.length ? 1 : 3;
@@ -3427,6 +3480,11 @@ async function renderHome() {
 }
 ['rareList', 'latestList', 'topNear'].forEach(id => $(id).onclick = e => {
   const li = e.target.closest('li[data-key]'); if (!li) return;
+  if (e.target.closest('.spara')) {
+    const v = [...(homeRes.visitors || []), ...(homeRes.older || [])].find(o => o.key === li.dataset.key);
+    if (v) sparaArt({ key: v.key, gid: v.gid, last: v.last, here: { lat: homeRes.lat, lon: homeRes.lon } });
+    return;
+  }
   const k = li.dataset.key, x = homeRes?.species.find(s => s.key === k);
   openInfo({ key: k, swe: names[k]?.swe, sci: names[k]?.sci, n: x?.n, gid: li.dataset.gid || x?.gid || 'birds', km: HOME_KM, when: `senaste ${HOME_DAYS} dagarna`,
              last: freshLast(k), showAt: { km: HOME_KM, days: HOME_DAYS } });
@@ -3781,5 +3839,6 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 // Appen visar arterna där du är direkt – resan startar man själv.
 locate();
 </script>
+<script src="spara.js"></script>
 </body>
 </html>
