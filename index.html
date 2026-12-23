@@ -386,7 +386,7 @@
     .homegrid .featured .fpic { flex: 1; min-height: 0; }
     .homegrid .featured .fimg { height: 100%; aspect-ratio: auto; }
   }
-  .homegrid .card { margin: 0; }
+  .homegrid .card { margin: 0; min-width: 0; }
   .homecard h2 { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
   .homecard h2 small { text-transform: none; letter-spacing: 0; font-weight: 400; }
   .featured { padding: 0; overflow: hidden; cursor: pointer; }
@@ -419,6 +419,11 @@
   .rare.r2, .rare.r1 { background: var(--bg); color: var(--muted); border-color: var(--line); }
   .homenote { font-size: .74rem; color: var(--muted); margin: 10px 2px 0; }
   .homenote a { color: inherit; }
+  /* ovanliga besökare: datumet först, sedan arten */
+  .rlist .when { flex: none; width: 3.6em; font-weight: 700; font-size: .9rem; font-variant-numeric: tabular-nums; }
+  #rareList .nm { white-space: normal; line-height: 1.25; }
+  .rlist .oldhead { cursor: default; color: var(--muted); font-size: .8rem; font-weight: 600; padding-top: 14px; }
+  .oldbtn { width: 100%; margin-top: 8px; font-size: .85rem; color: var(--accent); }
   .rlist .newtag { font-size: .62rem; font-weight: 700; color: #fff; background: var(--accent); border-radius: 4px; padding: 1px 4px; margin-left: 5px; vertical-align: 1px; }
   /* Röd banner när en riktig raritet (Raritetskommitténs lista) har setts i Sverige */
   .rkbanner { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; padding: 10px 12px 10px 14px; border-radius: 12px;
@@ -595,10 +600,10 @@
     <div class="homegrid">
       <section class="card featured" id="featured"><div class="fbody"><div class="kicker">Utvalt nära dig</div><p class="muted">Söker din position…</p></div></section>
       <section class="card homecard"><h2>Senaste fynden <small id="latestSub">inom 10 km</small></h2><ol class="rlist" id="latestList"><li class="muted">…</li></ol></section>
-      <section class="card homecard"><h2>Ovanligast nära dig <small>senaste 30 dagarna</small></h2><ol class="rlist" id="rareList"><li class="muted">…</li></ol></section>
-      <section class="card homecard"><h2>Vanligast just nu <small>senaste 30 dagarna</small></h2><ol class="rlist" id="topNear"><li class="muted">…</li></ol></section>
+      <section class="card homecard" id="rareCard" style="order:1"><h2><span id="rareTitle">Ovanliga besökare</span> <small id="rareSub">senaste veckan · inom 10 km</small></h2><ol class="rlist" id="rareList"><li class="muted">…</li></ol><button class="oldbtn" id="rareOld" type="button" hidden>Visa äldre</button></section>
+      <section class="card homecard" style="order:2"><h2>Vanligast just nu <small>senaste 30 dagarna</small></h2><ol class="rlist" id="topNear"><li class="muted">…</li></ol></section>
     </div>
-    <p class="homenote" id="homeNote"><span id="freshNote" hidden></span><span id="gbifNote"></span>Fynden kommer från Artportalen. De senaste dagarna hämtas direkt från SLU Artdatabanken, som tar emot nya rapporter var 5:e minut, och äldre fynd via GBIF, som uppdateras ungefär en gång i veckan. Hur ovanlig en art är räknas på i hur många kommuner den hittats de senaste tio åren. Arter som är vanliga just runt dig de senaste fem åren räknas inte som ovanliga här.</p>
+    <p class="homenote" id="homeNote"><span id="freshNote" hidden></span><span id="gbifNote"></span>Fynden kommer från Artportalen. De senaste dagarna hämtas direkt från SLU Artdatabanken, som tar emot nya rapporter var 5:e minut, och äldre fynd via GBIF, som uppdateras ungefär en gång i veckan. Hur ovanlig en art är räknas på i hur många kommuner den hittats de senaste tio åren. Ovanliga besökare är arter som setts här högst två av de fem åren före och som inte är vanliga i Sverige.</p>
     <p class="homenote">Genom att använda denna applikation åtar jag mig att följa <a href="https://www.slu.se/artdatabanken/rapportering-och-fynd/oppna-data-och-apier/api-villkor/" target="_blank" rel="noopener">regler för användning av SLU Artdatabankens information</a>, inklusive att respektera tredje mans upphovsrätt. Detta åtagande görs även direkt mot SLU. Vid brott mot detta kan jag förlora rätten att använda applikationen.</p>
   </section>
 
@@ -3284,19 +3289,96 @@ async function loadHome() {
     const seen = new Set(); latest = latest.filter(o => !seen.has(o.key) && seen.add(o.key)).slice(0, 6);
     const localCommon = k => !isRkRarity(k) && local[k]?.n5 >= LOCAL_MIN && local[k].pct < LOCAL_TOP;
     const byRank = species.filter(x => !localCommon(x.key)).sort((a, b) => (rarityOf(a.key)?.rank ?? 0) - (rarityOf(b.key)?.rank ?? 0));
-    const rare = byRank.slice(0, 6);
     const top = species.slice().sort((a, b) => b.n - a.n).slice(0, 5);
     const featured = pickFeatured(byRank);
-    const keys = [...new Set([...rare, ...latest, ...top, ...(featured ? [featured] : [])].map(x => x.key))];
+    const keys = [...new Set([...latest, ...top, ...(featured ? [featured] : [])].map(x => x.key))];
     await mapLimit(keys, 3, k => speciesName(k));
     loadAllRedlists().catch(() => {});
     if (my !== homeSeq) return;
-    homeRes = { ...here, t: Date.now(), species, latest, rare, top, featured, local };
+    homeRes = { ...here, t: Date.now(), species, latest, visitors: null, older: null, top, featured, local, rec };
     renderHome();
+    loadVisitors();
   } catch (e) {
     if (my === homeSeq) $('featured').innerHTML = `<div class="fbody"><div class="kicker">Utvalt nära dig</div><p class="muted">Kunde inte hämta fynden just nu.</p></div>`;
   } finally { homeBusy = false; }
 }
+// ---- Ovanliga besökare: arter som nästan aldrig ses just här, och som är ovanliga även i Sverige ----
+// Sedd högst två av de fem föregående åren inom 10 km. Antalet fynd säger inget: en enda uggla kan ge hundra rapporter.
+const VISIT_DAYS = 7, VISIT_YEARS = 2, OLD_DAYS = 365, YEARS_KEY = 'artappen.arHar';
+const isUnusual = k => !/ x /.test(`${names[k]?.swe} ${names[k]?.sci}`) && (isRkRarity(k) || (!!rarity?.[k] && rarityOf(k).share < RARE_LIMITS.birds[2]));   // inte "Vanlig" i Sverige, och inga hybrider
+// { art: antal av de fem föregående åren den setts här }. Ändras sällan, så det sparas i 30 dagar.
+async function yearsHere(here) {
+  const y = new Date().getFullYear(), old = load(YEARS_KEY, null);
+  if (old && old.y === y && distKm(old, here) < 1 && Date.now() - old.t < 30 * 864e5) return old.m;
+  const m = {};
+  await taxaReady;
+  // två i taget: GBIF bromsar den som frågar för mycket på en gång
+  await mapLimit(Object.values(GROUPS).flatMap(g => [1, 2, 3, 4, 5].map(i => [g, i])), 2, async ([g, i]) => {
+    const d = await getJSON(`${OCC}?datasetKey=${DATASET}${taxonParam(g)}&geoDistance=${here.lat},${here.lon},${HOME_KM}km&year=${y - i}&occurrenceStatus=PRESENT&limit=0${SP_FACET}&facetLimit=1000`);
+    for (const c of spCounts(d)) if (isUnusual(c.key)) m[c.key] = (m[c.key] || 0) + 1;
+  });
+  save(YEARS_KEY, { lat: here.lat, lon: here.lon, y, t: Date.now(), m });
+  return m;
+}
+// Senaste fynddagen här för en art, enligt GBIF
+async function lastHere(here, key, days) {
+  const d = await getJSON(`${OCC}?datasetKey=${DATASET}${spParam(key)}&geoDistance=${here.lat},${here.lon},${HOME_KM}km&eventDate=${ymd(addDays(new Date(), -days))},${ymd(new Date())}&occurrenceStatus=PRESENT&limit=0&facet=eventDate&facetLimit=1000`);
+  return (d.facets?.[0]?.counts || []).map(c => c.name.slice(0, 10)).filter(x => x.length === 10).sort().pop() || '';
+}
+async function visitorsFrom(here, species, rec, days) {
+  const years = await yearsHere(here);
+  await taxaReady;
+  const cand = species.filter(x => isUnusual(x.key) && (years[x.key] || 0) <= VISIT_YEARS);
+  const last = Object.fromEntries(Object.values(rec || {}).flatMap(g => g.counts.map(c => [c.key, c.last])));
+  const res = [];
+  await mapLimit(cand, 2, async x => { res.push({ ...x, years: years[x.key] || 0, last: last[x.key] || await lastHere(here, x.key, days) }); });
+  return res.filter(x => x.last).sort((a, b) => b.last.localeCompare(a.last) || a.years - b.years);
+}
+async function loadVisitors() {
+  const h = homeRes, from = ymd(addDays(new Date(), -VISIT_DAYS));
+  try {
+    const now = (await visitorsFrom(h, h.species, h.rec, HOME_DAYS)).filter(x => x.last >= from);
+    await mapLimit(now.map(x => x.key), 3, k => speciesName(k));
+    h.visitors = now;
+  } catch (e) { console.warn('Ovanliga besökare:', e); h.visErr = true; }
+  if (homeRes === h) renderVisitors();
+}
+// Äldre fynd, ett år bakåt. Hämtas när man trycker, eller direkt om veckan är tom.
+async function loadOlder() {
+  const h = homeRes; if (!h || h.older || h.olderBusy) return;
+  h.olderBusy = true; h.olderErr = false; renderVisitors();
+  try {
+    const geo = `&geoDistance=${h.lat},${h.lon},${HOME_KM}km&eventDate=${ymd(addDays(new Date(), -OLD_DAYS))},${ymd(new Date())}`;
+    const year = (await Promise.all(Object.entries(GROUPS).map(async ([gid, g]) =>
+      spCounts(await getJSON(`${OCC}?datasetKey=${DATASET}${taxonParam(g)}${geo}&occurrenceStatus=PRESENT&limit=0${SP_FACET}&facetLimit=1000`)).map(c => ({ ...c, gid }))))).flat();
+    // arter som setts den senaste månaden men inte hunnit till GBIF ska också med
+    const have = new Set(year.map(x => x.key)), now = new Set((h.visitors || []).map(x => x.key));
+    const all = [...year, ...h.species.filter(x => !have.has(x.key))].filter(x => !now.has(x.key));
+    const older = (await visitorsFrom(h, all, h.rec, OLD_DAYS)).slice(0, 8);
+    await mapLimit(older.map(x => x.key), 3, k => speciesName(k));
+    h.older = older;
+  } catch (e) { console.warn('Äldre fynd:', e); h.olderErr = true; }
+  h.olderBusy = false;
+  if (homeRes === h) renderVisitors();
+}
+function renderVisitors() {
+  const h = homeRes;
+  if (!h.visitors) { $('rareOld').hidden = true; $('rareList').innerHTML = `<li class="muted">${h.visErr ? 'Kunde inte hämta fynden just nu.' : 'Letar ovanliga besökare…'}</li>`; return; }
+  const now = h.visitors, open = h.showOld || !now.length;
+  const row = x => homeRow(x, rarePill(x.key), `${fmtN(x.n)} ${x.n === 1 ? 'rapport' : 'rapporter'}`)
+    .replace('<span class="ic">', `<span class="when">${dayText(x.last)}</span><span class="ic">`);
+  // något ovanligt just nu: rutan ligger högt. Annars längst ner, med äldre fynd.
+  $('rareCard').style.order = now.length ? 1 : 3;
+  $('rareTitle').textContent = now.length ? 'Ovanliga besökare' : 'Ovanliga fynd';
+  $('rareSub').textContent = now.length ? 'senaste veckan · inom 10 km' : 'senaste året · inom 10 km';
+  const old = !open ? '' : h.older ? h.older.map(row).join('') || (now.length ? '<li class="muted">Inga äldre fynd det senaste året.</li>' : '<li class="muted">Inga ovanliga fynd det senaste året.</li>')
+    : `<li class="muted">${h.olderErr ? 'Kunde inte hämta de äldre fynden just nu.' : 'Hämtar äldre fynd…'}</li>`;
+  $('rareList').innerHTML = now.map(row).join('') + (now.length && open ? '<li class="oldhead">Äldre, senaste året</li>' : '') + old;
+  $('rareOld').hidden = !now.length;
+  $('rareOld').textContent = open ? 'Dölj äldre' : 'Visa äldre';
+  if (open && !h.older && !h.olderBusy && !h.olderErr) loadOlder();
+}
+$('rareOld').onclick = () => { if (!homeRes) return; homeRes.showOld = !homeRes.showOld; homeRes.olderErr = false; renderVisitors(); };
 // Den utvalda arten: en raritet nära dig visas alltid, annars växlar den mellan de ovanligaste arterna,
 // så att samma art inte kommer varje gång appen öppnas.
 const FEAT_KEY = 'artappen.featured';
@@ -3322,7 +3404,7 @@ function homeRow(x, right, sub) {
 async function renderHome() {
   const h = homeRes; if (!h) return;
   const none = '<li class="muted">Inga fynd inom 10 km den senaste tiden.</li>';
-  $('rareList').innerHTML = h.rare.map(x => homeRow(x, rarePill(x.key), `${fmtN(x.n)} obs. nära dig`)).join('') || none;
+  renderVisitors();
   if (!renderFresh()) $('latestList').innerHTML = h.latest.map(x => homeRow(x, `<span class="cnt">${dayText(x.date)}</span>`, `${x.km.toFixed(1).replace('.', ',')} km bort`)).join('') || none;
   const max = h.top[0]?.n || 1;
   $('topNear').innerHTML = h.top.map(x => homeRow(x, `<span class="bar"><i style="width:${x.n / max * 100}%"></i></span><span class="cnt">${fmtN(x.n)}</span>`)).join('') || none;
