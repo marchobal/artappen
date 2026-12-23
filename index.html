@@ -382,12 +382,33 @@
   .page-sp { max-width: 640px; margin: 0 auto; }
   .page-art { max-width: 720px; margin: 0 auto; }
   .artbak { border: 0; background: none; color: var(--accent); padding: 6px 2px 10px; font-size: 1rem; }
-  .artkort { overflow: hidden; }
-  /* hela fotot syns alltid, oavsett om det är liggande eller stående */
-  .artkort .info-img { margin: -14px -14px 14px; text-align: center; background: var(--line); }
-  .artkort .info-img img { display: inline-block; vertical-align: top; width: auto; height: auto; max-width: 100%; max-height: 44vh; object-fit: contain; border-radius: 0; }
-  .artkort .info-img .credit { text-align: left; background: var(--card); padding: 5px 14px 0; }
-  .artkort h1 { font-size: 1.45rem; line-height: 1.2; margin: 0; }
+  .artkort { overflow: hidden; padding: 0; border-radius: 20px; }
+  /* Fotot: alltid 4:3. artFoto() lägger utsnittet så att huvudet syns. */
+  .blad-foto { position: relative; aspect-ratio: 4 / 3; overflow: hidden; margin: 0; background: #2b3a2f; color: #fff; }
+  .blad-foto > img.foto { position: absolute; max-width: none; opacity: 0; transition: opacity .35s; } .blad-foto > img.foto.klar { opacity: 1; }
+  .blad-foto::after { content: ''; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgba(12, 18, 13, .78)); pointer-events: none; }
+  .blad-namn { position: absolute; z-index: 1; left: 20px; right: 20px; bottom: 14px; }
+  .blad-namn h1 { font: 700 2.1rem/1.08 "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif; margin: 0; overflow-wrap: break-word; hyphens: auto; text-shadow: 0 1px 10px rgba(0, 0, 0, .35); }
+  .blad-latin { display: flex; align-items: center; gap: 8px; margin-top: 5px; font-size: .95rem; } .blad-latin i { opacity: .88; }
+  .blad-foto .favbtn { position: absolute; z-index: 1; top: 12px; right: 12px; width: 44px; height: 44px; line-height: 42px; border-radius: 50%; background: rgba(255, 255, 255, .92); }
+  .blad-figur { width: 28px; height: 28px; flex: none; object-fit: contain; image-rendering: pixelated; }
+  .blad { padding: 18px 20px 22px; }
+  .blad .ingress { font: 1.28rem/1.42 "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif; margin: 0 0 18px; text-wrap: pretty; }
+  .blad-sedd { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 16px; border: 0; border-radius: 14px; background: #e9f1ea; color: #1f4a28; text-align: left; line-height: 1.35; }
+  .blad-sedd span { flex: 1; min-width: 0; } .blad-sedd small { display: block; font-size: .84rem; opacity: .8; } .blad-sedd b.pil { font-size: 1.3rem; }
+  .blad-matt { display: flex; margin: 20px 0 0; padding: 14px 0; border: solid var(--line); border-width: 1px 0; }
+  .blad-matt div { flex: 1 1 auto; padding: 0 10px; border-left: 1px solid var(--line); } .blad-matt div:first-child { padding-left: 0; border: 0; } .blad-matt div:last-child { padding-right: 0; }
+  .blad-matt dt { font-size: .78rem; color: var(--muted); } .blad-matt dd { margin: 2px 0 0; font-weight: 650; font-size: .95rem; white-space: nowrap; }
+  .blad h2 { font: 700 1.16rem/1.25 "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif; text-transform: none; letter-spacing: 0; color: var(--text); margin: 24px 0 5px; }
+  .blad p { margin: 0; line-height: 1.58; text-wrap: pretty; } .blad p.ingress { line-height: 1.42; }
+  .blad .brod { margin-top: 20px; }
+  .blad-ar { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; height: 92px; margin-top: 12px; }
+  .blad-ar div { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 5px; font-size: .74rem; color: var(--muted); min-width: 0; }
+  .blad-ar i { display: block; width: 100%; border-radius: 4px 4px 2px 2px; background: #b9d3bd; } .blad-ar .nu i { background: var(--accent); } .blad-ar .nu { color: var(--accent); font-weight: 700; }
+  .blad .info-status { margin: 24px 0 0; }
+  .blad .info-links { margin-top: 22px; }
+  .blad-kalla { margin-top: 18px; font-size: .74rem; line-height: 1.5; color: var(--muted); } .blad-kalla a { color: inherit; }
+  @media (min-width: 700px) { .blad-namn { left: 32px; bottom: 24px; } .blad-namn h1 { font-size: 3rem; } .blad-latin { font-size: 1.05rem; } .blad-figur { width: 34px; height: 34px; } .blad { padding: 24px 32px 28px; } }
   .merom { display: flex; align-items: center; gap: 10px; width: 100%; padding: 5px 14px 5px 8px; text-align: left; font-weight: 600; color: var(--accent); background: var(--card); }
   .merom img { width: 30px; height: 30px; object-fit: contain; image-rendering: pixelated; flex: none; } .merom .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .merom b { font-size: 1.2rem; line-height: 1; }
   .page-rk { max-width: 720px; }
@@ -1607,9 +1628,14 @@ const infoCache = load(INFO_KEY, {});
 const qs = p => new URLSearchParams({ ...p, format: 'json', origin: '*' });
 const plain = html => new DOMParser().parseFromString(html || '', 'text/html').body.textContent.trim();
 
+// data/foton.json: [filnamn på Commons, huvudets läge i fotot (0–1 från vänster, 0–1 uppifrån), zoom]
+// data/faktablad.json: egna texter, mått och källor per art
+const tomJSON = u => fetch(u).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+const fotonReady = tomJSON('data/foton.json'), bladReady = tomJSON('data/faktablad.json');
 async function speciesInfo(key, sci) {
-  const hit = infoCache[key];
-  if (hit && Date.now() - hit.t < 30 * 864e5) return hit;
+  const hit = infoCache[key], foto = (await fotonReady)[key];
+  // fotot är låst till den fil vars utsnitt är granskat, även om Wikidata byter bild
+  if (hit && Date.now() - hit.t < 30 * 864e5 && (!foto || hit.image === foto[0])) return hit;
   const WD = 'https://www.wikidata.org/w/api.php';
   const find = async q => (await fetch(`${WD}?${qs({ action: 'query', list: 'search', srsearch: q, srlimit: 1 })}`).then(r => r.json())).query?.search?.[0]?.title;
   // 1) GBIF-nyckel → Wikidata (annars via vetenskapligt namn)
@@ -1628,10 +1654,11 @@ async function speciesInfo(key, sci) {
     if (d?.extract) { info.text = d.extract; info.wikiUrl = d.content_urls?.desktop?.page; }
     if (!info.image && d?.originalimage?.source) info.image = decodeURIComponent(d.originalimage.source.split('/').pop());
   }
+  if (foto) info.image = foto[0];
   // 3) Bild från Wikimedia Commons, med fotograf och licens
   if (info.image) {
     const d = await fetch(`https://commons.wikimedia.org/w/api.php?${qs({ action: 'query', titles: `File:${info.image}`, prop: 'imageinfo',
-      iiprop: 'url|extmetadata', iiurlwidth: 800, iiextmetadatafilter: 'Artist|LicenseShortName|LicenseUrl' })}`).then(r => r.json()).catch(() => null);
+      iiprop: 'url|extmetadata', iiurlwidth: 1280, iiextmetadatafilter: 'Artist|LicenseShortName|LicenseUrl' })}`).then(r => r.json()).catch(() => null);
     const ii = d && Object.values(d.query?.pages || {})[0]?.imageinfo?.[0];
     if (ii) info.img = { src: ii.thumburl || ii.url, page: ii.descriptionurl, artist: plain(ii.extmetadata?.Artist?.value) || 'okänd',
                          license: ii.extmetadata?.LicenseShortName?.value || '', licenseUrl: ii.extmetadata?.LicenseUrl?.value || '' };
@@ -1674,6 +1701,35 @@ function openInfo(it) {
   location.hash = hash;
 }
 $('artBak').onclick = () => { if (artFran) history.back(); else location.hash = '#hem'; };
+// Lägger fotot i 4:3-rutan. Utsnittet är mitten av bilden, flyttat så lite som behövs för att huvudet ska hamna
+// väl innanför kanterna och ovanför namnet. Måtten är i procent av rutan, så de håller i alla bredder.
+function artFoto(ruta, src, alt, foto) {
+  const img = new Image(); img.className = 'foto'; img.alt = alt;
+  img.onload = () => {
+    const [, hx = .5, hy = .38, z = 1] = foto || [], R = 4 / 3, r = img.naturalWidth / img.naturalHeight;
+    const w = Math.max(1, r / R) * z, h = Math.max(1, R / r) * z;      // fotots storlek, rutan = 1
+    const lage = (storlek, huvud, fran, till) => {
+      const mitt = (1 - storlek) / 2, vid = mitt + huvud * storlek;
+      return Math.min(0, Math.max(1 - storlek, mitt + Math.min(till, Math.max(fran, vid)) - vid));
+    };
+    img.style.cssText = `width:${w * 100}%;height:${h * 100}%;left:${lage(w, hx, .25, .75) * 100}%;top:${lage(h, hy, .24, .46) * 100}%`;
+    img.classList.add('klar');
+  };
+  img.src = src; ruta.prepend(img);
+}
+// Året: hur rapporterna fördelar sig över månaderna
+const arMinne = new Map();
+async function artAr(key) {
+  if (!arMinne.has(key)) {
+    const y = new Date().getFullYear();
+    const d = await getJSON(`${OCC}?datasetKey=${DATASET}${spParam(key)}&year=${y - 10},${y - 1}&occurrenceStatus=PRESENT&limit=0&facet=month&facetLimit=12`);
+    const n = Array(12).fill(0); (d.facets?.[0]?.counts || []).forEach(c => { n[c.name - 1] = c.count; }); arMinne.set(key, n);
+  }
+  const n = arMinne.get(key), max = Math.max(...n), nu = new Date().getMonth();
+  if (n.reduce((a, b) => a + b, 0) < 30) return '';
+  return `<h2>Flest rapporter i ${MANAD[n.indexOf(max)]}</h2><div class="blad-ar" role="img" aria-label="Rapporter per månad, flest i ${MANAD[n.indexOf(max)]}">` +
+    n.map((v, i) => `<div class="${i === nu ? 'nu' : ''}"><i style="height:${Math.max(v ? 3 : 0, v / max * 68)}px"></i>${MANAD[i][0].toUpperCase()}</div>`).join('') + '</div>';
+}
 async function renderInfo(key) {
   const my = ++infoSeq, body = $('artBody');
   body.innerHTML = '';
@@ -1685,49 +1741,58 @@ async function renderInfo(key) {
   const it = artMinne.get(key);
   const th = THREAT[redlist[it.key]], sub = !th && redlistSsp[it.key];
   const name = it.swe || it.sci || 'Arten';
-  // första raden: hur många, inom vilket avstånd och under vilken tid; resans kort har en plats i stället för avstånd
-  const facts = [
-    it.n != null ? `${fmtN(it.n)} obs.` : '',
-    it.km ? `${it.km} km` : it.where || '',
-    it.when ? shortWhen(it.when) : '',
-    it.last ? `senast ${it.last}` : '',
-  ].filter(Boolean);
-  // andra raden: hur vanlig arten är i Sverige, och rödlistan
   const status = [
     rarityFact(it.key),
     th ? `<b class="badge ${th.code.toLowerCase()}">${th.code}</b> ${th.sv} enligt Rödlistan 2025` : '',
     sub ? `<b class="badge ${THREAT[sub.st].code.toLowerCase()}">${THREAT[sub.st].code}</b> gäller underarten ${esc(sub.ssp)}` : '',
   ].filter(Boolean);
   const pal = palettes[it.key], egen = markorer.has(String(it.key));
-  const figur = egen || pal ? `<img class="sprite${egen ? ' fagel' : ''}" src="${esc(egen ? fagelBild(it.key) : pal.sprite)}" alt="">` : '';
-  const head = `<div class="info-head">${figur}<div><h1>${esc(name)} ${favButton(it.key)}</h1>${it.sci ? `<div class="info-sci">${esc(it.sci)}</div>` : ''}</div></div>` +
-    (facts.length ? `<div class="info-facts">${facts.map(f => `<span>${f}</span>`).join('')}</div>` : '') +
-    (status.length ? `<div class="info-status">${status.map(f => `<div>${f}</div>`).join('')}</div>` : '');
-  const mapBtn = it.showAt ? `<button class="primary" id="infoShow">Visa var den sågs</button>`
-               : (it.km || it.where) && !it.gid ? `<button class="primary" id="infoMap">Visa på kartan</button>` : '';
-  body.innerHTML = head + '<p class="info-text muted">Hämtar bild och text…</p>';
-  let info;
-  try { info = await speciesInfo(it.key, it.sci); }
-  catch { if (my === infoSeq) body.innerHTML = head + '<p class="info-text muted">Kunde inte hämta information just nu.</p>'; return; }
-  if (my !== infoSeq) return;
-  const img = info.img ? `<figure class="info-img"><img src="${esc(info.img.src)}" alt="${esc(name)}">` +
-    `<figcaption class="credit">Foto: <a href="${esc(info.img.page)}" target="_blank" rel="noopener">${esc(info.img.artist)}</a>` +
-    `${info.img.license ? ` · ${info.img.licenseUrl ? `<a href="${esc(info.img.licenseUrl)}" target="_blank" rel="noopener">${esc(info.img.license)}</a>` : esc(info.img.license)}` : ''} · Wikimedia Commons</figcaption></figure>` : '';
-  const text = info.text
-    ? `<p class="info-text">${esc(info.text)}</p><div class="info-src">Text: <a href="${esc(info.wikiUrl)}" target="_blank" rel="noopener">svenska Wikipedia</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.sv" target="_blank" rel="noopener">CC BY-SA 4.0</a></div>`
-    : '<p class="info-text muted">Ingen artikel på svenska Wikipedia hittades.</p>';
-  const links = [
-    mapBtn,
-    info.wikiUrl ? `<a href="${esc(info.wikiUrl)}" target="_blank" rel="noopener">Wikipedia</a>` : '',
-    info.dyntaxa ? `<a href="https://artfakta.se/taxa/${esc(info.dyntaxa)}" target="_blank" rel="noopener">Artfakta</a>` : '',
-    info.xc ? `<a href="https://xeno-canto.org/species/${esc(info.xc)}" target="_blank" rel="noopener">Lyssna på xeno-canto</a>` : '',
-  ].filter(Boolean).join('');
-  const palBlock = pal ? `<div class="palette" title="Färgschema">${paletteHTML(pal.colors)}</div>` +
-    `<div class="pal-credit">${egen ? 'Färgschema' : 'Färgschema och pixelfigur'} ur foto av <a href="${esc(pal.credit.page)}" target="_blank" rel="noopener">${esc(pal.credit.artist)}</a>` +
-    ` · ${esc(pal.credit.license)}</div>` : '';
-  body.innerHTML = img + head + palBlock + text + (links ? `<div class="info-links">${links}</div>` : '');
+  const lank = (u, s) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(s)}</a>`;
+  const hero = `<figure class="blad-foto">` +
+    `<div class="blad-namn"><h1 lang="sv">${esc(name)}</h1><div class="blad-latin">${egen || pal ? `<img class="blad-figur" src="${esc(egen ? fagelBild(it.key) : pal.sprite)}" alt="">` : ''}${it.sci && it.sci !== name ? `<i>${esc(it.sci)}</i>` : ''}</div></div>${favButton(it.key)}</figure>`;
+  // hur många, inom vilket avstånd och under vilken tid; resans kort har en plats i stället för avstånd
+  const plats = [it.n != null ? `${fmtN(it.n)} st` : '', it.km ? `inom ${it.km} km` : it.where || '', it.when ? shortWhen(it.when) : '', it.last ? `senast ${it.last}` : ''].filter(Boolean).join(' · ');
+  const sedd = it.showAt || ((it.km || it.where) && !it.gid)
+    ? `<button class="blad-sedd" id="${it.showAt ? 'infoShow' : 'infoMap'}"><span><b>Observationer</b>${plats ? `<small>${plats}</small>` : ''}</span><b class="pil">›</b></button>` : '';
+  body.innerHTML = hero + `<div class="blad">${sedd}<p class="muted" style="margin-top:16px">Hämtar…</p></div>`;
   $('infoMap')?.addEventListener('click', () => { location.hash = '#utforska'; setTimeout(() => selectSpecies(it), 350); });
   $('infoShow')?.addEventListener('click', () => showSpeciesOnMap(it));
+  const [blad, foton] = await Promise.all([bladReady, fotonReady]); if (my !== infoSeq) return;
+  const b = blad[it.key], foto = foton[it.key], ruta = body.querySelector('.blad-foto');
+  // låst foto och egen text visas direkt; fotograf, länkar och Wikipedias text kommer när uppslaget är klart
+  if (foto) artFoto(ruta, `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(foto[0])}?width=1280`, name, foto);
+  const fyll = info => {
+  // utan eget faktablad: Wikipedias inledning, med första meningen som ingress
+  const forsta = b ? '' : (info?.text || '').match(/^.{40,}?[a-zåäö)]\.(?= [A-ZÅÄÖ]|$)/)?.[0] || info?.text || '';
+  const text = b ? `<p class="ingress">${esc(b.ingress)}</p>` : forsta ? `<p class="ingress">${esc(forsta)}</p>`
+    : `<p class="ingress muted">${info?.fel ? 'Kunde inte hämta information just nu.' : 'Vi har ingen text om arten än.'}</p>`;
+  const resten = b ? `<p class="brod">${esc(b.text)}</p>` : info?.text && info.text.length > forsta.length ? `<p style="margin-top:18px">${esc(info.text.slice(forsta.length).trim())}</p>` : '';
+  const matt = b?.matt?.length ? `<dl class="blad-matt">${b.matt.map(([l, v]) => `<div><dt>${esc(l)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : '';
+  const links = [
+    info?.xc ? lank(`https://xeno-canto.org/species/${info.xc}`, 'Lyssna på xeno-canto') : '',
+    info?.wikiUrl ? lank(info.wikiUrl, 'Wikipedia') : '',
+    info?.dyntaxa ? lank(`https://artfakta.se/taxa/${info.dyntaxa}`, 'Artfakta') : '',
+  ].filter(Boolean).join('');
+  const m = info?.img, kallor = [
+    m ? `Foto: ${lank(m.page, m.artist)}${m.license ? ` · ${m.licenseUrl ? lank(m.licenseUrl, m.license) : esc(m.license)}` : ''} · Wikimedia Commons, beskuret`
+      : foto ? `Foto: ${lank(`https://commons.wikimedia.org/wiki/File:${encodeURIComponent(foto[0])}`, 'fotograf och licens på Wikimedia Commons')}, beskuret` : '',
+    b ? `Text: Artappen, med fakta från ${b.kallor.map(([n, u]) => lank(u, n)).join(' och ')}`
+      : info?.text ? `Text: ${lank(info.wikiUrl, 'svenska Wikipedia')} · ${lank('https://creativecommons.org/licenses/by-sa/4.0/deed.sv', 'CC BY-SA 4.0')}` : '',
+    pal && !egen ? `Pixelfigur ur foto av ${lank(pal.credit.page, pal.credit.artist)} · ${esc(pal.credit.license)}` : '',
+  ].filter(Boolean).join('<br>');
+  body.querySelector('.blad').innerHTML = text + '<div id="bladSedd"></div>' + matt + resten + '<div id="bladAr"></div>' +
+    (status.length ? `<div class="info-status">${status.map(f => `<div>${f}</div>`).join('')}</div>` : '') +
+    (links ? `<div class="info-links">${links}</div>` : '') + `<div class="blad-kalla">${kallor}</div>`;
+  $('bladSedd').innerHTML = sedd;
+  artAr(it.key).then(ar => { if (my === infoSeq && ar) $('bladAr').innerHTML = ar; }).catch(() => {});
+  $('infoMap')?.addEventListener('click', () => { location.hash = '#utforska'; setTimeout(() => selectSpecies(it), 350); });
+  $('infoShow')?.addEventListener('click', () => showSpeciesOnMap(it));
+  };
+  if (b) fyll(null);
+  const info = await speciesInfo(it.key, it.sci).catch(() => ({ fel: true }));
+  if (my !== infoSeq) return;
+  if (info.img && !foto) artFoto(ruta, info.img.src, name);
+  fyll(info);
 }
 
 // ---- Kurva över resan ----
