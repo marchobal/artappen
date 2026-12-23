@@ -210,6 +210,8 @@
   .listcard .findsec li.on { background: color-mix(in srgb, var(--sel) 12%, var(--card)); }
   .findsec li .day { flex: none; width: 5.4em; font-size: .85rem; font-variant-numeric: tabular-nums; }
   .findsec li .day.new { color: var(--accent); font-weight: 600; }
+  .findsec li .day { line-height: 1.3; }
+  .findsec li .day small { display: block; color: var(--muted); font-size: .78rem; font-weight: 400; }
   .findsec li .nm { line-height: 1.3; }
   .findsec li .nm small { display: block; color: var(--muted); font-size: .78rem; overflow: hidden; text-overflow: ellipsis; }
   @media (min-width: 900px) { .findbar #selKm { display: none; } }
@@ -2138,7 +2140,9 @@ map.on('moveend', () => {
 
 const kmText = d => `${d < 10 ? d.toFixed(1).replace('.', ',') : Math.round(d)} km`;
 const findDay = t => { const d = t.slice(0, 10); if (d.length < 10) return d || 'okänt datum';
-  return whenText(t) + (+d.slice(0, 4) === THIS_YEAR || /^(idag|igår)/.test(dayText(d)) ? '' : ` ${d.slice(0, 4)}`); };
+  return dayText(d) + (+d.slice(0, 4) === THIS_YEAR || /^(idag|igår)/.test(dayText(d)) ? '' : ` ${d.slice(0, 4)}`); };
+// Klockslaget, eller '' om fyndet rapporterats utan tid (då står det 00:00 hos Artdatabanken)
+const findTime = t => { const hm = t.slice(11, 16); return /^\d\d:\d\d$/.test(hm) && hm !== '00:00' ? hm : ''; };
 
 // Fåglar visas som pixelfåglar. Där fynden ligger tätt får de nyaste en fågel och resten blir prickar,
 // så att fåglarna inte täcker varandra. Räknas om när man zoomar.
@@ -2179,7 +2183,7 @@ function drawMarkers(main, outer) {
       continue;
     }
     if (old) { selLayer.removeLayer(old); selMarkers.delete(r.id); }
-    const html = `<b>${esc(selected.name)}</b><br>${esc(findDay(r.t))}` + (r.n ? ` · ${esc(r.n)} st` : '') + (r.loc ? `<br>${esc(r.loc)}` : '') +
+    const html = `<b>${esc(selected.name)}</b><br>${esc(findDay(r.t))}${findTime(r.t) ? ` kl. ${findTime(r.t)}` : ''}` + (r.n ? ` · ${esc(r.n)} st` : '') +
       (r.acc ? `<br>±${Math.round(r.acc)} m` : '') + (r.rm ? `<div class="remark">”${esc(r.rm)}”</div>` : '') +
       (/^\d+$/.test(r.id) ? `<br><a href="https://www.artportalen.se/Sighting/${r.id}" target="_blank" rel="noopener">Visa i Artportalen</a>` : '');
     // Rapportörens kommentar i Artportalen (finns på ungefär vart tionde fynd): på datorn glöder punkten
@@ -2209,7 +2213,7 @@ function findSection(name, title, sub, recs, step, empty, ref) {
   ol.innerHTML = recs.slice(0, n).map(r => {
     const info = [r.n ? `${fmtN(+r.n)} ex.` : '', r.rm ? `”${r.rm}”` : ''].filter(Boolean).join(' · ');
     const recent = r.t.length >= 10 && Date.now() - new Date(r.t.slice(0, 10)) < 8 * 864e5;
-    return `<li data-id="${esc(r.id)}" class="${selMarkers.get(r.id)?.isPopupOpen() ? 'on' : ''}"><span class="day${recent ? ' new' : ''}">${esc(findDay(r.t))}</span>` +
+    return `<li data-id="${esc(r.id)}" class="${selMarkers.get(r.id)?.isPopupOpen() ? 'on' : ''}"><span class="day${recent ? ' new' : ''}">${esc(findDay(r.t))}${findTime(r.t) ? `<small>${findTime(r.t)}</small>` : ''}</span>` +
       `<span class="nm">${esc(r.loc || 'Nyrapporterat')}${info ? `<small>${esc(info)}</small>` : ''}</span>` +
       (ref ? `<span class="cnt">${kmText(distKm(ref, r))}</span>` : '') + '</li>';
   }).join('');
