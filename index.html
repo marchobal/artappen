@@ -346,7 +346,7 @@
 
   /* ---- Sidorna: Hem, Utforska och Visualiseringar ---- */
   body:not([data-page=explore]) .explore-only { display: none !important; }
-  body:not([data-page=home]) .page-home, body:not([data-page=vis]) .page-vis, body:not([data-page=rk]) .page-rk, body:not([data-page=sp]) .page-sp { display: none; }
+  body:not([data-page=home]) .page-home, body:not([data-page=vis]) .page-vis, body:not([data-page=rk]) .page-rk, body:not([data-page=sp]) .page-sp, body:not([data-page=art]) .page-art { display: none; }
   body[data-page=rk] .rkbanner { display: none; }
   a.brand { color: inherit; text-decoration: none; }
   .pagenav { display: flex; gap: 4px; }
@@ -380,6 +380,16 @@
   /* Startsidan */
   .page-home, .page-vis, .page-rk { max-width: 980px; margin: 0 auto; }
   .page-sp { max-width: 640px; margin: 0 auto; }
+  .page-art { max-width: 720px; margin: 0 auto; }
+  .artbak { border: 0; background: none; color: var(--accent); padding: 6px 2px 10px; font-size: 1rem; }
+  .artkort { overflow: hidden; }
+  /* hela fotot syns alltid, oavsett om det är liggande eller stående */
+  .artkort .info-img { margin: -14px -14px 14px; text-align: center; background: var(--line); }
+  .artkort .info-img img { display: inline-block; vertical-align: top; width: auto; height: auto; max-width: 100%; max-height: 44vh; object-fit: contain; border-radius: 0; }
+  .artkort .info-img .credit { text-align: left; background: var(--card); padding: 5px 14px 0; }
+  .artkort h1 { font-size: 1.45rem; line-height: 1.2; margin: 0; }
+  .merom { display: flex; align-items: center; gap: 10px; width: 100%; padding: 5px 14px 5px 8px; text-align: left; font-weight: 600; color: var(--accent); background: var(--card); }
+  .merom img { width: 30px; height: 30px; object-fit: contain; image-rendering: pixelated; flex: none; } .merom .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .merom b { font-size: 1.2rem; line-height: 1; }
   .page-rk { max-width: 720px; }
   .page-rk h1 { font-size: 1.3rem; margin: 4px 2px 2px; }
   .page-rk p.lead { color: var(--muted); margin: 0 2px 14px; font-size: .92rem; }
@@ -652,6 +662,12 @@
     </details>
   </section>
 
+  <!-- En art: bild, fakta och text (#art=nyckel) -->
+  <section class="page-art" id="pageArt">
+    <button class="artbak" id="artBak" type="button">‹ Tillbaka</button>
+    <article class="card artkort" id="artBody"></article>
+  </section>
+
   <!-- Rariteter: alla rariteter som setts i Sverige de senaste veckorna -->
   <section class="page-rk" id="pageRk">
     <h1>Rariteter i Sverige</h1>
@@ -778,8 +794,8 @@
             <ol class="spsug" id="spSug" role="listbox" hidden></ol>
           </div>
           <button class="favbtn" id="selFav" hidden></button>
-          <button class="infobtn" id="selInfo" title="Om arten" aria-label="Om arten" hidden>i</button>
         </div>
+        <button class="merom" id="selInfo" type="button" hidden></button>
         <div class="seg radiusseg" id="selKm" role="group" aria-label="Avstånd" hidden></div>
         <div class="seg" id="selDays" role="group" aria-label="Tid" hidden>
           <button data-days="7">7 dagar</button><button data-days="30">30 dagar</button><button data-days="90">3 mån</button><button data-days="365">1 år</button><button data-days="0">Alla år</button>
@@ -1625,7 +1641,18 @@ async function speciesInfo(key, sci) {
 }
 
 let infoSeq = 0, infoOpener = null;
+// Rutorna (landskap, profil, notiser) får ett eget steg i historiken, så att mobilens tillbaka stänger rutan och inget annat
+function openSheet() {
+  $('infoBackdrop').hidden = false; document.body.style.overflow = 'hidden';
+  if (!history.state?.ruta) history.pushState({ ruta: true }, '');
+}
+addEventListener('popstate', () => { if (!$('infoBackdrop').hidden && !history.state?.ruta) hideSheet(); });
 function closeInfo() {
+  if ($('infoBackdrop').hidden) return;
+  hideSheet();
+  if (history.state?.ruta) history.back();
+}
+function hideSheet() {
   $('infoBackdrop').hidden = true; document.body.style.overflow = '';
   if (typeof bioMap !== 'undefined' && bioMap) { bioMap.remove(); bioMap = null; }
   infoOpener?.focus?.(); infoOpener = null;
@@ -1634,9 +1661,28 @@ $('infoClose').onclick = closeInfo;
 $('infoBackdrop').onclick = e => { if (e.target === e.currentTarget) closeInfo(); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('infoBackdrop').hidden) closeInfo(); });
 
-async function openInfo(it) {
-  const my = ++infoSeq;
-  infoOpener = document.activeElement;
+// Artens egen sida. Det man vet om fynden där man kom ifrån (antal, avstånd, tid) följer med i minnet.
+const artMinne = new Map();
+let artFran = null;      // sidan man kom från, och hur långt ner man var
+function openInfo(it) {
+  const key = String(it.key), page = document.body.dataset.page, hash = `#art=${key}`;
+  artMinne.set(key, it);
+  if (page !== 'art') artFran = { page, y: scrollY, lista: document.querySelector('.listcard').scrollTop };
+  if (location.hash === hash) { renderInfo(key); return; }
+  // öppnad från en ruta: artens sida tar rutans plats i historiken
+  if (!$('infoBackdrop').hidden) { hideSheet(); if (history.state?.ruta) { location.replace(hash); return; } }
+  location.hash = hash;
+}
+$('artBak').onclick = () => { if (artFran) history.back(); else location.hash = '#hem'; };
+async function renderInfo(key) {
+  const my = ++infoSeq, body = $('artBody');
+  body.innerHTML = '';
+  if (!artMinne.has(key)) {      // sidan laddades om, eller öppnades med en länk
+    await Promise.all([taxaReady, rarityReady]); if (my !== infoSeq) return;
+    const t = taxa.find(t => t.key === key);
+    artMinne.set(key, { key, swe: t?.swe, sci: t?.sci, gid: t?.gid || 'birds', showAt: { km: HOME_KM, days: HOME_DAYS } });
+  }
+  const it = artMinne.get(key);
   const th = THREAT[redlist[it.key]], sub = !th && redlistSsp[it.key];
   const name = it.swe || it.sci || 'Arten';
   // första raden: hur många, inom vilket avstånd och under vilken tid; resans kort har en plats i stället för avstånd
@@ -1654,17 +1700,15 @@ async function openInfo(it) {
   ].filter(Boolean);
   const pal = palettes[it.key], egen = markorer.has(String(it.key));
   const figur = egen || pal ? `<img class="sprite${egen ? ' fagel' : ''}" src="${esc(egen ? fagelBild(it.key) : pal.sprite)}" alt="">` : '';
-  const head = `<div class="info-head">${figur}<div><h2 id="infoTitle">${esc(name)} ${favButton(it.key)}</h2>${it.sci ? `<div class="info-sci">${esc(it.sci)}</div>` : ''}</div></div>` +
+  const head = `<div class="info-head">${figur}<div><h1>${esc(name)} ${favButton(it.key)}</h1>${it.sci ? `<div class="info-sci">${esc(it.sci)}</div>` : ''}</div></div>` +
     (facts.length ? `<div class="info-facts">${facts.map(f => `<span>${f}</span>`).join('')}</div>` : '') +
     (status.length ? `<div class="info-status">${status.map(f => `<div>${f}</div>`).join('')}</div>` : '');
   const mapBtn = it.showAt ? `<button class="primary" id="infoShow">Visa var den sågs</button>`
                : (it.km || it.where) && !it.gid ? `<button class="primary" id="infoMap">Visa på kartan</button>` : '';
-  $('infoBody').innerHTML = head + '<p class="info-text muted">Hämtar bild och text…</p>';
-  $('infoBackdrop').hidden = false; document.body.style.overflow = 'hidden';
-  $('infoClose').focus();
+  body.innerHTML = head + '<p class="info-text muted">Hämtar bild och text…</p>';
   let info;
   try { info = await speciesInfo(it.key, it.sci); }
-  catch { if (my === infoSeq) $('infoBody').innerHTML = head + '<p class="info-text muted">Kunde inte hämta information just nu.</p>'; return; }
+  catch { if (my === infoSeq) body.innerHTML = head + '<p class="info-text muted">Kunde inte hämta information just nu.</p>'; return; }
   if (my !== infoSeq) return;
   const img = info.img ? `<figure class="info-img"><img src="${esc(info.img.src)}" alt="${esc(name)}">` +
     `<figcaption class="credit">Foto: <a href="${esc(info.img.page)}" target="_blank" rel="noopener">${esc(info.img.artist)}</a>` +
@@ -1681,9 +1725,9 @@ async function openInfo(it) {
   const palBlock = pal ? `<div class="palette" title="Färgschema">${paletteHTML(pal.colors)}</div>` +
     `<div class="pal-credit">${egen ? 'Färgschema' : 'Färgschema och pixelfigur'} ur foto av <a href="${esc(pal.credit.page)}" target="_blank" rel="noopener">${esc(pal.credit.artist)}</a>` +
     ` · ${esc(pal.credit.license)}</div>` : '';
-  $('infoBody').innerHTML = img + head + palBlock + text + (links ? `<div class="info-links">${links}</div>` : '');
-  $('infoMap')?.addEventListener('click', () => { closeInfo(); selectSpecies(it); });
-  $('infoShow')?.addEventListener('click', () => { closeInfo(); showSpeciesOnMap(it); });
+  body.innerHTML = img + head + palBlock + text + (links ? `<div class="info-links">${links}</div>` : '');
+  $('infoMap')?.addEventListener('click', () => { location.hash = '#utforska'; setTimeout(() => selectSpecies(it), 350); });
+  $('infoShow')?.addEventListener('click', () => showSpeciesOnMap(it));
 }
 
 // ---- Kurva över resan ----
@@ -1835,12 +1879,12 @@ function showHint(html) {
 // Zoomen styr man själv. Enda undantaget: första gången en position visas från Sverige-översikten.
 // Kartan zoomas så att hela 5 km-ringen precis syns: när en position visas första gången,
 // när man byter läge, väljer en punkt att utforska eller trycker på ◎. Annars flyttas den bara.
-function fitRing(lat, lon) {
-  map.fitBounds(L.latLng(lat, lon).toBounds(radiusKm() * 2000), { padding: [10, 10] });
+function fitRing(lat, lon, animate) {
+  map.fitBounds(L.latLng(lat, lon).toBounds(radiusKm() * 2000), { padding: [10, 10], animate });
 }
-function fitView() {
-  if (mode === 'explore' && exploreAt) { fitRing(exploreAt.lat, exploreAt.lon); return; }
-  if (mode === 'gps' && pos) { follow = true; fitRing(pos.coords.latitude, pos.coords.longitude); }
+function fitView(animate) {
+  if (mode === 'explore' && exploreAt) { fitRing(exploreAt.lat, exploreAt.lon, animate); return; }
+  if (mode === 'gps' && pos) { follow = true; fitRing(pos.coords.latitude, pos.coords.longitude, animate); }
 }
 
 function setMode(m, fit = true) {
@@ -1923,6 +1967,7 @@ function syncFindbar() {
   document.body.classList.toggle('finds', on);
   for (const id of ['selBack', 'selInfo', 'selFav', 'selKm', 'selDays']) $(id).hidden = !on;
   if (on) syncFav($('selFav'), selected.key);
+  if (on) $('selInfo').innerHTML = `${artIkon(selected.key, filter.group)}<span class="t">Mer om ${esc(selected.name[0].toLowerCase() + selected.name.slice(1))}</span><b aria-hidden="true">›</b>`;
   const inp = $('spInput');
   if (document.activeElement !== inp) inp.value = on ? selected.name : '';
   inp.classList.toggle('chosen', on);
@@ -1977,7 +2022,8 @@ function showSpeciesOnMap(it) {
   // sidbytet (hashchange) skrollar upp till toppen, så kartan visas först när det är gjort
   setTimeout(settleSelection, 350);
 }
-function settleSelection() { map.invalidateSize(); fitView(); fitSelection(); scrollToMap(); }
+// utan animation: fitSelection läser kartans zoom, och under en animation är det fortfarande den gamla
+function settleSelection() { map.invalidateSize({ animate: false }); fitView(false); fitSelection(); scrollToMap(); }
 function selectSpecies(it) {
   selHold = false;
   selected = { key: String(it.key), name: it.swe || it.sci || 'Arten' };
@@ -2926,7 +2972,7 @@ function openBioMap() {
     <div class="muted">Det du färdas genom, enligt Naturvårdsverkets marktäckedata. Resvägen i orange, och skyltar där typiska arter har setts.</div>
     <div id="bioMap"></div>
     <div class="striplegend">${NMD_LEGEND.map(([n, c]) => `<span><i style="background:${c}"></i>${n}</span>`).join('')}</div></div>`;
-  $('infoBackdrop').hidden = false; document.body.style.overflow = 'hidden';
+  openSheet();
   requestAnimationFrame(() => {
     bioMap?.remove();
     bioMap = L.map('bioMap', { zoomSnap: 0.25, zoomDelta: 1, maxZoom: 19 });
@@ -3051,7 +3097,7 @@ async function tripEnd() {
     ${typ.length ? `<div class="typ"><h2>Typiskt för ${GROUPS[g].label.toLowerCase()} i varje biotop</h2>${typ.map(([b, ks]) => `<div><i style="background:${b.color}"></i><b>${b.name}:</b> ${ks.map(k => esc(nameOf(k))).join(', ')}</div>`).join('')}</div>` : ''}
     <p class="homenote">Biotoper: Naturvårdsverkets Nationella marktäckedata 2023. Arter: Artportalen via GBIF, inom ${radiusKm()} km från varje punkt.</p></div>`;
   $('infoBody').innerHTML = html;
-  $('infoBackdrop').hidden = false; document.body.style.overflow = 'hidden';
+  openSheet();
   $('endBioMap').onclick = openBioMap;
   return true;
 }
@@ -3226,13 +3272,18 @@ function cloudFrame(now) {
 const PAGES = { '#utforska': 'explore', '#visualiseringar': 'vis', '#rariteter': 'rk', '#spara': 'sp' };
 function showPage() {
   if (openLink(location.hash)) history.replaceState(null, '', '#hem');
-  const page = PAGES[location.hash] || 'home';
+  const art = /^#art=(\w+)$/.exec(location.hash)?.[1];
+  const page = art ? 'art' : PAGES[location.hash] || 'home';
   const was = document.body.dataset.page;
   document.body.dataset.page = page;
-  document.querySelectorAll('#pageNav a').forEach(a => a.classList.toggle('on', a.dataset.page === page));
-  if (page !== was) window.scrollTo(0, 0);
-  if (page === 'explore' && page !== was) shortenLists();
-  if (page === 'explore') requestAnimationFrame(() => { map.invalidateSize(); drawChart(); drawStrip(); if (mode === 'gps' && follow && !selected) fitView(); });
+  document.querySelectorAll('#pageNav a').forEach(a => a.classList.toggle('on', a.dataset.page === (art ? artFran?.page || 'home' : page)));
+  // tillbaka från en arts sida: där man var
+  const ater = was === 'art' && artFran?.page === page ? artFran : null;
+  if (page !== was || art) window.scrollTo(0, ater ? ater.y : 0);
+  if (ater) { document.querySelector('.listcard').scrollTop = ater.lista; requestAnimationFrame(() => window.scrollTo(0, ater.y)); }
+  if (art) renderInfo(art);
+  if (page === 'explore' && page !== was && !ater) shortenLists();
+  if (page === 'explore') requestAnimationFrame(() => { map.invalidateSize(); drawChart(); drawStrip(); if (mode === 'gps' && follow && !selected && !ater) fitView(); });
   if (page === 'home') loadHome();
   if (page === 'sp') window.visaSpara?.(); else window.stoppaSpara?.();
 }
@@ -3710,7 +3761,7 @@ async function openFollow(k, preset) {
   const inp = $('notPlats'), msg = (t, err) => { $('notMsg').textContent = t; $('notMsg').classList.toggle('err', !!err); };
   const draw = () => document.querySelectorAll('#notKm button').forEach(b => b.classList.toggle('on', +b.dataset.km === f.km));
   inp.value = f.plats || ''; draw(); msg(pushProblem(), true);
-  $('infoBackdrop').hidden = false; document.body.style.overflow = 'hidden';
+  openSheet();
   $('notKm').onclick = e => { const b = e.target.closest('button'); if (b) { f.km = +b.dataset.km; draw(); } };
   const choose = h => { f = { ...f, plats: h.plats, lat: h.lat, lon: h.lon }; inp.value = h.plats; $('notHits').innerHTML = ''; msg(''); };
   const search = async () => {
