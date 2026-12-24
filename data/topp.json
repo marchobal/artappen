@@ -1,0 +1,337 @@
+{
+ "hamtat": "2026-12-24",
+ "omraden": [
+  {
+   "namn": "Nyköping",
+   "lat": 58.753,
+   "lon": 17.009,
+   "km": 10,
+   "fran": "1833-12-31",
+   "ar": 2026,
+   "iar": {
+    "fynd": 63231,
+    "observatorer": {
+     "personer": 433,
+     "arter": [
+      [
+       "Samuel",
+       219
+      ],
+      [
+       "Lennart",
+       191
+      ],
+      [
+       "Jan 3",
+       183
+      ],
+      [
+       "Eva",
+       180
+      ],
+      [
+       "Hans",
+       180
+      ],
+      [
+       "Jan 2",
+       178
+      ],
+      [
+       "Peter 1",
+       178
+      ],
+      [
+       "Olle",
+       175
+      ],
+      [
+       "Ragnar",
+       172
+      ],
+      [
+       "Fredrik",
+       171
+      ]
+     ],
+     "fynd": [
+      [
+       "Peter 1",
+       8149
+      ],
+      [
+       "Mats",
+       5597
+      ],
+      [
+       "Samuel",
+       5148
+      ],
+      [
+       "Björn 2",
+       4365
+      ],
+      [
+       "Tommy",
+       3909
+      ],
+      [
+       "Peter 2",
+       3633
+      ],
+      [
+       "Morgan",
+       2851
+      ],
+      [
+       "Jan 3",
+       2845
+      ],
+      [
+       "Lennart",
+       2199
+      ],
+      [
+       "Björn 3",
+       1861
+      ]
+     ]
+    },
+    "platser": [
+     {
+      "namn": "Horn",
+      "lat": 58.7316,
+      "lon": 17.1464,
+      "personer": 190,
+      "besok": 548
+     },
+     {
+      "namn": "Strandstuviken",
+      "lat": 58.7154,
+      "lon": 17.0876,
+      "personer": 131,
+      "besok": 632
+     },
+     {
+      "namn": "Storhusqvarn",
+      "lat": 58.7527,
+      "lon": 17.015,
+      "personer": 107,
+      "besok": 643
+     },
+     {
+      "namn": "Kungshagen",
+      "lat": 58.7451,
+      "lon": 17.0289,
+      "personer": 102,
+      "besok": 267
+     },
+     {
+      "namn": "Brannäs våtmark",
+      "lat": 58.6909,
+      "lon": 17.1189,
+      "personer": 83,
+      "besok": 429
+     },
+     {
+      "namn": "Svanviken",
+      "lat": 58.737,
+      "lon": 16.971,
+      "personer": 83,
+      "besok": 321
+     },
+     {
+      "namn": "Svandammen",
+      "lat": 58.7477,
+      "lon": 17.0111,
+      "personer": 74,
+      "besok": 198
+     },
+     {
+      "namn": "Ängstugeområdet",
+      "lat": 58.7514,
+      "lon": 17.0775,
+      "personer": 67,
+      "besok": 368
+     },
+     {
+      "namn": "Bryngelstorp",
+      "lat": 58.7511,
+      "lon": 17.0584,
+      "personer": 61,
+      "besok": 557
+     },
+     {
+      "namn": "Marsäng",
+      "lat": 58.6813,
+      "lon": 16.9645,
+      "personer": 61,
+      "besok": 396
+     }
+    ]
+   },
+   "alla": {
+    "fynd": 784978,
+    "observatorer": {
+     "personer": 1982,
+     "arter": [
+      [
+       "Jan 1",
+       279
+      ],
+      [
+       "Lennart",
+       267
+      ],
+      [
+       "Kalle",
+       265
+      ],
+      [
+       "Jan 2",
+       255
+      ],
+      [
+       "Jan 3",
+       254
+      ],
+      [
+       "Björn 1",
+       242
+      ],
+      [
+       "Jan 4",
+       241
+      ],
+      [
+       "Peter 1",
+       241
+      ],
+      [
+       "Samuel",
+       241
+      ],
+      [
+       "Olle",
+       237
+      ]
+     ],
+     "fynd": [
+      [
+       "Peter 1",
+       83804
+      ],
+      [
+       "Tommy",
+       77578
+      ],
+      [
+       "Jan 3",
+       53400
+      ],
+      [
+       "Jan 1",
+       39060
+      ],
+      [
+       "Björn 2",
+       37028
+      ],
+      [
+       "Mats",
+       34963
+      ],
+      [
+       "Morgan",
+       34563
+      ],
+      [
+       "Peter 2",
+       31065
+      ],
+      [
+       "Lennart",
+       28962
+      ],
+      [
+       "Kalle",
+       26786
+      ]
+     ]
+    },
+    "platser": [
+     {
+      "namn": "Strandstuviken",
+      "lat": 58.7137,
+      "lon": 17.1098,
+      "personer": 887,
+      "besok": 12340
+     },
+     {
+      "namn": "Nyköpingsån",
+      "lat": 58.7554,
+      "lon": 17.0123,
+      "personer": 740,
+      "besok": 11230
+     },
+     {
+      "namn": "Brandholmen",
+      "lat": 58.7474,
+      "lon": 17.059,
+      "personer": 511,
+      "besok": 10015
+     },
+     {
+      "namn": "Horn",
+      "lat": 58.7286,
+      "lon": 17.1314,
+      "personer": 493,
+      "besok": 4277
+     },
+     {
+      "namn": "Kungshagen",
+      "lat": 58.7443,
+      "lon": 17.0184,
+      "personer": 440,
+      "besok": 5262
+     },
+     {
+      "namn": "Brannäs våtmark",
+      "lat": 58.6935,
+      "lon": 17.1385,
+      "personer": 432,
+      "besok": 8341
+     },
+     {
+      "namn": "Svanviken",
+      "lat": 58.7392,
+      "lon": 16.9787,
+      "personer": 411,
+      "besok": 6328
+     },
+     {
+      "namn": "Marsäng",
+      "lat": 58.6813,
+      "lon": 16.9645,
+      "personer": 340,
+      "besok": 6973
+     },
+     {
+      "namn": "Labro ängar NR",
+      "lat": 58.7574,
+      "lon": 17.0883,
+      "personer": 319,
+      "besok": 4612
+     },
+     {
+      "namn": "Örstigsnäs gård",
+      "lat": 58.7258,
+      "lon": 17.1119,
+      "personer": 217,
+      "besok": 1916
+     }
+    ]
+   }
+  }
+ ]
+}
