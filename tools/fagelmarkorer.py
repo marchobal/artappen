@@ -20,23 +20,41 @@ from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
 KALLA, UT = ROOT / "fagelmarkorer/32px", ROOT / "img/markorer"
-VANSTER = {"artsangare", "backsvala", "bergfink", "blahake", "blames", "bofink", "drillsnappa", "entita", "gardsmyg",
-           "gra-flugsnappare", "grasiska", "grasparv", "gronbena", "gronfink", "grongoling", "gronsangare",
-           "gronsiska", "gulsparv", "karrsnappa", "kraka", "kungsfagel", "lappmes", "lappsparv", "lavskrika",
-           "ljungpipare", "lovsangare", "mindre-korsnabb", "morkulla", "neutral-fagelmarkor", "notskrika", "pilfink",
-           "rodhake", "rorsangare", "sanglarka", "savsangare", "sidensvans", "silvertarna", "skata", "snosparv",
-           "spillkraka", "steglits", "stenknack", "stjartmes", "storre-hackspett", "svarthatta", "svartmes",
-           "talgoxe", "talltita", "taltrast", "tofsmes", "tofsvipa", "tradkrypare", "tradpiplarka"}
-HOGER = {"angspiplarka", "berguv", "bjorktrast", "blasand", "brushane", "buskskvatta", "dalripa", "domherre",
-         "dubbeltrast", "duvhok", "enkelbeckasin", "fasan", "fiskmas", "fisktarna", "fjallripa", "gluttsnappa", "gok",
-         "goktyta", "gragas", "grahager", "gransangare", "grasand", "gratrut", "gularla", "hampling", "harmsangare",
-         "havsorn", "hornuggla", "hussvala", "jarnsparv", "kaja", "kanadagas", "karrsangare", "kattuggla", "knipa",
-         "knolsvan", "koltrast", "korp", "kricka", "ladusvala", "naktergal", "notkraka", "notvacka", "ormvrak",
-         "orre", "raka", "ringduva", "rodbena", "rodstjart", "rodvingetrast", "sadesarla", "salskrake", "sangsvan",
-         "savsparv", "skaggdopping", "skogssnappa", "skrattmas", "slaguggla", "smadopping", "smalnabbad-simsnappa",
-         "sothona", "sparvhok", "stadsduva", "stare", "stenskvatta", "storre-korsnabb", "storskarv", "storskrake",
-         "stromstare", "svartvit-flugsnappare", "tjader", "tornfalk", "tornsangare", "tornseglare", "tornskata",
-         "tradgardssangare", "trana", "videsparv", "vigg", "vitkindad-gas"}
+VANSTER = {"arta", "artsangare", "backsvala", "bandelkorsnabb", "bergfink", "bla-karrhok", "blahake", "blames",
+           "blasgas", "bofink", "brandkronad-kungsfagel", "brun-glada", "drillsnappa", "dvargbeckasin", "dvargmas",
+           "dvargsparv", "entita", "fjallpipare", "fjallvrak", "flodsangare", "gardsmyg", "gra-flugsnappare",
+           "grahakedopping", "grashoppsangare", "grasiska", "grasparv", "gronbena", "gronfink", "grongoling",
+           "gronsangare", "gronsiska", "gulhampling", "gulsparv", "hokuggla", "karrsnappa", "kornknarr", "kraka",
+           "kungsfagel", "kustlabb", "lappmes", "lappsparv", "lappuggla", "lavskrika", "ljungpipare", "lovsangare",
+           "mindre-flugsnappare", "mindre-hackspett", "mindre-korsnabb", "mindre-strandpipare", "morkulla",
+           "mosnappa", "neutral-fagelmarkor", "nordsangare", "notskrika", "ortolansparv", "pilfink", "pungmes",
+           "ringtrast", "rodhake", "rodspov", "rodstrupig-piplarka", "rorsangare", "rosenfink", "sadgas", "sanglarka",
+           "savsangare", "sidensvans", "silltrut", "silvertarna", "sjoorre", "skarpiplarka", "skarsnappa", "skata",
+           "skogsduva", "skrantarna", "smaspov", "smatarna", "snatterand", "snosparv", "sparvuggla", "spillkraka",
+           "steglits", "stenfalk", "stenknack", "stjartmes", "storre-hackspett", "svart-stork",
+           "svarthakad-buskskvatta", "svarthatta", "svartmes", "talgoxe", "talltita", "taltrast", "tofsmes",
+           "tofsvipa", "tornuggla", "tradgardstradkrypare", "tradkrypare", "tradpiplarka", "trastsangare",
+           "tretaig-hackspett", "varfagel", "vitryggig-hackspett"}
+HOGER = {"agretthager", "alfagel", "angshok", "angspiplarka", "bergand", "berglarka", "berguv", "bivrak",
+         "bjorktrast", "blasand", "brun-karrhok", "brunand", "brushane", "busksangare", "buskskvatta", "dalripa",
+         "domherre", "dubbelbeckasin", "dubbeltrast", "duvhok", "ejder", "enkelbeckasin", "faltpiplarka", "fasan",
+         "fiskgjuse", "fiskmas", "fisktarna", "fjallabb", "fjallgas", "fjallripa", "fjalluggla", "forsarla",
+         "gluttsnappa", "gok", "goktyta", "gragas", "grahager", "gransangare", "grasand", "graspett", "gratrut",
+         "gravand", "gularla", "halsbandsflugsnappare", "hampling", "harmsangare", "havsorn", "havstrut",
+         "hoksangare", "hornuggla", "hussvala", "jaktfalk", "jarnsparv", "jarpe", "jorduggla", "kaja", "kanadagas",
+         "karrsangare", "kattuggla", "kentsk-tarna", "knipa", "knolsvan", "koltrast", "kornsparv", "korp", "kricka",
+         "kungsfiskare", "kungsorn", "ladusvala", "larkfalk", "lundsangare", "myrsnappa", "myrspov", "naktergal",
+         "nattskarra", "notkraka", "notvacka", "ormvrak", "orre", "parluggla", "pilgrimsfalk", "raka", "rapphona",
+         "ringduva", "rod-glada", "rodbena", "rodstjart", "rodvingetrast", "rordrom", "rorhona", "roskarl",
+         "sadesarla", "salskrake", "sangsvan", "savsparv", "sillgrissla", "skaggdopping", "skaggmes", "skarflacka",
+         "skedand", "skogssnappa", "skrattmas", "slaguggla", "smadopping", "smaflackig-sumphona",
+         "smalnabbad-simsnappa", "smalom", "smaskrake", "sommargylling", "sothona", "sparvhok", "stadsduva", "stare",
+         "stenskvatta", "stjartand", "storlom", "storre-korsnabb", "storre-strandpipare", "storskarv", "storskrake",
+         "storspov", "strandskata", "stromstare", "svart-rodstjart", "svarta", "svarthakedopping",
+         "svarthalsad-dopping", "svartsnappa", "svarttarna", "svartvit-flugsnappare", "tallbit", "tjader",
+         "tobisgrissla", "toppskarv", "tordmule", "tornfalk", "tornsangare", "tornseglare", "tornskata",
+         "tradgardssangare", "tradlarka", "trana", "tretaig-mas", "turkduva", "vaktel", "vassangare", "vattenrall",
+         "videsparv", "vigg", "vinterhampling", "vit-stork", "vitkindad-gas"}
 
 VANTAR = set()   # filnamn utan .png på bilder som ska ritas om innan de används
 
