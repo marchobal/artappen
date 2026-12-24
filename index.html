@@ -1703,14 +1703,15 @@ async function renderTrip() {
 // data/palettes.json byggs på Macen (tools/): fotot friläggs och färgerna räknas fram ur fågeln.
 let palettes = {};
 fetch('data/palettes.json').then(r => r.ok ? r.json() : {}).then(d => { palettes = d || {}; renderCurrent(); }).catch(() => {});
-// Pixelfåglar ritade av ChatGPT (fagelmarkorer/, tools/fagelmarkorer.py): artens ikon och markör på kartan.
-// Fågelarter utan egen bild får den neutrala fågeln på kartan, och som ikon om de inte har någon figur ur foto.
+// Pixeldjur ritade av ChatGPT (tools/fagelmarkorer.py): artens ikon och markör på kartan.
+// Fåglar och däggdjur utan egen bild får den neutrala fågeln eller tassen på kartan, och som ikon om de inte har någon figur ur foto.
 let markorer = new Set();
 fetch('data/markorer.json').then(r => r.ok ? r.json() : []).then(d => { markorer = new Set(d); renderCurrent(); if (selData) redrawMarkers(); }).catch(() => {});
-const fagelBild = (key, karta) => `img/markorer/${markorer.has(String(key)) ? key : 'neutral'}${karta ? '-karta' : ''}.png`;
+const harBild = (key, gid) => gid === 'birds' || gid === 'mammals' || markorer.has(String(key));
+const fagelBild = (key, karta, gid) => `img/markorer/${markorer.has(String(key)) ? key : gid === 'mammals' ? 'neutral-tass' : 'neutral'}${karta ? '-karta' : ''}.png`;
 function artIkon(key, gid) {
   const pal = palettes[key];
-  const bild = markorer.has(String(key)) || (!pal && gid === 'birds') ? `<img class="fagel" src="${fagelBild(key)}" alt="">`
+  const bild = markorer.has(String(key)) || (!pal && harBild(key, gid)) ? `<img class="fagel" src="${fagelBild(key, false, gid)}" alt="">`
     : pal ? `<img src="${esc(pal.sprite)}" alt="">` : `<img class="grp" src="${GROUP_IMG[gid] || GROUP_IMG.birds}" alt="">`;
   return `<span class="ic">${bild}</span>`;
 }
@@ -2427,16 +2428,16 @@ const findDay = t => { const d = t.slice(0, 10); if (d.length < 10) return d || 
 // Klockslaget, eller '' om fyndet rapporterats utan tid (då står det 00:00 hos Artdatabanken)
 const findTime = t => { const hm = t.slice(11, 16); return /^\d\d:\d\d$/.test(hm) && hm !== '00:00' ? hm : ''; };
 
-// Fåglar visas som pixelfåglar. Där fynden ligger tätt får de nyaste en fågel och resten blir prickar,
+// Arter med pixelbild visas som figurer, här kallade fåglar. Där fynden ligger tätt får de nyaste en fågel och resten blir prickar,
 // så att fåglarna inte täcker varandra. Räknas om när man zoomar.
 const FAGEL_AVST = 26, FAGEL_MAX = 150;   // minsta avstånd mellan två fåglar i pixlar, och högst så många på kartan
 let drawn = null;                         // det som ritades senast: [main, outer]
 const redrawMarkers = () => { if (selected && drawn) drawMarkers(...drawn); };
 map.on('zoomend', redrawMarkers);
-const arFagel = key => (taxa.find(t => t.key === String(key))?.gid ?? filter.group) === 'birds';
+const gruppAv = key => taxa.find(t => t.key === String(key))?.gid ?? filter.group;
 function fagelPlatser(recs) {
   const ut = new Set(), rutor = new Map(), z = map.getZoom();
-  if (!arFagel(selected.key)) return ut;
+  if (!harBild(selected.key, gruppAv(selected.key))) return ut;
   // din egen position ska synas: ingen fågel ovanpå den
   if (pos) { const p = map.project([pos.coords.latitude, pos.coords.longitude], z).add([0, 11]);
     rutor.set(`${Math.floor(p.x / FAGEL_AVST)},${Math.floor(p.y / FAGEL_AVST)}`, [p]); }
@@ -2473,7 +2474,7 @@ function drawMarkers(main, outer) {
     // svagt och kommentaren syns när man hovrar. I mobilen går det inte att hovra: där står den i rutan när man trycker.
     const rm = touchOnly ? '' : r.rm;
     const m = fagel ? L.marker([r.lat, r.lon], { opacity: isMain ? 1 : 0.6, keyboard: false, alt: selected.name, riseOnHover: true,
-      icon: L.icon({ iconUrl: fagelBild(selected.key, true), iconSize: [34, 34], iconAnchor: [17, 28], popupAnchor: [0, -24], tooltipAnchor: [0, -18],
+      icon: L.icon({ iconUrl: fagelBild(selected.key, true, gruppAv(selected.key)), iconSize: [34, 34], iconAnchor: [17, 28], popupAnchor: [0, -24], tooltipAnchor: [0, -18],
                      className: 'fagelmarkor' + (rm ? ' remark' : '') }) }).bindPopup(html)
       : L.circleMarker([r.lat, r.lon], { ...style, color: '#fff', weight: rm ? 1.1 : 1.2, fillColor: color, bubblingMouseEvents: false,
       className: rm ? 'hasremark' : '' }).bindPopup(html);
@@ -3896,8 +3897,8 @@ function ritaNu() {
   for (const x of arter) {
     const q = nuKarta.latLngToContainerPoint([x.lat, x.lon]);
     if (q.x < 18 || q.y < 18 || q.x > st.x - 18 || q.y > st.y - 24 || lagda.some(o => o.distanceTo(q) < 30)) continue;
-    const k = String(x.key), fagel = x.gid === 'birds' || markorer.has(k); lagda.push(q);
-    L.marker([x.lat, x.lon], { interactive: false, keyboard: false, icon: L.divIcon({ className: 'senfig', iconSize: [34, 34], html: `<img src="${esc(fagel ? fagelBild(k, true) : palettes[k]?.sprite || GROUP_IMG[x.gid] || GROUP_IMG.birds)}" alt=""${fagel ? '' : ' class="slat"'}>` }) }).addTo(nuLager);
+    const k = String(x.key), fagel = harBild(k, x.gid); lagda.push(q);
+    L.marker([x.lat, x.lon], { interactive: false, keyboard: false, icon: L.divIcon({ className: 'senfig', iconSize: [34, 34], html: `<img src="${esc(fagel ? fagelBild(k, true, x.gid) : palettes[k]?.sprite || GROUP_IMG[x.gid] || GROUP_IMG.birds)}" alt=""${fagel ? '' : ' class="slat"'}>` }) }).addTo(nuLager);
   }
 }
 $('nuKarta').onclick = () => { location.hash = '#senaste'; };
@@ -4140,7 +4141,7 @@ function placeraSenaste(om) {
     const till = senKarta.unproject(q, z), html = senRuta(x);
     let o = senMark.get(id);
     if (!o) {
-      const k = String(x.key), fagel = x.gid === 'birds' || markorer.has(k), bild = fagel ? fagelBild(k, true) : palettes[k]?.sprite || GROUP_IMG[x.gid] || GROUP_IMG.birds;
+      const k = String(x.key), fagel = harBild(k, x.gid), bild = fagel ? fagelBild(k, true, x.gid) : palettes[k]?.sprite || GROUP_IMG[x.gid] || GROUP_IMG.birds;
       const m = L.marker(till, { title: touchOnly ? '' : nameOf(k), riseOnHover: true,
         icon: L.divIcon({ className: 'senfig', iconSize: [34, 34], iconAnchor: [17, 17], popupAnchor: [0, -13],
           html: `<img src="${esc(bild)}" alt="${esc(nameOf(k))}"${fagel ? '' : ' class="slat"'} style="animation-delay:${Math.min(nya++ * 9, 260)}ms">` }) }).bindPopup(html, { maxWidth: 220 }).addTo(senLager);

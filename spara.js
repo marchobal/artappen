@@ -368,7 +368,7 @@
   async function starta(mal) {
     const id = {}; S = { id, key: mal.key, valda: [] };
     const namn = nameOf(mal.key), pal = palettes[mal.key];
-    S.bild = markorer.has(String(mal.key)) || !pal ? (mal.gid === 'birds' ? fagelBild(mal.key, true) : GROUP_IMG[mal.gid]) : pal.sprite;
+    S.bild = markorer.has(String(mal.key)) || !pal ? (harBild(mal.key, mal.gid) ? fagelBild(mal.key, true, mal.gid) : GROUP_IMG[mal.gid]) : pal.sprite;
     stopp(); el('spNamn').textContent = `Möjligt spår av ${namn.toLowerCase()}`; el('spSumma').textContent = ''; el('spBild').src = S.bild; el('spOm').hidden = true;
     besked('Hämtar fynden…');
     try {
