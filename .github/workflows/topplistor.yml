@@ -1,0 +1,46 @@
+# Räknar om topplistorna varje natt och publicerar data/topp.json.
+# Nyckeln till Artdatabanken ligger som hemligheten SOS_NYCKEL (Settings > Secrets and variables > Actions).
+# Hela namn finns bara på den tillfälliga maskinen medan jobbet kör. Lägg inte till cache eller artifacts här: projektet är öppet.
+name: Topplistor
+
+on:
+  schedule:
+    - cron: "23 2 * * *"      # UTC, alltså 03:23 på vintern och 04:23 på sommaren
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: topplistor
+
+jobs:
+  rakna:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TZ: Europe/Stockholm
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Hämta fynden och räkna
+        env:
+          SOS_NYCKEL: ${{ secrets.SOS_NYCKEL }}
+        run: |
+          if [ -z "$SOS_NYCKEL" ]; then echo "::error::Hemligheten SOS_NYCKEL saknas"; exit 1; fi
+          printf '%s' "$SOS_NYCKEL" | python3 tools/topplistor.py "$RUNNER_TEMP/topp"
+
+      - name: Publicera
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- data/topp.json; then echo "Inget nytt"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/topp.json
+          git commit -m "Topplistor $(date +%F)"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          # en push från ett jobb startar inte alltid sidbygget av sig själv
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
