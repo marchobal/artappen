@@ -4,274 +4,215 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#05070d">
-<title>Fågelstammar · Artappen</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<title>Vinnare och förlorare · Artappen</title>
 <style>
-  :root { --bg: #05070d; --panel: rgba(8, 12, 22, 0.78); --text: #e8ecf5; --muted: #8d97ad; --border: #8fa6c8;
-    --accent: #5ab4ff; --up: #4cc9f0; --down: #ff7a59; --index: #ffb86b; }
+  :root { --bg: #05070d; --text: #e8edf5; --muted: #8fa0ba; --line: #26334a; --upp: #59e09a; --ner: #ff8a6b; --kurva: #ffb86b; }
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); overflow: hidden;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  #map { position: absolute; inset: 0; background: var(--bg); }
-  .leaflet-container { background: var(--bg); }
-  .leaflet-control-attribution { background: rgba(0,0,0,0.5) !important; color: var(--muted) !important; font-size: 10px; }
-  .leaflet-control-attribution a { color: var(--muted) !important; }
-  #dots { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 450; }
-  .head { position: absolute; top: max(14px, env(safe-area-inset-top)); left: 16px; z-index: 500; max-width: 330px; }
-  .back { color: var(--muted); font-size: 13px; text-decoration: none; display: inline-block; margin-bottom: 4px; }
-  .head h1 { margin: 0; font-size: 15px; font-weight: 500; letter-spacing: 0.3px; color: var(--border); }
-  .head .sub { color: var(--muted); font-size: 11px; margin-top: 3px; line-height: 1.4; }
-  .change { margin-top: 6px; font-size: 22px; font-weight: 600; color: var(--index); font-variant-numeric: tabular-nums; }
-  .change small { display: block; font-size: 11px; font-weight: 400; color: var(--muted); }
-  #art { margin-top: 8px; font: inherit; font-size: 14px; color: var(--text); background: rgba(255,255,255,0.1);
-    border: 1px solid rgba(255,255,255,0.18); border-radius: 8px; padding: 5px 8px; max-width: 100%; }
-  #art option { color: #000; }
-  .legend { margin-top: 10px; font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .legend .bar { width: 110px; height: 8px; border-radius: 4px; }
-  .legend .dot { width: 6px; height: 6px; border-radius: 50%; background: #3a4256; display: inline-block; }
-  .year { position: absolute; z-index: 500; color: var(--border); font-size: 22px; letter-spacing: 0.5px;
-    font-variant-numeric: tabular-nums; pointer-events: none; }
-  .panel { position: absolute; left: 50%; transform: translateX(-50%); bottom: max(14px, env(safe-area-inset-bottom));
-    width: min(760px, calc(100% - 32px)); z-index: 500; background: var(--panel); backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 12px 14px 10px; }
-  .row { display: flex; align-items: center; gap: 10px; }
-  button { font: inherit; color: var(--text); background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12);
-    border-radius: 999px; padding: 6px 12px; cursor: pointer; font-size: 13px; white-space: nowrap; }
-  button.on { background: var(--accent); border-color: var(--accent); color: #031021; font-weight: 600; }
-  #play { width: 44px; height: 44px; padding: 0; font-size: 18px; flex: none; }
-  .chart { position: relative; flex: 1; height: 64px; cursor: pointer; touch-action: none; }
-  #curve { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .opts { margin-top: 8px; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--muted); }
-  .group { display: flex; align-items: center; gap: 6px; }
-  .group button { padding: 4px 10px; font-size: 12px; }
-  .land { color: var(--accent); font-size: 12px; text-decoration: none; margin-left: auto; white-space: nowrap; }
-  .note { margin-top: 8px; font-size: 11px; color: var(--muted); line-height: 1.4; }
-  .loading { position: absolute; inset: 0; background: rgba(5,7,13,0.5); display: grid; place-items: center; z-index: 600; color: var(--muted); }
-  @media (max-width: 600px) { .note { display: none; } .year { font-size: 18px; } .head { max-width: 62vw; } .change { font-size: 18px; } }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  #flock { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: manipulation; }
+  .head { z-index: 1; position: absolute; top: max(12px, env(safe-area-inset-top)); left: 16px; right: 16px; pointer-events: none; }
+  .lyft .head::before { content: ''; position: absolute; z-index: -1; inset: -20px -16px -26px; background: linear-gradient(var(--bg) 82%, transparent); }
+  .head a { pointer-events: auto; color: var(--muted); font-size: .84rem; text-decoration: none; }
+  .head h1 { margin: 2px 0 0; font-size: 1.35rem; line-height: 1.15; letter-spacing: -.01em; }
+  .head p { margin: 3px 0 0; color: var(--muted); font-size: .86rem; max-width: 24em; }
+  #ar { position: absolute; right: 0; top: 0; font-size: 2.1rem; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; color: #cfe0f7; }
+  .fot { position: absolute; left: 16px; right: 16px; bottom: max(12px, env(safe-area-inset-bottom)); max-width: 760px; margin: auto; }
+  .rad { display: flex; align-items: center; gap: 12px; }
+  button { font: inherit; color: var(--text); border: 0; background: #1b2536; cursor: pointer; }
+  #spela { flex: none; width: 44px; height: 44px; border-radius: 50%; }
+  #tid { flex: 1; min-width: 0; accent-color: var(--kurva); height: 30px; }
+  #art { flex: none; width: 132px; height: 40px; font: inherit; font-size: 16px; color: var(--text); background: #1b2536; border: 0; border-radius: 10px; padding: 0 8px; }
+  .kalla { color: #74849e; font-size: .7rem; margin-top: 6px; } .kalla a { color: inherit; }
+  #kort { position: absolute; z-index: 2; left: 12px; right: 12px; bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--fot, 90px) + 10px); display: grid; grid-template-columns: 1fr 104px; gap: 4px 14px; padding: 14px; background: #0f1726; border: 1px solid var(--line); border-radius: 16px; }
+  #kort[hidden] { display: none; }
+  #kort h2 { margin: 0; font-size: 1.2rem; line-height: 1.2; padding-right: 26px; } #kort .tal { font-size: 1.5rem; font-weight: 700; line-height: 1.2; } #kort .tal small { font-size: .8rem; font-weight: 400; color: var(--muted); }
+  #kort .kurva { display: block; width: 100%; height: 66px; overflow: visible; } #kort .axel { display: flex; justify-content: space-between; color: var(--muted); font-size: .7rem; }
+  #kort p { margin: 4px 0 0; color: var(--muted); font-size: .8rem; } #kort a { color: #8cc6ff; font-size: .88rem; text-decoration: none; display: inline-block; padding: 6px 0 0; }
+  #karta { grid-column: 2; grid-row: 1 / span 5; align-self: center; width: 104px; height: 196px; }
+  #stang { position: absolute; right: 6px; top: 6px; width: 36px; height: 36px; border-radius: 50%; background: none; color: var(--muted); font-size: 1.05rem; }
+  #laddar { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); }
+  @media (min-width: 900px) {
+    #kort { left: auto; right: 20px; bottom: auto; top: 84px; width: 330px; grid-template-columns: 1fr; padding: 18px; }
+    #karta { grid-column: 1; grid-row: auto; width: 180px; height: 340px; margin: 8px auto 0; justify-self: center; } #kort .kurva { height: 90px; }
+  }
+  @media (max-height: 640px) { .head p { display: none; } }
 </style>
 </head>
 <body>
-<div id="map"></div>
-<canvas id="dots"></canvas>
-<div class="loading" id="loading">Hämtar data …</div>
-<div class="head">
-  <a class="back" href="../">← Artappen</a>
-  <h1 id="title"></h1>
-  <div class="change" id="change"></div>
-  <select id="art" aria-label="Välj art"></select>
-  <div class="legend" id="legend"></div>
+<canvas id="flock" role="img" aria-label="Fågelarter som ökat ligger ovanför linjen, arter som minskat ligger under. Välj en art i listan för att läsa siffran."></canvas>
+<div id="laddar">Hämtar fåglarna …</div>
+<div class="head"><a href="../#visualiseringar">← Visualiseringar</a><h1>Vinnare och förlorare</h1><p id="ingress"></p><div id="ar"></div></div>
+<section id="kort" aria-live="polite" hidden></section>
+<div class="fot">
+  <div class="rad"><button id="spela" aria-label="Spela">▶</button><input id="tid" type="range" min="1999" max="2024" step="0.01" value="1999" aria-label="År"><select id="art" aria-label="Hitta en art"><option value="">Hitta en art</option></select></div>
+  <div class="kalla">Frivilliga räknar fåglarna på samma rutter varje år. Treårsmedel jämfört med 1998–2000. <span id="kalla">Svensk Fågeltaxering, Lunds universitet (CC0)</span></div>
 </div>
-<div class="year" id="year"></div>
-<div class="panel">
-  <div class="row">
-    <button id="play" aria-label="Spela">❚❚</button>
-    <div class="chart" id="chart"><canvas id="curve"></canvas></div>
-  </div>
-  <div class="row opts">
-    <div class="group">Visa
-      <button data-mode="year" class="on">år för år</button><button data-mode="change">förändring</button>
-    </div>
-    <a class="land" id="land" href="landskap.html">Se som landskap →</a>
-  </div>
-  <div class="note">Varje prick är en av Svensk Fågeltaxerings standardrutter, där frivilliga räknar fåglarna på samma
-    sätt på samma plats varje år. Därför betyder fler fåglar på kartan att det verkligen finns fler. Där det är helt svart sågs
-    inga av arten. Källa: <span id="source">Svensk Fågeltaxering, Lunds universitet, via GBIF.org (CC0)</span>.</div>
-</div>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="../karta.js"></script>
 <script>
-const START = 1998;                          // indexets första år
-const EARLY = [1998, 2004], LATE = [2019, 2025];
-const SPECIES = new URLSearchParams(location.search).get('art');
+// Vinnare och förlorare: alla arter i Svensk Fågeltaxerings standardrutter i en och samma flock.
+// Höjden är hur många gånger fler eller färre fåglarna är än 1998–2000 (riksindex, treårsmedel).
+const $ = i => document.getElementById(i), DATA = '../data/trend/sft/', FRAN = 1999, TILL = 2024;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const c = $('flock'), x = c.getContext('2d'), lugn = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let arter = [], W = 0, H = 0, t = FRAN, spelar = false, forra = 0, vald = null, rutter = null, gransen = null, artSeq = 0;
 
-// ---- karta: bara Sveriges gräns, ingen utzoomning förbi startläget ----
-const map = L.map('map', { zoomControl: false, zoomAnimation: false, zoomSnap: 0.05, zoomDelta: 0.5, maxZoom: 10,
-  bounceAtZoomLimits: false });
-mjukZoom(map);
-map.attributionControl.setPosition('bottomleft');
-map.attributionControl.addAttribution('Gräns: Natural Earth · Data: Svensk Fågeltaxering');
-function fitSweden() {
-  map.invalidateSize(); map.setMinZoom(3);
-  map.fitBounds([[55.33, 10.95], [69.06, 24.17]], { padding: [14, 14], animate: false });
-  map.setMinZoom(map.getZoom());
-}
-fitSweden();
-let fitTimer = 0;
-addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(() => { fitSweden(); resize(); }, 150); });
-fetch('../data/sverige.json').then(r => r.json()).then(g => L.geoJSON(g, { interactive: false,
-  style: { color: '#8fa6c8', weight: 1.1, opacity: 0.6, fillColor: '#9fb6d8', fillOpacity: 0.045 } }).addTo(map));
+// ---- skalan ----
+// Jämna steg för varje fördubbling eller halvering. Bortom fyra gånger trycks stegen ihop, så att ytterligheterna får plats.
+const tryck = v => Math.abs(v) <= 2 ? v : Math.sign(v) * (2 + (Math.abs(v) - 2) * .4);
+const smal = () => W < 600;
+let topp = 0, skala = 1;
+const Y = v => topp + (2.55 - tryck(v)) * skala;
+const varde = (a, t) => { const i = Math.min(TILL - FRAN, Math.floor(t - FRAN)), j = Math.min(TILL - FRAN, i + 1); return a.m[i] + (a.m[j] - a.m[i]) * (t - FRAN - i); };
+const slut = a => a.m[a.m.length - 1];
+const storlek = () => smal() ? 26 : Math.min(38, H / 22);
 
-// ---- data ----
-// Mjukt logaritmisk skala: få fåglar syns tydligare, men många är fortfarande starkast
-const logScale = (v, top) => v <= 0 ? 0 : Math.min(1.1, Math.log1p(v / (top / 6)) / Math.log1p(6));
-let rutter = null, index = null, list = null, art = null, years = [], routes = [], idx = null, mode = 'year', scaleMax = 1;
-
-async function load(key) {
-  document.getElementById('loading').style.display = 'grid';
-  if (!rutter) {
-    [rutter, index, list] = await Promise.all(['rutter', 'index', 'arter']
-      .map(f => fetch(`../data/trend/sft/${f}.json`).then(r => r.json())));
-    const sel = document.getElementById('art');
-    list.arter.forEach(a => sel.add(new Option(a.namn, a.key)));
-    sel.onchange = () => { history.replaceState(null, '', `?art=${sel.value}`); load(sel.value); };
-    if (rutter.doi) document.getElementById('source').innerHTML +=
-      `, <a href="https://doi.org/${rutter.doi}" target="_blank" style="color:inherit">doi:${rutter.doi}</a>`;
-  }
-  const sp = list.arter.find(a => String(a.key) === String(key)) || list.arter.find(a => a.namn === 'Tofsvipa') || list.arter[0];
-  document.getElementById('art').value = sp.key;
-  document.getElementById('land').href = `landskap.html?art=${sp.key}`;
-  art = await (await fetch(`../data/trend/sft/${sp.key}.json`)).json();
-
-  // År från START; en rutt "räknades" ett år om den finns bland årets inventerade rutter
-  const all = rutter.years, from = all.indexOf(START);
-  years = all.slice(from);
-  const Y = years.length;
-  const surveyed = rutter.surveyed.slice(from).map(a => new Set(a));
-  routes = rutter.routes.map(([id, lat, lon], i) => {
-    const c = art.counts[i] ? art.counts[i].slice(from) : null;
-    // antal per år: null = inte räknad, annars antal (0 om arten inte sågs)
-    const n = years.map((_, y) => surveyed[y].has(i) ? (c && c[y] != null ? c[y] : 0) : null);
-    // utjämnat: medel över räknade år i fönstret året före – året efter
-    const smooth = n.map((_, y) => {
-      let s = 0, k = 0;
-      for (let j = Math.max(0, y - 1); j <= Math.min(Y - 1, y + 1); j++) if (n[j] != null) { s += n[j]; k++; }
-      return k ? s / k : null;
-    });
-    const mean = ([a, b]) => { const v = n.filter((x, y) => x != null && years[y] >= a && years[y] <= b); return v.length >= 2 ? v.reduce((p, q) => p + q, 0) / v.length : null; };
-    const e = mean(EARLY), l = mean(LATE);
-    return { lat, lon, smooth, early: e, late: l };
-  });
-  const vals = routes.flatMap(r => r.smooth.filter(v => v > 0)).sort((a, b) => a - b);
-  scaleMax = vals[Math.floor(vals.length * 0.95)] || 1;
-
-  // Fågeltaxeringens index för hela landet
-  const si = index.arter[sp.namn];
-  idx = si ? years.map(y => { const k = si.years.indexOf(y); return k < 0 ? null : si.index[k]; }) : null;
-  const m = ([a, b]) => { const v = (idx || []).filter((x, i) => x != null && years[i] >= a && years[i] <= b); return v.length ? v.reduce((p, q) => p + q, 0) / v.length : null; };
-  const ch = idx && m(EARLY) ? Math.round((m(LATE) / m(EARLY) - 1) * 100) : null;
-  document.getElementById('change').innerHTML = ch == null ? ''
-    : `${ch > 0 ? '+' : ''}${ch} %<small>i hela Sverige från ${EARLY[0]}–${EARLY[1]} till ${LATE[0]}–${LATE[1]}</small>`;
-  document.getElementById('title').textContent = sp.namn;
-  document.title = `${sp.namn} · Fågelstammar`;
-  updateLegend();
-  document.getElementById('loading').style.display = 'none';
-  resize();
-}
-
-function updateLegend() {
-  document.getElementById('legend').innerHTML = mode === 'year'
-    ? '<span>få</span><span class="bar" style="background:linear-gradient(90deg,#1b2a44,#5ab4ff,#e8f4ff)"></span><span>många per rutt</span>'
-    : '<span>minskat</span><span class="bar" style="background:linear-gradient(90deg,#ff7a59,#3a4256,#4cc9f0)"></span><span>ökat</span>';
-}
-
-// ---- ritning ----
-const cv = document.getElementById('dots'), ctx = cv.getContext('2d');
-let dpr = 1, W = 0, H = 0;
-function resize() { dpr = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; drawCurve(); }
-const lerp = (a, b, t) => a + (b - a) * t;
-const rampYear = v => { v = Math.max(0, Math.min(1, v));
-  const c = v < 0.5 ? [lerp(27, 90, v * 2), lerp(42, 180, v * 2), lerp(68, 255, v * 2)] : [lerp(90, 232, v * 2 - 1), lerp(180, 244, v * 2 - 1), 255];
-  return c.map(Math.round); };
-const rampChange = v => { const t = Math.max(-1, Math.min(1, v / 2)), mid = [58, 66, 86], e = t > 0 ? [76, 201, 240] : [255, 122, 89];
-  return mid.map((m, i) => Math.round(lerp(m, e[i], Math.abs(t)))); };
-function glow(x, y, r, rgb, a) {
-  const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-  g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(0.35, `rgba(${rgb},${a * 0.55})`); g.addColorStop(1, `rgba(${rgb},0)`);
-  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
-}
-
-let t = 0, playing = true, last = 0;
-function draw() {
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-  if (!art) return;
-  const z = map.getZoom(), base = Math.max(5, 1.6 * z);
-  const tt = Math.min(t, years.length - 1), i0 = Math.floor(tt), i1 = Math.min(years.length - 1, i0 + 1), f = tt - i0;
-  ctx.globalCompositeOperation = 'lighter';
-  for (const r of routes) {
-    const p = map.latLngToContainerPoint([r.lat, r.lon]);
-    if (p.x < -20 || p.y < -20 || p.x > W + 20 || p.y > H + 20) continue;
-    if (mode === 'year') {
-      const a = r.smooth[i0], b = r.smooth[i1];
-      if (a == null && b == null) continue;
-      const v = lerp(a ?? b, b ?? a, f);
-      if (v <= 0) continue;                           // inga fåglar: helt svart
-      const s = logScale(v, scaleMax);
-      glow(p.x, p.y, base * (0.6 + 1.2 * s), rampYear(s).join(','), Math.min(1, 0.35 + 0.65 * s));
-    } else {
-      if (r.early == null || r.late == null) continue;
-      if (r.early === 0 && r.late === 0) continue;   // inga fåglar någon gång: helt svart
-      const c = Math.log2((r.late + 0.5) / (r.early + 0.5));
-      const s = logScale(Math.max(r.early, r.late), scaleMax);
-      glow(p.x, p.y, base * (0.7 + 1.1 * s), rampChange(c).join(','), 0.9);
+// Var i sidled varje art flyger: så nära mitten som möjligt utan att krocka med någon annan det sista året
+function placera() {
+  const s = storlek(), kant = s * .6 + 4, lagda = [];
+  for (const a of [...arter].sort((p, q) => Math.abs(slut(q)) - Math.abs(slut(p)))) {
+    const y = Y(slut(a)), bx = a.stor ? s * (smal() ? .98 : 1.55) : smal() ? 9 : 15, by = a.stor ? s * .8 : 9;
+    let bast = null, minst = Infinity; const start = W / 2 + ((+a.key * 7919) % 1000 / 1000 - .5) * W * (smal() ? .3 : .34) * Math.max(.1, 1 - Math.abs(slut(a)) / 2.4) * (a.stor ? 1 : .8);
+    for (let k = 0; k * 4 < W; k++) for (const sida of k ? [1, -1] : [1]) {
+      const X = start + sida * k * 4; if (X < kant || X > W - kant) continue;
+      let krock = 0; for (const o of lagda) { const dx = (bx + o.bx) / 2 - Math.abs(o.X - X), dy = (by + o.by) / 2 - Math.abs(o.y - y); if (dx > 0 && dy > 0) krock += dx * dy; }
+      if (krock < minst) { minst = krock; bast = X; }
+      if (!krock) { k = 1e6; break; }
     }
-  }
-  ctx.globalCompositeOperation = 'source-over';
-  const yEl = document.getElementById('year');
-  yEl.textContent = mode === 'year' ? years[Math.round(tt)] : `${EARLY[0]}–${EARLY[1]} → ${LATE[0]}–${LATE[1]}`;
-  const corner = map.latLngToContainerPoint([55.33, 24.17]);
-  yEl.style.right = Math.max(18, map.getSize().x - corner.x) + 'px';
-  yEl.style.bottom = Math.max(document.querySelector('.panel').offsetHeight + 30, map.getSize().y - corner.y) + 'px';
-}
-
-// Kurva i panelen: Fågeltaxeringens index för hela landet
-const curve = document.getElementById('curve');
-function drawCurve() {
-  if (!art) return;
-  const w = curve.clientWidth, h = curve.clientHeight;
-  curve.width = w * dpr; curve.height = h * dpr;
-  const g = curve.getContext('2d'); g.scale(dpr, dpr);
-  const pad = 14, X = i => i / (years.length - 1) * w;
-  g.font = '10px -apple-system, sans-serif'; g.fillStyle = '#8d97ad'; g.textBaseline = 'bottom';
-  for (let i = 0; i < years.length; i += 5) g.fillText(years[i], Math.min(X(i), w - 24), h);
-  g.textBaseline = 'top';
-  if (idx) {
-    const v = idx.filter(x => x != null), max = Math.max(...v) * 1.1;
-    const Yp = x => h - pad - (x / max) * (h - pad - 16);
-    g.fillStyle = 'rgba(255,184,107,0.12)'; g.beginPath(); g.moveTo(0, h - pad);
-    idx.forEach((x, i) => x != null && g.lineTo(X(i), Yp(x))); g.lineTo(w, h - pad); g.closePath(); g.fill();
-    g.strokeStyle = '#ffb86b'; g.lineWidth = 2; g.beginPath(); let on = false;
-    idx.forEach((x, i) => { if (x == null) { on = false; return; } on ? g.lineTo(X(i), Yp(x)) : g.moveTo(X(i), Yp(x)); on = true; });
-    g.stroke();
-    g.setLineDash([3, 4]); g.strokeStyle = 'rgba(255,255,255,0.2)'; g.lineWidth = 1;
-    g.beginPath(); g.moveTo(0, Yp(1)); g.lineTo(w, Yp(1)); g.stroke(); g.setLineDash([]);
-    g.fillStyle = '#ffb86b'; g.fillText(`Stammen i hela Sverige (${START} = 100)`, 4, 1);
-  } else { g.fillStyle = '#8d97ad'; g.fillText('Inget riksindex för arten', 4, 1); }
-  if (mode === 'year') { g.fillStyle = '#fff'; g.fillRect(X(Math.min(t, years.length - 1)) - 1, 14, 2, h - pad - 14); }
-  else {
-    g.fillStyle = 'rgba(255,255,255,0.08)';
-    for (const [a, b] of [EARLY, LATE]) { const xa = X(years.indexOf(a)), xb = X(years.indexOf(b)); g.fillRect(xa, 14, xb - xa, h - pad - 14); }
+    a.X = bast; lagda.push({ X: bast, y, bx, by });
   }
 }
-
-let lastCurve = 0;
-function frame(now) {
-  const dt = last ? Math.min((now - last) / 1000, 0.1) : 0; last = now;
-  if (playing && mode === 'year' && art) { t += dt * 1.2; if (t > years.length - 1 + 1.5) t = 0; }
-  draw();
-  if (now - lastCurve > 80) { drawCurve(); lastCurve = now; }
-  requestAnimationFrame(frame);
+function matt() {
+  const d = Math.min(devicePixelRatio || 1, 2.5); W = innerWidth; H = innerHeight; c.width = W * d; c.height = H * d;
+  x.setTransform(d, 0, 0, d, 0, 0); x.imageSmoothingEnabled = false;
+  document.documentElement.style.setProperty('--fot', `${document.querySelector('.fot').offsetHeight}px`);
+  topp = document.querySelector('.head').offsetHeight + (smal() ? 44 : 34);
+  skala = (H - topp - document.querySelector('.fot').offsetHeight - 44) / (2.55 + 3.15);
+  if (arter.length) { placera(); rita(); }
 }
 
-// ---- reglage ----
-const playBtn = document.getElementById('play');
-function setPlaying(p) { playing = p; playBtn.textContent = p ? '❚❚' : '▶'; }
-playBtn.onclick = () => { if (mode !== 'year') setMode('year'); setPlaying(!playing); };
-const chart = document.getElementById('chart');
-let scrub = false;
-function scrubTo(e) { const r = chart.getBoundingClientRect(); t = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * (years.length - 1); }
-chart.addEventListener('pointerdown', e => { if (mode !== 'year') setMode('year'); scrub = true; setPlaying(false); chart.setPointerCapture(e.pointerId); scrubTo(e); });
-chart.addEventListener('pointermove', e => scrub && scrubTo(e));
-chart.addEventListener('pointerup', () => scrub = false);
-function setMode(m) {
-  mode = m;
-  document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
-  updateLegend(); drawCurve();
+// ---- flocken ----
+const LINJER = [[2, 'fyra gånger så många'], [1, 'dubbelt så många'], [0, 'som 1998'], [-1, 'hälften kvar'], [-2, 'en fjärdedel kvar'], [-4, 'en sextondel kvar']];
+function rita() {
+  x.clearRect(0, 0, W, H); x.textAlign = 'left'; x.font = `${smal() ? 11 : 12}px system-ui, sans-serif`;
+  for (const [v, n] of LINJER) {
+    x.strokeStyle = v ? '#131b29' : '#3a4a66'; x.beginPath(); x.moveTo(0, Y(v)); x.lineTo(W, Y(v)); x.stroke();
+    x.fillStyle = '#62728c'; x.fillText(n, 16, Y(v) - 5);
+  }
+  const s = storlek(), mitt = Y(0), nu = arter.map(a => ({ a, v: varde(a, t) })).sort((p, q) => (p.a === vald) - (q.a === vald) || p.a.stor - q.a.stor);
+  for (const { a, v } of nu) {
+    const y = a.y = Y(v), g = Math.min(1, Math.abs(v) / .4), svag = vald && vald !== a ? .22 : 1, farg = v > 0 ? '#59e09a' : '#ff8a6b';
+    if ((a.stor || a === vald) && a.bild.naturalWidth) {
+      x.globalAlpha = svag * .32 * g; x.strokeStyle = farg; x.beginPath(); x.moveTo(a.X, y); x.lineTo(a.X, mitt); x.stroke();
+      const k = s * (a === vald ? 1.25 : .5 + .5 * g) / Math.max(a.bild.naturalWidth, a.bild.naturalHeight), b = a.bild.naturalWidth * k, h = a.bild.naturalHeight * k;
+      x.globalAlpha = svag * (a === vald ? 1 : .3 + .7 * g); x.drawImage(a.bild, a.X - b / 2, y - h / 2, b, h);
+    } else { x.globalAlpha = svag * .7; x.fillStyle = '#8fa6c8'; x.beginPath(); x.arc(a.X, y, 2.3, 0, 7); x.fill(); }
+  }
+  x.globalAlpha = 1;
+  namnen(nu, s);
+  if (vald) { x.strokeStyle = '#fff'; x.lineWidth = 1.5; x.beginPath(); x.arc(vald.X, vald.y, s * .85, 0, 7); x.stroke(); x.lineWidth = 1; }
+  $('ar').textContent = Math.round(t);
 }
-document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+// Namnen på dem som förändrats mest, så många som får plats
+function namnen(nu, s) {
+  x.textAlign = 'center'; x.fillStyle = '#d5e2f5'; const lagda = [], minst = smal() ? 1 : .5;
+  for (const { a, v } of vald ? [{ a: vald, v: varde(vald, t) }] : [...nu].sort((p, q) => Math.abs(q.v) - Math.abs(p.v))) {
+    if (!vald && (Math.abs(v) < minst || !a.stor)) continue;
+    const b = x.measureText(a.namn).width / 2 + 3, y = a.y + (v > 0 ? -s * .62 - 2 : s * .62 + 10) + (vald ? v > 0 ? -8 : 8 : 0);
+    if (!vald && (a.X - b < 0 || a.X + b > W || lagda.some(o => Math.abs(o.X - a.X) < o.b + b && Math.abs(o.y - y) < 13)
+      || nu.some(o => o.a !== a && o.a.stor && Math.abs(o.a.X - a.X) < b + s * .4 && Math.abs(o.a.y - (y - 4)) < s * .5))) continue;
+    lagda.push({ X: a.X, y, b }); x.fillText(a.namn, Math.max(b, Math.min(W - b, a.X)), y);
+  }
+}
 
-load(SPECIES).then(() => requestAnimationFrame(frame))
-  .catch(err => { document.getElementById('loading').textContent = err.message; });
+// ---- tiden ----
+function satt(ny) { t = Math.max(FRAN, Math.min(TILL, ny)); $('tid').value = t; $('tid').setAttribute('aria-valuetext', Math.round(t)); rita(); markera(); if (vald && lyft) flytta(); }
+function spela(pa) { spelar = pa; $('spela').textContent = pa ? '❚❚' : '▶'; $('spela').setAttribute('aria-label', pa ? 'Pausa' : 'Spela'); if (pa) { if (t >= TILL) t = FRAN; forra = performance.now(); requestAnimationFrame(steg); } }
+function steg(n) { if (!spelar) return; satt(t + Math.min(100, n - forra) / 1000 * 2.6); forra = n; if (t >= TILL) spela(false); else requestAnimationFrame(steg); }
+$('spela').onclick = () => spela(!spelar);
+$('tid').oninput = e => { spela(false); satt(+e.target.value); };
+
+// ---- artens kort ----
+const procent = v => { const p = Math.round((2 ** v - 1) * 100); return `${p > 0 ? '+' : p < 0 ? '−' : ''}${Math.abs(p).toLocaleString('sv-SE')} %`; };
+const ord = v => v > 2 ? `Ungefär ${Math.round(2 ** v)} gånger så många` : v >= .95 ? 'Minst dubbelt så många' : v > .14 ? 'Fler än då' : v > -.15 ? 'Ungefär lika många' : v > -.95 ? 'Färre än då' : v > -2 ? 'Ungefär hälften eller färre kvar' : 'Nästan borta';
+function kurva(a) {
+  const lo = Math.min(-.4, ...a.m), hi = Math.max(.4, ...a.m), y = v => 58 - (v - lo) / (hi - lo) * 54, p = a.m.map((v, i) => `${(i / (a.m.length - 1) * 200).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+  return `<svg class="kurva" viewBox="0 0 200 62" preserveAspectRatio="none" aria-hidden="true"><path d="M0 ${y(0)}H200" stroke="#46566f" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>`
+    + `<polyline points="${p}" fill="none" stroke="#ffb86b" stroke-width="2.2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path id="nu" d="" stroke="#fff" vector-effect="non-scaling-stroke"/></svg><div class="axel"><span>${FRAN}</span><span>${TILL}</span></div>`;
+}
+const markera = () => { const m = document.getElementById('nu'); if (m) { const X = (t - FRAN) / (TILL - FRAN) * 200; m.setAttribute('d', `M${X} 0V62`); } };
+// I mobilen täcker kortet nederdelen: skjut upp flocken så att den valda fågeln syns
+let lyft = 0;
+function flytta() { const k = $('kort'); lyft = vald && W < 900 ? Math.min(0, k.offsetTop - 56 - vald.y) : 0; document.body.classList.toggle('lyft', !!lyft); c.style.transform = lyft ? `translateY(${lyft}px)` : ''; }
+async function visa(a) {
+  const min = ++artSeq; vald = a; $('kort').hidden = !a; $('art').value = a ? a.key : '';
+  history.replaceState(null, '', a ? `?art=${a.key}` : location.pathname); rita(); if (!a) { flytta(); return; }
+  const v = slut(a);
+  $('kort').innerHTML = `<h2>${esc(a.namn)}</h2><div class="tal" style="color:var(--${v >= 0 ? 'upp' : 'ner'})">${procent(v)}<br><small>${ord(v)}</small></div><div>${kurva(a)}</div><p id="rutt">Hämtar kartan …</p><div><a href="../#art=${a.key}">Om arten ›</a></div>`
+    + `<canvas id="karta" role="img" aria-label="Var i Sverige arten ökat och minskat"></canvas><button id="stang" aria-label="Stäng">✕</button>`;
+  $('stang').onclick = () => visa(null); markera();
+  flytta();
+  try {
+    [rutter, gransen] = [rutter || await hamta(DATA + 'rutter.json'), gransen || await hamta('../data/sverige.json')];
+    const d = await hamta(`${DATA}${a.key}.json`); if (min !== artSeq) return;
+    const { rutor, sedd } = iLandet(d); ritaKarta(rutor);
+    $('rutt').textContent = `${rutor.length ? '▲ ökat  ▼ minskat, trakt för trakt. ' : ''}Sedd på ${sedd} rutter${sedd < 30 ? ', så siffran är osäker.' : '.'}`;
+  } catch { if (min === artSeq) $('rutt').textContent = 'Kunde inte hämta kartan just nu.'; }
+  if (min === artSeq) flytta();      // kortet kan ha blivit högre
+}
+// Trakter på ungefär 100 km: snittet per rutt 1998–2004 mot 2019–2025, bara rutter som räknats minst två år i båda perioderna
+function iLandet(d) {
+  const ar = rutter.years, raknad = rutter.surveyed.map(l => new Set(l)), R = {}; let sedd = 0;
+  rutter.routes.forEach(([, lat, lon], i) => {
+    const n = d.counts[i]; if (!n) return;
+    if (n.some(v => v > 0)) sedd++;
+    const snitt = (f, l) => { const v = ar.flatMap((y, j) => y >= f && y <= l && raknad[j].has(i) ? [n[j] || 0] : []); return v.length > 1 ? v.reduce((p, q) => p + q) / v.length : null; };
+    const e = snitt(1998, 2004), s = snitt(2019, 2025); if (e == null || s == null) return;
+    const r = R[`${Math.floor(lat / .9)},${Math.floor(lon / 1.8)}`] ||= { lat: 0, lon: 0, k: 0, e: 0, s: 0 }; r.lat += lat; r.lon += lon; r.k++; r.e += e; r.s += s;
+  });
+  return { sedd, rutor: Object.values(R).filter(r => r.e + r.s >= 1).map(r => ({ lat: r.lat / r.k, lon: r.lon / r.k, mangd: Math.max(r.e, r.s) / r.k, v: Math.log2((r.s + .25) / (r.e + .25)) })) };
+}
+function ritaKarta(rutor) {
+  const k = $('karta'), d = Math.min(devicePixelRatio || 1, 2.5), b = k.clientWidth, h = k.clientHeight, g = k.getContext('2d'); k.width = b * d; k.height = h * d; g.scale(d, d);
+  const kx = Math.cos(62 * Math.PI / 180), s = Math.min(b / (13.3 * kx), h / 13.9), P = (lon, lat) => [(lon - 10.9) * kx * s + (b - 13.3 * kx * s) / 2, (69.1 - lat) * s];
+  g.fillStyle = '#18233a'; g.strokeStyle = '#4b5f80'; g.lineWidth = .8; g.beginPath();
+  for (const p of gransen.geometry.coordinates) for (const r of p) { r.forEach((q, i) => g[i ? 'lineTo' : 'moveTo'](...P(...q))); g.closePath(); }
+  g.fill('evenodd'); g.stroke();
+  const mest = Math.max(...rutor.map(r => r.mangd), .1);
+  for (const r of rutor) {
+    const [X, Y] = P(r.lon, r.lat), z = (b < 150 ? 2.6 : 4) + (b < 150 ? 3 : 5) * Math.sqrt(r.mangd / mest), upp = r.v > 0;
+    g.fillStyle = Math.abs(r.v) < .25 ? '#7f90ab' : upp ? '#59e09a' : '#ff8a6b'; g.beginPath();
+    if (Math.abs(r.v) < .25) g.arc(X, Y, z * .45, 0, 7);
+    else { const e = upp ? -1 : 1; g.moveTo(X, Y + e * z); g.lineTo(X - z * .9, Y - e * z * .65); g.lineTo(X + z * .9, Y - e * z * .65); }
+    g.fill();
+  }
+}
+c.onclick = e => { const n = arter.map(a => [Math.hypot(a.X - e.clientX, a.y + lyft - e.clientY), a]).sort((p, q) => p[0] - q[0])[0]; if (n) { const traff = n[0] < 26 ? n[1] : null; if (traff) spela(false); visa(traff); } };
+$('art').onchange = e => { spela(false); if (!t || t < TILL) satt(TILL); visa(arter.find(a => a.key === e.target.value) || null); };
+addEventListener('keydown', e => { if (e.key === 'Escape' && vald) visa(null); });
+
+// ---- start ----
+const hamta = u => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+(async () => {
+  try {
+    const [index, lista, bilder] = await Promise.all([hamta(DATA + 'index.json'), hamta(DATA + 'arter.json'), hamta('../data/markorer.json')]);
+    const egna = new Set(bilder.map(String));
+    for (const a of lista.arter) {
+      const s = index.arter[a.namn]; if (!s) continue;
+      const i = Object.fromEntries(s.years.map((y, j) => [y, s.index[j]]));
+      const m = Array.from({ length: TILL - FRAN + 1 }, (_, j) => { const v = [-1, 0, 1].map(k => i[FRAN + j + k]).filter(v => v > 0); return v.length > 1 ? Math.log2(v.reduce((p, q) => p + q) / v.length) : null; });
+      if (m.includes(null)) continue;
+      const bas = m[0], art = { key: String(a.key), namn: a.namn, m: m.map(v => v - bas), bild: new Image() };
+      art.stor = Math.abs(slut(art)) > .4; art.bild.onload = () => { if (!spelar) rita(); }; art.bild.src = `../img/markorer/${egna.has(art.key) ? art.key : 'neutral'}.png`;
+      arter.push(art);
+    }
+    [...arter].sort((a, b) => a.namn.localeCompare(b.namn, 'sv')).forEach(a => $('art').add(new Option(a.namn, a.key)));
+    const halv = arter.filter(a => slut(a) <= -1).length, dubbel = arter.filter(a => slut(a) >= 1).length;
+    $('ingress').textContent = `${arter.length} fågelarter sedan 1998. ${dubbel} är minst dubbelt så många, av ${halv} finns mindre än hälften kvar.`;
+    $('laddar').remove(); matt();
+    const forst = arter.find(a => a.key === new URLSearchParams(location.search).get('art'));
+    if (forst) { satt(TILL); visa(forst); } else if (lugn) satt(TILL); else setTimeout(() => spela(true), 900);
+  } catch (e) { console.warn(e); $('laddar').textContent = 'Kunde inte hämta fåglarna just nu.'; }
+})();
+addEventListener('resize', () => { matt(); if (vald) visa(vald); });
 </script>
 </body>
 </html>

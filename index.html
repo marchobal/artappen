@@ -472,13 +472,13 @@
   .hemh { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 24px 2px 10px; }
   .hemh h2 { margin: 0; font-size: 1.25rem; line-height: 1.2; letter-spacing: -.01em; color: var(--text); text-transform: none; } .hemh a { flex: none; font-size: .85rem; font-weight: 500; color: var(--accent); text-decoration: none; } .hemh small { color: var(--muted); font-size: .82rem; text-align: right; }
   .page-home .card { margin: 0; } .page-home .platskort { margin: 6px 0 14px; }
-  .lead { position: relative; display: block; height: min(440px, 62vh); min-height: 340px; overflow: hidden; color: #fff; background: #3b423a; text-decoration: none; cursor: pointer; margin: 0 calc(50% - 50vw); }
-  .lead[hidden] { display: none; }
-  .lead .foto { position: absolute; max-width: none; object-fit: cover; opacity: 0; transition: opacity .35s; } .lead .foto.klar { opacity: 1; }
-  .lead .txt { position: absolute; inset: auto 0 0; padding: 110px 16px 18px; background: linear-gradient(transparent, rgba(0, 0, 0, .8)); }
+  .toppnyhet { position: relative; display: block; height: min(440px, 62vh); min-height: 340px; overflow: hidden; color: #fff; background: #3b423a; text-decoration: none; cursor: pointer; margin: 0 calc(50% - 50vw); }
+  .toppnyhet[hidden] { display: none; }
+  .toppnyhet .foto { position: absolute; max-width: none; object-fit: cover; opacity: 0; transition: opacity .35s; } .toppnyhet .foto.klar { opacity: 1; }
+  .toppnyhet .txt { position: absolute; inset: auto 0 0; padding: 110px 16px 18px; background: linear-gradient(transparent, rgba(0, 0, 0, .8)); }
   .kick { font-size: .72rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
-  .lead h2 { font-size: 1.95rem; line-height: 1.08; margin: 4px 0 6px; letter-spacing: -.01em; color: #fff; text-transform: none; text-wrap: balance; } .lead p { margin: 0; line-height: 1.4; opacity: .94; max-width: 36em; }
-  .lead .credit, .merrad .credit { position: absolute; top: 8px; right: 10px; max-width: calc(100% - 20px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; z-index: 1; font-size: .6rem; color: rgba(255, 255, 255, .85); text-shadow: 0 0 3px #000, 0 0 2px #000; }
+  .toppnyhet h2 { font-size: 1.95rem; line-height: 1.08; margin: 4px 0 6px; letter-spacing: -.01em; color: #fff; text-transform: none; text-wrap: balance; } .toppnyhet p { margin: 0; line-height: 1.4; opacity: .94; max-width: 36em; }
+  .toppnyhet .credit, .merrad .credit { position: absolute; top: 8px; right: 10px; max-width: calc(100% - 20px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; z-index: 1; font-size: .6rem; color: rgba(255, 255, 255, .85); text-shadow: 0 0 3px #000, 0 0 2px #000; }
   .nukort { padding: 0; overflow: hidden; } #nuKarta { height: 240px; z-index: 0; cursor: pointer; background: var(--line); } #nuKarta .leaflet-control-attribution { pointer-events: none; }
   .nukort .rlist { padding: 2px 12px; }
   .merrad { display: grid; grid-auto-flow: column; grid-auto-columns: min(66%, 260px); gap: 12px; overflow-x: auto; margin: 0 calc(50% - 50vw); padding: 0 12px; scroll-snap-type: x proximity; scroll-padding: 12px; scrollbar-width: none; } .merrad::-webkit-scrollbar { display: none; }
@@ -495,8 +495,8 @@
   .hemvis svg { position: absolute; inset: 0; width: 100%; height: calc(100% - 52px); } .hemvis div { position: absolute; inset: auto 0 0; padding: 40px 16px 14px; background: linear-gradient(transparent, #05070d 45%); } .hemvis b { display: block; font-size: 1.25rem; } .hemvis span { font-size: .88rem; opacity: .85; }
   #hemRkList .cnt { min-width: 5em; }
   @media (min-width: 900px) {
-    .hemtopp:has(#nuKort:not([hidden])):has(.lead:not([hidden])) { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; } .hemtopp .hemh { margin-top: 0; }
-    .lead { margin: 0; border-radius: 16px; height: auto; min-height: 520px; } .lead h2 { font-size: 2.6rem; } #nuKarta { height: 290px; }
+    .hemtopp:has(#nuKort:not([hidden])):has(.toppnyhet:not([hidden])) { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; } .hemtopp .hemh { margin-top: 0; }
+    .toppnyhet { margin: 0; border-radius: 16px; height: auto; min-height: 520px; } .toppnyhet h2 { font-size: 2.6rem; } #nuKarta { height: 290px; }
     .merrad { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0; }
     .hemtva { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: stretch; } .hemvis { margin-top: 56px; height: auto; min-height: 220px; } .hemtva > :only-child, .hemtva > [hidden] + *, .hemtva > :has(+ [hidden]) { grid-column: 1 / -1; }
     .platskort { max-width: 560px; }
@@ -742,7 +742,7 @@
     </section>
     <nav class="favrad" id="favCard" aria-label="Dina favoriter" hidden></nav>
     <div class="hemtopp" id="hemTopp">
-      <a class="lead" id="lead" hidden></a>
+      <a class="toppnyhet" id="lead" hidden></a>
       <section id="nuKort" hidden><div class="hemh"><h2 id="nuRubrik">Runt dig just nu</h2><a href="#senaste" id="nuAlla"></a></div>
         <div class="card nukort"><div id="nuKarta" role="link" tabindex="0" aria-label="Visa fynden på karta"></div><ol class="rlist" id="latestList"><li class="muted">Hämtar fynden…</li></ol></div></section>
     </div>
@@ -816,7 +816,7 @@
   <!-- Visualiseringar -->
   <section class="page-vis" id="pageVis">
     <h1>Visualiseringar</h1>
-    <p class="lead">Fynden som mönster: flytten genom året, fågelstammarna rutt för rutt och skogen som förändras.</p>
+    <p class="lead">Fynden som mönster: flytten genom året, arterna som blir fler eller färre och skogen som förändras.</p>
     <div class="vistiles">
           <a class="vistile" href="flytt/">
             <svg viewBox="0 0 120 64" aria-hidden="true"><rect width="120" height="64" fill="#05070d"/>
@@ -853,26 +853,17 @@
             <b>Sorkvågen</b><span>När sorken kraschar drar lappugglorna söderut</span></a>
           <a class="vistile" href="trend/">
             <svg viewBox="0 0 120 64" aria-hidden="true"><rect width="120" height="64" fill="#05070d"/>
-              <g fill="#5ab4ff"><circle cx="44" cy="50" r="3.2"/><circle cx="54" cy="52" r="2.6"/><circle cx="50" cy="42" r="2"/><circle cx="58" cy="44" r="1.6"/><circle cx="54" cy="32" r="1.2" opacity=".7"/></g>
-              <path d="M74 20 L84 26 L94 24 L104 34" fill="none" stroke="#ffb86b" stroke-width="1.6"/></svg>
-            <b>Fågelstammarna</b><span>Ökar eller minskar arten, rutt för rutt</span></a>
-          <a class="vistile" href="trend/landskap.html">
-            <svg viewBox="0 0 120 64" aria-hidden="true"><rect width="120" height="64" fill="#05070d"/>
-              <path d="M10 54 L30 46 L44 50 L60 40 L74 46 L92 36 L110 44 L110 64 L10 64 Z" fill="#141a26"/>
-              <path d="M22 48 C34 30 46 30 56 40 C64 46 70 42 80 44" fill="none" stroke="#9cc6ff" stroke-width="1.6" opacity=".9"/>
-              <path d="M26 50 C36 38 46 38 54 44" fill="none" stroke="#9cc6ff" stroke-width="1" opacity=".5"/></svg>
-            <b>Fågellandskapet</b><span>Arten som lysande hinna över terrängen</span></a>
+              <path d="M8 34 H112" stroke="#3a4a66" stroke-width="1"/>
+              <g stroke-width="1" opacity=".5"><path d="M60 10V34M48 16V34M73 18V34M36 23V34M86 24V34" stroke="#59e09a"/><path d="M54 34V52M67 34V48M42 34V44M80 34V42" stroke="#ff8a6b"/></g>
+              <g fill="#59e09a"><circle cx="60" cy="10" r="3.4"/><circle cx="48" cy="16" r="3"/><circle cx="73" cy="18" r="3"/><circle cx="36" cy="23" r="2.5"/><circle cx="86" cy="24" r="2.5"/></g>
+              <g fill="#ff8a6b"><circle cx="54" cy="52" r="3.4"/><circle cx="67" cy="48" r="3"/><circle cx="42" cy="44" r="2.6"/><circle cx="80" cy="42" r="2.4"/></g></svg>
+            <b>Vinnare och förlorare</b><span>150 fågelarter som ökat eller minskat sedan 1998</span></a>
           <a class="vistile" href="trend/skogen.html">
             <svg viewBox="0 0 120 64" aria-hidden="true"><rect width="120" height="64" fill="#05070d"/>
               <path d="M14 50 L52 36 L106 44 L68 60 Z" fill="#2f7a3a"/>
               <path d="M40 46 L50 43 L56 46 L46 49 Z" fill="#7a4a2a"/><path d="M62 47 L70 45 L74 48 L66 50 Z" fill="#8fb24a"/>
               <path d="M78 44 L86 42 L90 45 L82 47 Z" fill="#ffa040"/><path d="M30 49 L36 47 L40 49 L34 51 Z" fill="#7a4a2a"/></svg>
             <b>Skogen</b><span>Hyggen, stormar och fåglarna, en berättelse</span></a>
-          <a class="vistile" href="#topplistor">
-            <svg viewBox="0 0 120 64" aria-hidden="true"><rect width="120" height="64" fill="#05070d"/>
-              <g fill="#5ab4ff"><rect x="24" y="12" width="72" height="7" rx="3.5"/><rect x="24" y="24" width="54" height="7" rx="3.5" opacity=".8"/><rect x="24" y="36" width="41" height="7" rx="3.5" opacity=".6"/><rect x="24" y="48" width="24" height="7" rx="3.5" opacity=".4"/></g>
-              <g fill="#ffd95a"><circle cx="15" cy="15.5" r="3"/><circle cx="15" cy="27.5" r="2.4" opacity=".8"/><circle cx="15" cy="39.5" r="2" opacity=".6"/></g></svg>
-            <b>Topplistor</b><span>Flitigaste skådarna och bästa platserna i din kommun</span></a>
         </div>
   </section>
 
@@ -3453,7 +3444,7 @@ function showPage() {
   const page = art ? 'art' : PAGES[location.hash] || 'home';
   const was = document.body.dataset.page;
   document.body.dataset.page = page;
-  document.querySelectorAll('#pageNav a').forEach(a => a.classList.toggle('on', a.dataset.page === (p => p === 'sen' ? 'home' : p === 'topp' ? 'vis' : p)(art ? artFran?.page || 'home' : page)));
+  document.querySelectorAll('#pageNav a').forEach(a => a.classList.toggle('on', a.dataset.page === (p => p === 'sen' || p === 'topp' ? 'home' : p)(art ? artFran?.page || 'home' : page)));
   // tillbaka från en arts sida: där man var
   const ater = was === 'art' && artFran?.page === page ? artFran : null;
   if (page !== was || art) window.scrollTo(0, ater ? ater.y : 0);
@@ -3874,7 +3865,7 @@ const skadarBild = n => { const sv = n.slice(n.indexOf(' ') + 1).toLowerCase(), 
 // En visualisering i taget. Byts varje vecka, så att alla kommer fram.
 function ritaVis() {
   const el = $('hemVis'); if (el.childElementCount) return;
-  const alla = [...document.querySelectorAll('.vistiles .vistile')].filter(a => a.getAttribute('href') !== '#topplistor'), a = alla[Math.floor(Date.now() / 6048e5) % alla.length]; if (!a) return;
+  const alla = [...document.querySelectorAll('.vistiles .vistile')], a = alla[Math.floor(Date.now() / 6048e5) % alla.length]; if (!a) return;
   const svg = a.querySelector('svg').cloneNode(true); svg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
   el.href = a.getAttribute('href'); el.append(svg);
   el.insertAdjacentHTML('beforeend', `<div><b>${a.querySelector('b').innerHTML}</b><span>${a.querySelector('span').innerHTML} ›</span></div>`);
