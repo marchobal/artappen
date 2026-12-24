@@ -4,234 +4,126 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#05070d">
-<title>Årsspiralen · Artappen</title>
+<title>Kommer våren tidigare? · Artappen</title>
 <style>
-  :root { --bg: #05070d; --text: #e8ecf5; --muted: #8d97ad; --border: #8fa6c8; --accent: #5ab4ff; --arrive: #ffffff;
-    --panel: rgba(8, 12, 22, 0.78); }
+  :root { --bg: #05070d; --text: #e8edf5; --muted: #8fa0ba; --line: #26334a; --tidig: #59e09a; --sen: #ff8a6b; --kurva: #ffb86b; }
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); overflow: hidden;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  #scene { position: absolute; inset: 0; touch-action: none; }
-  /* Uppe till vänster: tillbaka och artväljaren som rubrik. Uppe till höger: resultatet. */
-  .head { position: absolute; top: max(14px, env(safe-area-inset-top)); left: 16px; right: 16px; z-index: 5; }
-  .head #art { max-width: 320px; }
-  .back { color: var(--muted); font-size: 13px; text-decoration: none; display: block; width: max-content; margin-bottom: 6px; }
-  .head h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  #art { font: inherit; font-size: 17px; font-weight: 500; color: var(--border); background: transparent; border: 0;
-    border-bottom: 1px solid rgba(143,166,200,0.35); border-radius: 0; padding: 2px 18px 3px 0; max-width: 100%;
-    -webkit-appearance: none; appearance: none; cursor: pointer;
-    background-image: linear-gradient(45deg, transparent 50%, #8fa6c8 50%), linear-gradient(135deg, #8fa6c8 50%, transparent 50%);
-    background-position: right 6px top 55%, right 1px top 55%; background-size: 5px 5px; background-repeat: no-repeat; }
-  #art option, #art optgroup { color: #000; }
-  .trend { margin-top: 8px; font-size: 13px; line-height: 1.45; color: var(--muted); max-width: 320px; }
-  .trend b { color: var(--text); font-weight: 600; }
-  .key { display: none; }
-  .label { position: absolute; z-index: 4; color: var(--muted); font-size: 11px; pointer-events: none;
-    transform: translate(-50%, -50%); white-space: nowrap; }
-  .label.year { color: var(--border); }
-  .bar { position: absolute; left: 50%; transform: translateX(-50%); bottom: max(14px, env(safe-area-inset-bottom));
-    z-index: 5; display: flex; gap: 8px; align-items: center; background: var(--panel); backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.08); border-radius: 999px; padding: 6px; }
-  button { font: inherit; color: var(--text); background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12);
-    border-radius: 999px; padding: 6px 12px; cursor: pointer; font-size: 13px; white-space: nowrap; }
-  button.on { background: var(--accent); border-color: var(--accent); color: #031021; font-weight: 600; }
-  .note { position: absolute; left: 16px; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 62px); z-index: 5;
-    color: var(--muted); font-size: 11px; max-width: 270px; line-height: 1.45; }
-  .note b { color: var(--border); font-weight: 500; }
-  .loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); z-index: 10;
-    background: rgba(5,7,13,0.5); }
-  @media (max-width: 600px) {
-    .note { display: none; } .trend { font-size: 12px; } #art { font-size: 15px; }
-    .bar button { padding: 6px 9px; font-size: 12px; }
-    /* i mobilen bara en kort nyckel ovanför knapparna */
-    .key { display: block; position: absolute; left: 0; right: 0; text-align: center; z-index: 5; color: var(--muted); font-size: 11px;
-      bottom: calc(max(14px, env(safe-area-inset-bottom)) + 58px); }
-    .key b { color: var(--arrive); font-weight: 500; }
-  }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  #kal { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: manipulation; }
+  .head { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 16px; right: 16px; pointer-events: none; }
+  .head { z-index: 1; } .lyft .head::before { content: ''; position: absolute; z-index: -1; inset: -20px -16px -34px; background: linear-gradient(var(--bg) 82%, transparent); }
+  .head a { pointer-events: auto; color: var(--muted); font-size: .84rem; text-decoration: none; }
+  .head h1 { margin: 2px 0 0; font-size: 1.35rem; line-height: 1.15; letter-spacing: -.01em; }
+  .head p { margin: 3px 0 0; color: var(--muted); font-size: .86rem; max-width: 27em; } .head p b { color: var(--tidig); font-weight: 600; }
+  #ar { position: absolute; right: 0; top: 0; font-size: 2.1rem; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; color: #cfe0f7; }
+  .fot { position: absolute; left: 16px; right: 16px; bottom: max(12px, env(safe-area-inset-bottom)); max-width: 760px; margin: auto; }
+  .rad { display: flex; align-items: center; gap: 12px; }
+  button { font: inherit; color: var(--text); border: 0; background: #1b2536; cursor: pointer; }
+  #spela { flex: none; width: 44px; height: 44px; border-radius: 50%; }
+  #tid { flex: 1; min-width: 0; accent-color: var(--kurva); height: 30px; }
+  #art { flex: none; width: 132px; height: 40px; font: inherit; font-size: 16px; color: var(--text); background: #1b2536; border: 0; border-radius: 10px; padding: 0 8px; }
+  .kalla { color: #74849e; font-size: .7rem; margin-top: 6px; }
+  #kort { position: absolute; z-index: 2; left: 12px; right: 12px; bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--fot, 90px) + 10px); padding: 14px; background: #0f1726; border: 1px solid var(--line); border-radius: 16px; }
+  #kort[hidden] { display: none; } #kort h2 { margin: 0; font-size: 1.2rem; line-height: 1.2; } #kort .tal { font-size: 1.35rem; font-weight: 700; line-height: 1.25; margin-top: 2px; }
+  #kort p { margin: 4px 0 0; color: var(--muted); font-size: .84rem; } #kort svg { display: block; width: 100%; height: 120px; margin-top: 8px; } #kort a { color: #8cc6ff; font-size: .88rem; text-decoration: none; display: inline-block; padding: 6px 0 0; }
+  #stang { position: absolute; right: 6px; top: 6px; width: 36px; height: 36px; border-radius: 50%; background: none; color: var(--muted); font-size: 1.05rem; }
+  #laddar { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); }
+  @media (min-width: 900px) { #kort { left: auto; right: 20px; bottom: auto; top: 96px; width: 330px; padding: 18px; } }
 </style>
 </head>
 <body>
-<div id="scene"></div>
-<div class="loading" id="loading">Hämtar fynd …</div>
-<div class="head">
-  <a class="back" href="../">← Artappen</a>
-  <h1 id="title"></h1>
-  <select id="art" aria-label="Välj art"></select>
-  <div class="trend" id="trend"></div>
+<canvas id="kal" role="img" aria-label="Vårkalender med flyttfåglarnas ankomstdag. Välj en art i listan för att läsa dagarna."></canvas>
+<div id="laddar">Hämtar våren …</div>
+<div class="head"><a href="../#visualiseringar">← Visualiseringar</a><h1>Kommer våren tidigare?</h1><p id="ingress"></p><div id="ar"></div></div>
+<section id="kort" aria-live="polite" hidden></section>
+<div class="fot">
+  <div class="rad"><button id="spela" aria-label="Spela">▶</button><input id="tid" type="range" step="0.01" aria-label="År"><select id="art" aria-label="Hitta en art"><option value="">Hitta en art</option></select></div>
+  <div class="kalla">Långflyttare i södra Sverige. Ringen är 1990-talets dag, fågeln medel över nio år. Räknat som artens andel av alla rapporter, så att fler skådare inte ser ut som en tidigare vår. Artportalen via GBIF (CC0)</div>
 </div>
-<div class="note"><b>Varje varv är ett år</b>, från 1990 i mitten till 2025 längst ut, och runt varvet går årets dagar.
-  Spiralen är hög där det rapporterades mycket. <b>Den vita linjen</b> visar när arten kom på våren: dagen då en tiondel
-  av vårens fynd hade rapporterats, efter att vinterns nivå räknats bort. Hos kortflyttare som delvis stannar
-  över vintern är ankomsten svårare att mäta. Källa: GBIF.org, Artportalen (SLU Artdatabanken).</div>
-<div class="key">Ett varv per år · 1990 i mitten · <b>vit linje</b> = ankomst</div>
-<div class="bar">
-  <button id="grow">Bygg spiralen</button>
-  <button id="spin" class="on">Snurra</button>
-  <button id="home">Startvy</button>
-</div>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
-const MONTHS = ['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'];
-const MONTH_START = [1,32,60,91,121,152,182,213,244,274,305,335];
-const SPECIES = new URLSearchParams(location.search).get('art');
-// En platt spiral som växer utåt: första året i mitten, sista längst ut. Runt varvet går årets dagar,
-// med januari uppåt (bort från kameran) och året medurs sett ovanifrån. Mängden fynd blir höjd.
-const R0 = 1.4;           // första årets radie
-const DR = 0.165;         // hur mycket radien växer per år
-const HMAX = 1.3;         // högsta höjd
-const ang = d => (d - 1) / 366 * Math.PI * 2 - Math.PI / 2;
-const rad = (d, y) => R0 + (y + (d - 1) / 366) * DR;
-const at = (d, y, h = 0, dr = 0) => { const a = ang(d), r = rad(d, y) + dr; return [Math.cos(a) * r, h, Math.sin(a) * r]; };
+// Kommer våren tidigare? Varje flyttfågel sitter på sin ankomstdag i en vårkalender och flyttar sig när åren går.
+// Siffrorna räknas av tools/ankomst.py: dagen då arten på allvar börjar synas, med trend och felmarginal.
+const $ = i => document.getElementById(i), hamta = u => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const c = $('kal'), x = c.getContext('2d'), lugn = matchMedia('(prefers-reduced-motion: reduce)').matches, HALV = 4;
+let arter = [], AR = [1990, 2025], FRAN = 1994, TILL = 2021, W = 0, H = 0, topp = 0, rad = 18, dagA = 90, dagB = 150, t = 1994, spelar = false, forra = 0, vald = null, lyft = 0;
+const datum = d => new Date(2001, 0, Math.round(d)).toLocaleDateString('sv-SE', { day: 'numeric', month: 'long' });
+const tal = v => Math.abs(v).toLocaleString('sv-SE', { maximumFractionDigits: 1 });
+const farg = a => !a.saker ? '#6d7d97' : a.trend < 0 ? (a.saker > 1 ? '#59e09a' : '#4c8f74') : (a.saker > 1 ? '#ff8a6b' : '#a8685a');
+const X = d => { const v = W < 600 ? 16 : Math.max(24, W / 2 - 520), b = Math.min(W - 2 * v, 1040); return v + (d - dagA) / (dagB - dagA) * b; };
+const Y = i => topp + (i + .5) * rad;
+const varde = (a, t) => { const i = Math.min(a.jamn.length - 1, Math.floor(t - FRAN)), j = Math.min(a.jamn.length - 1, i + 1); return a.jamn[i] + (a.jamn[j] - a.jamn[i]) * (t - FRAN - i); };
 
-// ---- scen ----
-const el = document.getElementById('scene');
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.setClearColor(0x05070d);
-el.appendChild(renderer.domElement);
-const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 200);
-const controls = new THREE.OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true; controls.enablePan = false; controls.autoRotate = true; controls.autoRotateSpeed = 0.4;
-controls.minDistance = 5;
-function resize() { const w = el.clientWidth, h = el.clientHeight; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }
-function startView() {
-  const k = el.clientWidth < el.clientHeight ? Math.min(2.8, 1.32 * el.clientHeight / el.clientWidth) : 1.4;
-  camera.position.set(0, 15.5 * k, 11.5 * k); controls.target.set(0, 0, 0.6);
-  controls.maxDistance = camera.position.distanceTo(controls.target) * 1.25;
+function matt() {
+  const d = Math.min(devicePixelRatio || 1, 2.5); W = innerWidth; H = innerHeight; c.width = W * d; c.height = H * d; x.setTransform(d, 0, 0, d, 0, 0); x.imageSmoothingEnabled = false;
+  document.documentElement.style.setProperty('--fot', `${document.querySelector('.fot').offsetHeight}px`);
+  topp = document.querySelector('.head').offsetHeight + 38; rad = (H - topp - document.querySelector('.fot').offsetHeight - 24) / Math.max(1, arter.length);
+  if (arter.length) { rita(); flytta(); }
 }
-addEventListener('resize', resize); resize(); startView();
-
-// Etiketter för månaderna runt toppen och för första och sista året
-const labels = [];
-function label(text, cls) { const d = document.createElement('div'); d.className = 'label ' + (cls || ''); d.textContent = text; document.body.appendChild(d); return d; }
-let monthLabels = null, yearLabels = [];
-
-// ---- spiralen: ett band per dag, bredare och ljusare där det rapporterades mycket ----
-const groupSp = new THREE.Group(); scene.add(groupSp);
-let years = [], vals = [], arrival = [], built = 0;
-// Ett löv genom året: vinterbrunt, skir ljusgrönska, mörkare sommargrönt, gult, orange och rött, sedan brunt igen.
-// [dag, r, g, b]
-const LEAF = [[1, .40, .35, .31], [70, .42, .37, .31], [105, .78, .90, .46], [150, .45, .70, .30], [195, .27, .50, .21],
-  [230, .86, .76, .28], [262, .90, .52, .17], [292, .74, .22, .14], [325, .45, .30, .24], [367, .40, .35, .31]];
-const ramp = (v, d) => {           // färg efter dag, svag där det rapporterades lite
-  let i = 0; while (LEAF[i + 1][0] <= d) i++;
-  const a = LEAF[i], b = LEAF[i + 1], f = (d - a[0]) / (b[0] - a[0]);
-  const k = 0.14 + 1.06 * Math.pow(v, 0.8);          // lite extra ljus, så att lövfärgerna lyser mot det mörka
-  return [1, 2, 3].map(j => Math.min(1, (a[j] + (b[j] - a[j]) * f) * k));
-};
-let ribbon = null, arrLine = null, arrDots = null;
-
-// Artnamnet i bestämd form: blåhake → blåhaken, svartvit flugsnappare → svartvita flugsnapparen
-function definite(name) {
-  const w = name.toLowerCase().split(' ');
-  const n = w.pop();
-  const noun = /[aeiouyåäö]$/.test(n) ? n + 'n' : n + 'en';
-  const adj = w.map(a => /[aå]$/.test(a) ? a : a + 'a');
-  const out = [...adj, noun].join(' ');
-  return out[0].toUpperCase() + out.slice(1);
-}
-
-async function load(key) {
-  document.getElementById('loading').style.display = 'grid';
-  const list = (await (await fetch('../data/spiral/arter.json')).json()).arter;
-  const sel = document.getElementById('art');
-  if (!sel.options.length) {
-    for (const [flytt, label] of [['långflytt', 'Långflyttare'], ['kortflytt', 'Kortflyttare']]) {
-      const g = document.createElement('optgroup'); g.label = label;
-      list.filter(a => a.flytt === flytt).forEach(a => g.appendChild(new Option(a.namn, a.key)));
-      sel.appendChild(g);
-    }
-    sel.onchange = () => { history.replaceState(null, '', `?art=${sel.value}`); load(sel.value); };
+function rita() {
+  x.clearRect(0, 0, W, H); const botten = topp + rad * arter.length, smal = W < 600, s = Math.min(smal ? 24 : 32, rad * 1.45);
+  x.textAlign = 'left'; x.font = '12px system-ui, sans-serif';
+  for (const [d, n] of [[91, '1 april'], [105, '15 april'], [121, '1 maj'], [135, '15 maj'], [152, '1 juni']]) if (d > dagA && d < dagB) {
+    x.strokeStyle = n[1] === ' ' ? '#24314a' : '#131b29'; x.beginPath(); x.moveTo(X(d), topp - 6); x.lineTo(X(d), botten); x.stroke();
+    x.textAlign = X(d) > W - 60 ? 'right' : 'left'; x.fillStyle = '#7d8da6'; x.fillText(n, X(d) + (x.textAlign === 'right' ? -3 : 3), topp - 10);
   }
-  const sp = list.find(a => String(a.key) === String(key)) || list.find(a => a.namn === 'Blåhake') || list[0];
-  sel.value = sp.key;
-  const d = await (await fetch(`../data/spiral/${sp.key}.json`)).json();
-  years = d.years; arrival = d.arrival;
-  // Utjämnat över en vecka och skalat mot årets största värde, eftersom antalet rapporter har vuxit kraftigt
-  vals = d.counts.map(c => {
-    const sm = c.map((_, i) => { let s = 0; for (let j = -3; j <= 3; j++) s += c[(i + j + 366) % 366]; return s / 7; });
-    const max = Math.max(...sm) || 1;
-    return sm.map(v => Math.sqrt(v / max));
+  x.textBaseline = 'middle'; x.font = `${Math.max(9.5, Math.min(13, rad * .68))}px system-ui, sans-serif`;
+  arter.forEach((a, i) => {
+    const y = Y(i), da = X(a.jamn[0]), nu = X(varde(a, t)); a.x = nu; a.y = y; x.globalAlpha = vald && vald !== a ? .22 : 1;
+    x.strokeStyle = farg(a); x.lineWidth = a.saker > 1 ? 3 : 1.5; x.beginPath(); x.moveTo(da, y); x.lineTo(nu, y); x.stroke(); x.lineWidth = 1;
+    x.fillStyle = '#05070d'; x.beginPath(); x.arc(da, y, 3, 0, 7); x.fill(); x.stroke();
+    if (a.bild.naturalWidth) x.drawImage(a.bild, nu - s / 2, y - s / 2, s, s);
+    const hoger = nu < W * .6; x.textAlign = hoger ? 'left' : 'right'; x.fillStyle = a === vald ? '#fff' : '#b9c7dc';
+    x.fillText(a.namn, hoger ? Math.max(da + 6, nu + s / 2 + 5) : Math.min(da - 6, nu - s / 2 - 5), y + .5);
   });
-  buildRibbon();
-  // ankomstlinjen
-  if (arrLine) { groupSp.remove(arrLine, arrDots); }
-  const pts = [], dots = [];
-  years.forEach((y, i) => { if (arrival[i] != null) { const p = at(arrival[i], i, HMAX + 0.15); pts.push(new THREE.Vector3(...p)); dots.push(...p); } });
-  arrLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9 }));
-  const dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.Float32BufferAttribute(dots, 3));
-  arrDots = new THREE.Points(dg, new THREE.PointsMaterial({ color: 0xffffff, size: 0.12 }));
-  groupSp.add(arrLine, arrDots);
-  // trenden i klartext
-  const tr = d.trend, te = document.getElementById('trend');
-  const span = `(${years[0]}–${years.at(-1)})`, who = definite(sp.namn);
-  if (tr == null) te.innerHTML = '';
-  else if (Math.abs(tr) < 0.5) te.innerHTML = `${who} återvänder till Sverige ungefär samma tid som förr ${span}.`;
-  else te.innerHTML = `${who} återvänder till Sverige i snitt <b>${Math.abs(tr).toLocaleString('sv-SE')} dagar</b> ${tr < 0 ? 'tidigare' : 'senare'} för varje tioårsperiod ${span}.`;
-  // etiketter
-  if (!monthLabels) monthLabels = MONTHS.map((m, i) => ({ el: label(m), d: MONTH_START[i] + 14 }));
-  yearLabels.forEach(l => l.el.remove());
-  yearLabels = [{ el: label(years[0], 'year'), i: 0 }, { el: label(years.at(-1), 'year'), i: years.length - 1 }];
-  document.getElementById('title').textContent = sp.namn;
-  document.title = `${sp.namn} · Årsspiralen`;
-  document.getElementById('loading').style.display = 'none';
-  built = years.length;
+  x.globalAlpha = 1; x.textBaseline = 'alphabetic'; $('ar').textContent = Math.round(t);
 }
 
-function buildRibbon() {
-  if (ribbon) { groupSp.remove(ribbon); ribbon.geometry.dispose(); }
-  const Y = years.length, D = 366, pos = [], col = [], idx = [];
-  for (let y = 0; y < Y; y++) for (let d = 1; d <= D; d++) {
-    const v = vals[y][d - 1];
-    const low = at(d, y, 0), high = at(d, y, 0.02 + v * HMAX);   // en vägg som är hög där det rapporterades mycket
-    pos.push(...low, ...high);
-    const c = ramp(v, d); col.push(c[0] * 0.5, c[1] * 0.5, c[2] * 0.5, ...c);
-  }
-  for (let k = 0; k < Y * D - 1; k++) { const a = k * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  g.setIndex(idx);
-  ribbon = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.92 }));
-  groupSp.add(ribbon);
-}
+// ---- tiden ----
+function satt(ny) { t = Math.max(FRAN, Math.min(TILL, ny)); $('tid').value = t; $('tid').setAttribute('aria-valuetext', Math.round(t)); rita(); }
+function spela(pa) { spelar = pa; $('spela').textContent = pa ? '❚❚' : '▶'; $('spela').setAttribute('aria-label', pa ? 'Pausa' : 'Spela'); if (pa) { if (t >= TILL) t = FRAN; forra = performance.now(); requestAnimationFrame(steg); } }
+function steg(n) { if (!spelar) return; satt(t + Math.min(100, n - forra) / 1000 * 3); forra = n; if (t >= TILL) spela(false); else requestAnimationFrame(steg); }
+$('spela').onclick = () => spela(!spelar);
+$('tid').oninput = e => { spela(false); satt(+e.target.value); };
 
-// "Bygg spiralen": visar åren ett i taget nerifrån och upp
-let growing = false, growT = 0;
-document.getElementById('grow').onclick = () => { growing = true; growT = 0; };
-function applyGrow() {
-  if (!ribbon) return;
-  const n = growing ? Math.min(years.length, growT) : years.length;
-  const tris = Math.max(0, Math.floor(n * 366) - 1) * 6;
-  ribbon.geometry.setDrawRange(0, tris);
-  const k = Math.floor(n);
-  arrLine.geometry.setDrawRange(0, arrival.slice(0, k).filter(a => a != null).length);
-  arrDots.geometry.setDrawRange(0, arrival.slice(0, k).filter(a => a != null).length);
-  if (growing && growT > years.length + 0.5) growing = false;
+// ---- artens kort ----
+function flytta() { lyft = vald && W < 900 ? Math.min(0, $('kort').offsetTop - 30 - vald.y) : 0; c.style.transform = lyft ? `translateY(${lyft}px)` : ''; document.body.classList.toggle('lyft', !!lyft); }
+function diagram(a) {
+  const P = a.dag.map((d, i) => [AR[0] + i, d]).filter(p => p[1] != null), lo = Math.min(...P.map(p => p[1])) - 2, hi = Math.max(...P.map(p => p[1])) + 2;
+  const px = y => 58 + (y - AR[0]) / (AR[1] - AR[0]) * 234, py = d => 8 + (d - lo) / (hi - lo) * 88, mx = P.reduce((s, p) => s + p[0], 0) / P.length, my = P.reduce((s, p) => s + p[1], 0) / P.length, L = y => my + (y - mx) * a.trend / 10;
+  const kort = d => new Date(2001, 0, Math.round(d)).toLocaleDateString('sv-SE', { day: 'numeric', month: 'short' }).replace('.', '');
+  return `<svg viewBox="0 0 300 118" aria-hidden="true"><g fill="#8fa0ba" font-size="11"><text x="0" y="${py(lo + 2) + 4}">${kort(lo + 2)}</text><text x="0" y="${py(hi - 2) + 4}">${kort(hi - 2)}</text><text x="58" y="115">${AR[0]}</text><text x="292" y="115" text-anchor="end">${AR[1]}</text></g>`
+    + `<path d="M${px(AR[0])} ${py(L(AR[0]))}L${px(AR[1])} ${py(L(AR[1]))}" stroke="${farg(a)}" stroke-width="2.5"/>${P.map(p => `<circle cx="${px(p[0]).toFixed(1)}" cy="${py(p[1]).toFixed(1)}" r="2.6" fill="#ffb86b"/>`).join('')}</svg>`;
 }
-
-const spinBtn = document.getElementById('spin');
-spinBtn.onclick = () => { controls.autoRotate = !controls.autoRotate; spinBtn.classList.toggle('on', controls.autoRotate); };
-document.getElementById('home').onclick = startView;
-
-const v = new THREE.Vector3();
-let last = 0;
-function frame(now) {
-  const dt = last ? Math.min((now - last) / 1000, 0.1) : 0; last = now;
-  if (growing) growT += dt * 4;          // fyra år per sekund
-  applyGrow();
-  controls.update(); renderer.render(scene, camera);
-  const W = el.clientWidth, H = el.clientHeight;
-  const place = (elm, p) => { v.set(...p).project(camera); elm.style.left = (v.x + 1) / 2 * W + 'px'; elm.style.top = (1 - v.y) / 2 * H + 'px'; elm.style.display = v.z < 1 ? '' : 'none'; };
-  if (monthLabels && years.length) monthLabels.forEach(l => place(l.el, at(l.d, years.length - 1, 0, 0.7)));
-  yearLabels.forEach(l => place(l.el, at(1, l.i, 0, l.i ? 0.45 : -0.45)));
-  requestAnimationFrame(frame);
+function visa(a) {
+  vald = a; $('kort').hidden = !a; $('art').value = a ? a.key : ''; history.replaceState(null, '', a ? `?art=${a.key}` : location.pathname); rita(); if (!a) { flytta(); return; }
+  const skillnad = Math.round(a.jamn.at(-1)) - Math.round(a.jamn[0]), dgr = `${tal(skillnad)} ${Math.abs(skillnad) === 1 ? 'dag' : 'dagar'} ${skillnad < 0 ? 'tidigare' : 'senare'}`;
+  $('kort').innerHTML = `<h2>${esc(a.namn)}</h2><div class="tal" style="color:${farg(a)}">${!a.saker || !skillnad ? 'Ingen tydlig förändring' : a.saker > 1 ? dgr : `Kanske ${dgr}`}</div>`
+    + `<p>Kom omkring ${datum(a.jamn[0])} på 1990-talet, ${datum(a.jamn.at(-1))} nu.${a.saker === 1 ? ' Efter år 2000 syns ingen tydlig förändring, så ändrade rapportvanor kan spela in.' : ''}</p>${diagram(a)}<a href="../#art=${a.key}">Om arten ›</a><button id="stang" aria-label="Stäng">✕</button>`;
+  $('stang').onclick = () => visa(null); flytta();
 }
-load(SPECIES).then(() => { growing = true; growT = 0; requestAnimationFrame(frame); })
-  .catch(err => { document.getElementById('loading').textContent = err.message; });
+c.onclick = e => { const y = e.clientY - lyft, i = Math.floor((y - topp) / rad), a = arter[i]; if (a && a !== vald) { spela(false); visa(a); } else visa(null); };
+$('art').onchange = e => { spela(false); if (t < TILL) satt(TILL); visa(arter.find(a => a.key === e.target.value) || null); };
+addEventListener('keydown', e => { if (e.key === 'Escape' && vald) visa(null); });
+
+// ---- start ----
+(async () => {
+  try {
+    const [d, bilder] = await Promise.all([hamta('../data/ankomst.json'), hamta('../data/markorer.json')]), egna = new Set(bilder.map(String));
+    AR = d.ar; FRAN = AR[0] + HALV; TILL = AR[1] - HALV;
+    arter = d.arter.map(a => ({ ...a, bild: new Image(), jamn: Array.from({ length: TILL - FRAN + 1 }, (_, i) => { const v = a.dag.slice(i, i + 2 * HALV + 1).filter(v => v != null); return v.reduce((p, q) => p + q, 0) / v.length; }) }));
+    arter.sort((p, q) => p.jamn.at(-1) - q.jamn.at(-1));
+    for (const a of arter) { a.bild.onload = () => { if (!spelar) rita(); }; a.bild.src = `../img/markorer/${egna.has(a.key) ? a.key : 'neutral'}.png`; }
+    const alla = arter.flatMap(a => a.jamn); dagA = Math.min(...alla) - 3; dagB = Math.max(...alla) + 3;
+    [...arter].sort((p, q) => p.namn.localeCompare(q.namn, 'sv')).forEach(a => $('art').add(new Option(a.namn, a.key)));
+    const tydliga = arter.filter(a => a.saker > 1 && a.trend < 0).length, kanske = arter.filter(a => a.saker === 1 && a.trend < 0).length;
+    $('ingress').innerHTML = `<b>${tydliga} av ${arter.length}</b> flyttfåglar kommer tydligt tidigare än på 1990-talet. ${kanske} till gör det kanske.`;
+    $('tid').min = FRAN; $('tid').max = TILL; $('laddar').remove(); satt(FRAN); matt();
+    const forst = arter.find(a => a.key === new URLSearchParams(location.search).get('art'));
+    if (forst) { satt(TILL); visa(forst); } else if (lugn) satt(TILL); else setTimeout(() => spela(true), 1200);
+  } catch (e) { console.warn(e); $('laddar').textContent = 'Kunde inte hämta våren just nu.'; }
+})();
+addEventListener('resize', matt);
 </script>
 </body>
 </html>
