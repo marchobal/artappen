@@ -3759,7 +3759,7 @@ function renderFresh() {
   return true;
 }
 // ---- Topplistor (#topplistor): observatörer och platser i ett område ----
-// data/topp.json räknas fram på Macen. Där heter alla förnamn + den art de rapporterat flest gånger, aldrig sina hela namn.
+// data/topp.json räknas fram varje natt på GitHub (.github/workflows/topplistor.yml). Där heter alla förnamn + den art de rapporterat flest gånger, aldrig sina hela namn.
 let toppFran = false, toppData = null, toppKarta = null, toppLager = null, toppMark = [];
 const toppVal = { tid: 'vecka', matt: 'arter' };
 $('toppBak').onclick = () => { if (toppFran) history.back(); else location.hash = '#visualiseringar'; };
@@ -3770,7 +3770,8 @@ for (const [id, k] of [['toppTid', 'tid'], ['toppMatt', 'matt']]) $(id).onclick 
 async function visaTopp() {
   if (!toppData) {
     $('toppFolk').innerHTML = $('toppPlatser').innerHTML = '<li class="muted">Hämtar…</li>';
-    try { const r = await fetch('data/topp.json'); if (!r.ok) throw new Error(r.status); toppData = await r.json(); }
+    try { const r = await fetch('data/topp.json', { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status);
+      const d = await r.json(); if (!d.omraden?.[0]?.tider) throw new Error('fel format'); toppData = d; }
     catch { $('toppFolk').innerHTML = $('toppPlatser').innerHTML = '<li class="muted">Kunde inte hämta listorna just nu.</li>'; return; }
   }
   if (document.body.dataset.page === 'topp') ritaTopp(true);
@@ -3783,7 +3784,7 @@ function ritaTopp(platser) {
   $('toppAntal').textContent = `av ${fmtN(d.observatorer.personer)} personer`;
   const folk = d.observatorer[toppVal.matt];
   // lika resultat ger samma placering
-  $('toppFolk').innerHTML = folk.map(([n, v]) => rad(1 + folk.findIndex(x => x[1] === v), n, v, folk[0][1])).join('');
+  $('toppFolk').innerHTML = folk.map(([n, v]) => rad(1 + folk.findIndex(x => x[1] === v), n, v, folk[0][1])).join('') || '<li class="muted">Inga fynd än.</li>';
   const dat = t => `${+t.slice(8, 10)} ${MON[+t.slice(5, 7) - 1]}`;
   $('toppNot').textContent = `Fåglar rapporterade till Artportalen ${dat(d.fran)}–${dat(toppData.hamtat)} ${toppData.hamtat.slice(0, 4)}, ${fmtN(d.fynd)} fynd. Alla som var med vid fyndet räknas. Efternamnet är den art personen rapporterat flest gånger det senaste året.`;
   if (!platser) return;

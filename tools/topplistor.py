@@ -6,6 +6,7 @@ med listor för veckan, månaden och året.
 Hela namn finns bara i minnet och i mellanlagringen (som ligger utanför projektet). I data/topp.json heter alla
 förnamn + den art de rapporterat flest gånger det senaste året: Jan Talgoxe, Mats Kråka.
 
+Körs varje natt på GitHub (.github/workflows/topplistor.yml). På Macen:
   security find-generic-password -s api.artdatabanken.se -a sos -w | python3 tools/topplistor.py MELLANLAGRING [--bara-hamta]
 En månad hämtas om när filen är äldre än ett dygn.
 """
@@ -192,5 +193,8 @@ if __name__ == "__main__":
         with cf.ThreadPoolExecutor(2) as ex: filer = list(ex.map(lambda p: hamta(nyckel, o, *p, mapp), perioder()))
         if "--bara-hamta" in sys.argv: continue
         rader = [r for f in filer for r in json.load(gzip.open(f, "rt"))]
+        # Hellre gamla listor än tomma, om Artdatabanken svarar konstigt
+        manad = sum(r[6] >= str(IDAG - D.timedelta(days=29)) for r in rader)
+        if len(rader) < 10000 or manad < 100: raise SystemExit(f"För få fynd för {o['namn']}: {len(rader)} på ett år, {manad} på en månad. Listorna ändras inte.")
         ut.append(rakna(o, rader))
     if ut: (ROT / "data/topp.json").write_text(json.dumps({"hamtat": str(IDAG), "omraden": ut}, ensure_ascii=False, indent=1) + "\n")
