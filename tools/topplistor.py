@@ -197,4 +197,4 @@ if __name__ == "__main__":
         manad = sum(r[6] >= str(IDAG - D.timedelta(days=29)) for r in rader)
         if len(rader) < 10000 or manad < 100: raise SystemExit(f"För få fynd för {o['namn']}: {len(rader)} på ett år, {manad} på en månad. Listorna ändras inte.")
         ut.append(rakna(o, rader))
-    if ut: (ROT / "data/topp.json").write_text(json.dumps({"hamtat": str(IDAG), "omraden": ut}, ensure_ascii=False, indent=1) + "\n")
+    if ut: (ROT / "data/topp.json").write_text(json.dumps({"hamtat": str(IDAG), "omraden": ut}, ensure_ascii=False, separators=(",", ":")) + "\n")
