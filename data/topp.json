@@ -6,331 +6,461 @@
    "lat": 58.753,
    "lon": 17.009,
    "km": 10,
-   "fran": "1833-12-31",
-   "ar": 2026,
-   "iar": {
-    "fynd": 63231,
-    "observatorer": {
-     "personer": 433,
-     "arter": [
-      [
-       "Samuel",
-       219
+   "tider": {
+    "vecka": {
+     "fran": "2026-12-18",
+     "fynd": 274,
+     "observatorer": {
+      "personer": 39,
+      "arter": [
+       [
+        "Peter Havsörn",
+        29
+       ],
+       [
+        "Jan Talgoxe",
+        28
+       ],
+       [
+        "Agneta Gulsparv",
+        15
+       ],
+       [
+        "Hans Gulsparv",
+        14
+       ],
+       [
+        "Lennart Rödhake",
+        13
+       ],
+       [
+        "Mats Kråka",
+        12
+       ],
+       [
+        "Björn Talgoxe",
+        11
+       ],
+       [
+        "Per Bofink",
+        10
+       ],
+       [
+        "Mikael Koltrast",
+        9
+       ],
+       [
+        "Jan Ormvråk",
+        7
+       ]
       ],
-      [
-       "Lennart",
-       191
-      ],
-      [
-       "Jan 3",
-       183
-      ],
-      [
-       "Eva",
-       180
-      ],
-      [
-       "Hans",
-       180
-      ],
-      [
-       "Jan 2",
-       178
-      ],
-      [
-       "Peter 1",
-       178
-      ],
-      [
-       "Olle",
-       175
-      ],
-      [
-       "Ragnar",
-       172
-      ],
-      [
-       "Fredrik",
-       171
+      "fynd": [
+       [
+        "Peter Havsörn",
+        50
+       ],
+       [
+        "Björn Talgoxe",
+        49
+       ],
+       [
+        "Jan Talgoxe",
+        35
+       ],
+       [
+        "Mats Kråka",
+        23
+       ],
+       [
+        "Agneta Gulsparv",
+        16
+       ],
+       [
+        "Hans Gulsparv",
+        15
+       ],
+       [
+        "Lennart Rödhake",
+        14
+       ],
+       [
+        "Mikael Koltrast",
+        12
+       ],
+       [
+        "Per Bofink",
+        11
+       ],
+       [
+        "Kalle Ormvråk",
+        10
+       ]
       ]
-     ],
-     "fynd": [
-      [
-       "Peter 1",
-       8149
-      ],
-      [
-       "Mats",
-       5597
-      ],
-      [
-       "Samuel",
-       5148
-      ],
-      [
-       "Björn 2",
-       4365
-      ],
-      [
-       "Tommy",
-       3909
-      ],
-      [
-       "Peter 2",
-       3633
-      ],
-      [
-       "Morgan",
-       2851
-      ],
-      [
-       "Jan 3",
-       2845
-      ],
-      [
-       "Lennart",
-       2199
-      ],
-      [
-       "Björn 3",
-       1861
-      ]
+     },
+     "platser": [
+      {
+       "namn": "Nicolaiskolan",
+       "lat": 58.753,
+       "lon": 17.0109,
+       "personer": 25,
+       "besok": 28
+      },
+      {
+       "namn": "Kungshagen",
+       "lat": 58.7474,
+       "lon": 17.0164,
+       "personer": 5,
+       "besok": 5
+      },
+      {
+       "namn": "Lasarettsparken Nyköpings lasarett",
+       "lat": 58.7575,
+       "lon": 16.9953,
+       "personer": 4,
+       "besok": 5
+      },
+      {
+       "namn": "Brandholmen",
+       "lat": 58.7474,
+       "lon": 17.059,
+       "personer": 3,
+       "besok": 3
+      },
+      {
+       "namn": "Strandstuviken",
+       "lat": 58.7137,
+       "lon": 17.1098,
+       "personer": 3,
+       "besok": 3
+      }
      ]
     },
-    "platser": [
-     {
-      "namn": "Horn",
-      "lat": 58.7316,
-      "lon": 17.1464,
-      "personer": 190,
-      "besok": 548
-     },
-     {
-      "namn": "Strandstuviken",
-      "lat": 58.7154,
-      "lon": 17.0876,
-      "personer": 131,
-      "besok": 632
-     },
-     {
-      "namn": "Storhusqvarn",
-      "lat": 58.7527,
-      "lon": 17.015,
-      "personer": 107,
-      "besok": 643
-     },
-     {
-      "namn": "Kungshagen",
-      "lat": 58.7451,
-      "lon": 17.0289,
-      "personer": 102,
-      "besok": 267
-     },
-     {
-      "namn": "Brannäs våtmark",
-      "lat": 58.6909,
-      "lon": 17.1189,
-      "personer": 83,
-      "besok": 429
-     },
-     {
-      "namn": "Svanviken",
-      "lat": 58.737,
-      "lon": 16.971,
-      "personer": 83,
-      "besok": 321
-     },
-     {
-      "namn": "Svandammen",
-      "lat": 58.7477,
-      "lon": 17.0111,
-      "personer": 74,
-      "besok": 198
-     },
-     {
-      "namn": "Ängstugeområdet",
-      "lat": 58.7514,
-      "lon": 17.0775,
-      "personer": 67,
-      "besok": 368
-     },
-     {
-      "namn": "Bryngelstorp",
-      "lat": 58.7511,
-      "lon": 17.0584,
-      "personer": 61,
-      "besok": 557
-     },
-     {
-      "namn": "Marsäng",
-      "lat": 58.6813,
-      "lon": 16.9645,
-      "personer": 61,
-      "besok": 396
-     }
-    ]
-   },
-   "alla": {
-    "fynd": 784978,
-    "observatorer": {
-     "personer": 1982,
-     "arter": [
-      [
-       "Jan 1",
-       279
+    "manad": {
+     "fran": "2026-11-25",
+     "fynd": 2213,
+     "observatorer": {
+      "personer": 80,
+      "arter": [
+       [
+        "Lennart Rödhake",
+        67
+       ],
+       [
+        "Jan Talgoxe",
+        55
+       ],
+       [
+        "Mats Kråka",
+        55
+       ],
+       [
+        "Bertil Gärdsmyg",
+        48
+       ],
+       [
+        "Peter Koltrast",
+        47
+       ],
+       [
+        "Peter Havsörn",
+        43
+       ],
+       [
+        "Mikael Koltrast",
+        42
+       ],
+       [
+        "Björn Ormvråk",
+        41
+       ],
+       [
+        "Morgan Koltrast",
+        35
+       ],
+       [
+        "Andreas Strömstare",
+        32
+       ]
       ],
-      [
-       "Lennart",
-       267
-      ],
-      [
-       "Kalle",
-       265
-      ],
-      [
-       "Jan 2",
-       255
-      ],
-      [
-       "Jan 3",
-       254
-      ],
-      [
-       "Björn 1",
-       242
-      ],
-      [
-       "Jan 4",
-       241
-      ],
-      [
-       "Peter 1",
-       241
-      ],
-      [
-       "Samuel",
-       241
-      ],
-      [
-       "Olle",
-       237
+      "fynd": [
+       [
+        "Björn Talgoxe",
+        294
+       ],
+       [
+        "Peter Havsörn",
+        273
+       ],
+       [
+        "Peter Koltrast",
+        255
+       ],
+       [
+        "Mats Kråka",
+        253
+       ],
+       [
+        "Morgan Koltrast",
+        194
+       ],
+       [
+        "Jan Talgoxe",
+        124
+       ],
+       [
+        "Lennart Rödhake",
+        115
+       ],
+       [
+        "Björn Ormvråk",
+        107
+       ],
+       [
+        "Bertil Gärdsmyg",
+        66
+       ],
+       [
+        "Mikael Koltrast",
+        64
+       ]
       ]
-     ],
-     "fynd": [
-      [
-       "Peter 1",
-       83804
-      ],
-      [
-       "Tommy",
-       77578
-      ],
-      [
-       "Jan 3",
-       53400
-      ],
-      [
-       "Jan 1",
-       39060
-      ],
-      [
-       "Björn 2",
-       37028
-      ],
-      [
-       "Mats",
-       34963
-      ],
-      [
-       "Morgan",
-       34563
-      ],
-      [
-       "Peter 2",
-       31065
-      ],
-      [
-       "Lennart",
-       28962
-      ],
-      [
-       "Kalle",
-       26786
-      ]
+     },
+     "platser": [
+      {
+       "namn": "Storhusqvarn",
+       "lat": 58.7527,
+       "lon": 17.015,
+       "personer": 55,
+       "besok": 121
+      },
+      {
+       "namn": "Kungshagen",
+       "lat": 58.7478,
+       "lon": 17.0138,
+       "personer": 15,
+       "besok": 24
+      },
+      {
+       "namn": "Brandholmen",
+       "lat": 58.7474,
+       "lon": 17.059,
+       "personer": 14,
+       "besok": 23
+      },
+      {
+       "namn": "Strandstuviken",
+       "lat": 58.7137,
+       "lon": 17.1098,
+       "personer": 10,
+       "besok": 12
+      },
+      {
+       "namn": "Brannäs våtmark",
+       "lat": 58.6909,
+       "lon": 17.1189,
+       "personer": 9,
+       "besok": 17
+      },
+      {
+       "namn": "Arnö",
+       "lat": 58.7258,
+       "lon": 17.0193,
+       "personer": 6,
+       "besok": 42
+      },
+      {
+       "namn": "Oxelösund",
+       "lat": 58.6962,
+       "lon": 17.005,
+       "personer": 5,
+       "besok": 23
+      },
+      {
+       "namn": "Lasarettsparken Nyköpings lasarett",
+       "lat": 58.7575,
+       "lon": 16.9953,
+       "personer": 5,
+       "besok": 15
+      },
+      {
+       "namn": "Ängstugeområdet",
+       "lat": 58.7493,
+       "lon": 17.0722,
+       "personer": 5,
+       "besok": 8
+      },
+      {
+       "namn": "Perioden",
+       "lat": 58.7605,
+       "lon": 17.006,
+       "personer": 5,
+       "besok": 6
+      }
      ]
     },
-    "platser": [
-     {
-      "namn": "Strandstuviken",
-      "lat": 58.7137,
-      "lon": 17.1098,
-      "personer": 887,
-      "besok": 12340
+    "iar": {
+     "fran": "2026-01-01",
+     "fynd": 63231,
+     "observatorer": {
+      "personer": 433,
+      "arter": [
+       [
+        "Samuel Grönsiska",
+        219
+       ],
+       [
+        "Lennart Rödhake",
+        191
+       ],
+       [
+        "Jan Talgoxe",
+        183
+       ],
+       [
+        "Eva Ormvråk",
+        180
+       ],
+       [
+        "Hans Ormvråk",
+        180
+       ],
+       [
+        "Jan Ormvråk",
+        178
+       ],
+       [
+        "Peter Koltrast",
+        178
+       ],
+       [
+        "Olle Brun kärrhök",
+        175
+       ],
+       [
+        "Ragnar Kråka",
+        172
+       ],
+       [
+        "Fredrik Ormvråk",
+        171
+       ]
+      ],
+      "fynd": [
+       [
+        "Peter Koltrast",
+        8149
+       ],
+       [
+        "Mats Kråka",
+        5597
+       ],
+       [
+        "Samuel Grönsiska",
+        5148
+       ],
+       [
+        "Björn Talgoxe",
+        4365
+       ],
+       [
+        "Tommy Blåmes",
+        3909
+       ],
+       [
+        "Peter Havsörn",
+        3633
+       ],
+       [
+        "Morgan Koltrast",
+        2851
+       ],
+       [
+        "Jan Talgoxe",
+        2845
+       ],
+       [
+        "Lennart Rödhake",
+        2199
+       ],
+       [
+        "Björn Ormvråk",
+        1861
+       ]
+      ]
      },
-     {
-      "namn": "Nyköpingsån",
-      "lat": 58.7554,
-      "lon": 17.0123,
-      "personer": 740,
-      "besok": 11230
-     },
-     {
-      "namn": "Brandholmen",
-      "lat": 58.7474,
-      "lon": 17.059,
-      "personer": 511,
-      "besok": 10015
-     },
-     {
-      "namn": "Horn",
-      "lat": 58.7286,
-      "lon": 17.1314,
-      "personer": 493,
-      "besok": 4277
-     },
-     {
-      "namn": "Kungshagen",
-      "lat": 58.7443,
-      "lon": 17.0184,
-      "personer": 440,
-      "besok": 5262
-     },
-     {
-      "namn": "Brannäs våtmark",
-      "lat": 58.6935,
-      "lon": 17.1385,
-      "personer": 432,
-      "besok": 8341
-     },
-     {
-      "namn": "Svanviken",
-      "lat": 58.7392,
-      "lon": 16.9787,
-      "personer": 411,
-      "besok": 6328
-     },
-     {
-      "namn": "Marsäng",
-      "lat": 58.6813,
-      "lon": 16.9645,
-      "personer": 340,
-      "besok": 6973
-     },
-     {
-      "namn": "Labro ängar NR",
-      "lat": 58.7574,
-      "lon": 17.0883,
-      "personer": 319,
-      "besok": 4612
-     },
-     {
-      "namn": "Örstigsnäs gård",
-      "lat": 58.7258,
-      "lon": 17.1119,
-      "personer": 217,
-      "besok": 1916
-     }
-    ]
+     "platser": [
+      {
+       "namn": "Horn",
+       "lat": 58.7316,
+       "lon": 17.1464,
+       "personer": 190,
+       "besok": 548
+      },
+      {
+       "namn": "Strandstuviken",
+       "lat": 58.7154,
+       "lon": 17.0876,
+       "personer": 131,
+       "besok": 632
+      },
+      {
+       "namn": "Storhusqvarn",
+       "lat": 58.7527,
+       "lon": 17.015,
+       "personer": 107,
+       "besok": 643
+      },
+      {
+       "namn": "Kungshagen",
+       "lat": 58.7451,
+       "lon": 17.0289,
+       "personer": 102,
+       "besok": 267
+      },
+      {
+       "namn": "Brannäs våtmark",
+       "lat": 58.6909,
+       "lon": 17.1189,
+       "personer": 83,
+       "besok": 429
+      },
+      {
+       "namn": "Svanviken",
+       "lat": 58.737,
+       "lon": 16.971,
+       "personer": 83,
+       "besok": 321
+      },
+      {
+       "namn": "Svandammen",
+       "lat": 58.7477,
+       "lon": 17.0111,
+       "personer": 74,
+       "besok": 198
+      },
+      {
+       "namn": "Ängstugeområdet",
+       "lat": 58.7514,
+       "lon": 17.0775,
+       "personer": 67,
+       "besok": 368
+      },
+      {
+       "namn": "Bryngelstorp",
+       "lat": 58.7511,
+       "lon": 17.0584,
+       "personer": 61,
+       "besok": 557
+      },
+      {
+       "namn": "Marsäng",
+       "lat": 58.6813,
+       "lon": 16.9645,
+       "personer": 61,
+       "besok": 396
+      }
+     ]
+    }
    }
   }
  ]

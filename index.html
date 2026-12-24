@@ -735,7 +735,7 @@
   <!-- Topplistor: observatörer och platser i ett område (data/topp.json, tools/topplistor.py) -->
   <section class="page-topp" id="pageTopp">
     <div class="senhead"><button class="artbak" id="toppBak" type="button">‹ Tillbaka</button><h1>Topplistor</h1><small id="toppSub"></small></div>
-    <div class="seg" id="toppTid" role="group" aria-label="Tid"><button data-v="iar">I år</button><button data-v="alla">Någonsin</button></div>
+    <div class="seg" id="toppTid" role="group" aria-label="Tid"><button data-v="vecka">Vecka</button><button data-v="manad">Månad</button><button data-v="iar">I år</button></div>
     <div class="toppgrid">
       <section class="card homecard"><h2>Observatörer <small id="toppAntal"></small></h2>
         <div class="seg" id="toppMatt" role="group" aria-label="Rankas efter"><button data-v="arter">Flest arter</button><button data-v="fynd">Flest obsar</button></div>
@@ -3759,9 +3759,9 @@ function renderFresh() {
   return true;
 }
 // ---- Topplistor (#topplistor): observatörer och platser i ett område ----
-// data/topp.json räknas fram på Macen: "någonsin" är för många fynd för att räkna här. Bara förnamn finns i filen.
+// data/topp.json räknas fram på Macen. Där heter alla förnamn + den art de rapporterat flest gånger, aldrig sina hela namn.
 let toppFran = false, toppData = null, toppKarta = null, toppLager = null, toppMark = [];
-const toppVal = { tid: 'iar', matt: 'arter' };
+const toppVal = { tid: 'vecka', matt: 'arter' };
 $('toppBak').onclick = () => { if (toppFran) history.back(); else location.hash = '#visualiseringar'; };
 for (const [id, k] of [['toppTid', 'tid'], ['toppMatt', 'matt']]) $(id).onclick = e => {
   const b = e.target.closest('button'); if (!b || toppVal[k] === b.dataset.v) return;
@@ -3776,7 +3776,7 @@ async function visaTopp() {
   if (document.body.dataset.page === 'topp') ritaTopp(true);
 }
 function ritaTopp(platser) {
-  const o = toppData.omraden[0], d = o[toppVal.tid], rad = (nr, namn, v, max, sub = '') =>
+  const o = toppData.omraden[0], d = o.tider[toppVal.tid], rad = (nr, namn, v, max, sub = '') =>
     `<li><span class="nr">${nr}</span><span class="nm">${esc(namn)}${sub ? `<small>${sub}</small>` : ''}</span><span class="bar"><i style="width:${v / max * 100}%;animation-delay:${nr * 25}ms"></i></span><span class="cnt">${fmtN(v)}</span></li>`;
   for (const [id, k] of [['toppTid', 'tid'], ['toppMatt', 'matt']]) $(id).querySelectorAll('button').forEach(b => { const on = b.dataset.v === toppVal[k]; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
   $('toppSub').textContent = `${o.namn} · ${o.km} km`;
@@ -3784,10 +3784,14 @@ function ritaTopp(platser) {
   const folk = d.observatorer[toppVal.matt];
   // lika resultat ger samma placering
   $('toppFolk').innerHTML = folk.map(([n, v]) => rad(1 + folk.findIndex(x => x[1] === v), n, v, folk[0][1])).join('');
-  $('toppNot').textContent = `Fåglar rapporterade till Artportalen, ${toppVal.tid === 'iar' ? o.ar : 'alla år'}. ${fmtN(d.fynd)} fynd, räknade ${dayText(toppData.hamtat)}. Alla som var med vid fyndet räknas.`;
+  const dat = t => `${+t.slice(8, 10)} ${MON[+t.slice(5, 7) - 1]}`;
+  $('toppNot').textContent = `Fåglar rapporterade till Artportalen ${dat(d.fran)}–${dat(toppData.hamtat)} ${toppData.hamtat.slice(0, 4)}, ${fmtN(d.fynd)} fynd. Alla som var med vid fyndet räknas. Efternamnet är den art personen rapporterat flest gånger det senaste året.`;
   if (!platser) return;
   const max = Math.max(...d.platser.map(p => p.personer));
-  $('toppPlatser').innerHTML = d.platser.map((p, i) => rad(i + 1, p.namn, p.personer, max, `${fmtN(p.besok)} besök`)).join('');
+  $('toppMap').hidden = !d.platser.length;
+  $('toppPlatser').innerHTML = d.platser.map((p, i) => rad(i + 1, p.namn, p.personer, max, `${fmtN(p.besok)} besök`)).join('') || '<li class="muted">Ingen plats har haft tillräckligt många besökare.</li>';
+  toppMark = [];
+  if (!d.platser.length) return;
   if (!toppKarta) {
     toppKarta = L.map('toppMap', { zoomControl: !touchOnly, dragging: !touchOnly, zoomSnap: .25, maxZoom: 17 });
     toppKarta.attributionControl.setPrefix(false); bakgrundskarta(toppKarta); mjukZoom(toppKarta, { medCtrl: true });
