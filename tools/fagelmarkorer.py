@@ -35,12 +35,13 @@ VANSTER = {"arta", "artsangare", "backsvala", "bandelkorsnabb", "bergfink", "bla
            "notskrika", "ortolansparv", "pilfink", "pungmes", "ringtrast", "rodhake", "rodspov",
            "rodstrupig-piplarka", "rorsangare", "rosenfink", "sadgas", "sanglarka", "savsangare", "sidensvans",
            "silltrut", "silvertarna", "sjoorre", "skarpiplarka", "skarsnappa", "skata", "skogsduva", "skrantarna",
-           "smasnappa", "smaspov", "smatarna", "snatterand", "snosparv", "sparvuggla", "spetsbergsgas", "spillkraka",
+           "smasnappa", "smaspov", "smatarna", "snatterand", "snosparv", "sparvuggla", "spillkraka",
            "steglits", "stenfalk", "stenknack", "stjartmes", "storre-hackspett", "svart-stork",
            "svarthakad-buskskvatta", "svarthatta", "svartmes", "talgoxe", "talltita", "taltrast", "tofsmes",
            "tofsvipa", "tornuggla", "tradgardstradkrypare", "tradkrypare", "tradpiplarka", "trastsangare",
-           "tretaig-hackspett", "varfagel", "vitryggig-hackspett"}
-HOGER = {"agretthager", "alfagel", "angshok", "angspiplarka", "bergand", "berglarka", "berguv", "bivrak",
+           "varfagel", "vitryggig-hackspett"}
+HOGER = {"aftonfalk", "mandarinand", "rodhalsad-gas", "rodhuvad-dykand", "stapphok", "stripgas", "tajgasangare", "tundragas",
+         "aftonfalk", "agretthager", "alfagel", "angshok", "angspiplarka", "bergand", "berglarka", "berguv", "bivrak",
          "bjorktrast", "blasand", "brun-karrhok", "brunand", "brushane", "busksangare", "buskskvatta", "dalripa",
          "domherre", "dubbelbeckasin", "dubbeltrast", "duvhok", "ejder", "enkelbeckasin", "faltpiplarka", "fasan",
          "fiskgjuse", "fiskmas", "fisktarna", "fjallabb", "fjallgas", "fjallripa", "fjalluggla", "forsarla",
@@ -49,23 +50,23 @@ HOGER = {"agretthager", "alfagel", "angshok", "angspiplarka", "bergand", "bergla
          "hoksangare", "hornuggla", "hussvala", "jaktfalk", "jarnsparv", "jarpe", "jorduggla", "kaja", "kanadagas",
          "karrsangare", "kattuggla", "kentsk-tarna", "knipa", "knolsvan", "koltrast", "kornsparv", "korp", "kricka",
          "kungsfiskare", "kungsorn", "kustpipare", "ladusvala", "larkfalk", "lundsangare", "mindre-sangsvan",
-         "myrsnappa", "myrspov", "naktergal", "nattskarra", "notkraka", "notvacka", "ormvrak", "orre", "parluggla",
-         "pilgrimsfalk", "prutgas", "raka", "rapphona", "ringduva", "rod-glada", "rodbena", "rodstjart",
+         "mandarinand", "myrsnappa", "myrspov", "naktergal", "nattskarra", "notkraka", "notvacka", "ormvrak", "orre", "parluggla",
+         "pilgrimsfalk", "prutgas", "raka", "rapphona", "ringduva", "rod-glada", "rodbena", "rodhuvad-dykand", "rodhalsad-gas", "rodstjart",
          "rodvingetrast", "rordrom", "rorhona", "roskarl", "sadesarla", "salskrake", "sandlopare", "sangsvan",
          "savsparv", "sillgrissla", "skaggdopping", "skaggmes", "skarflacka", "skedand", "skogssnappa", "skrattmas",
          "slaguggla", "smadopping", "smaflackig-sumphona", "smalnabbad-simsnappa", "smalom", "smaskrake",
-         "sommargylling", "sothona", "sparvhok", "spovsnappa", "stadsduva", "stare", "stenskvatta", "stjartand",
-         "storlom", "storre-korsnabb", "storre-strandpipare", "storskarv", "storskrake", "storspov", "strandskata",
+         "sommargylling", "sothona", "sparvhok", "spovsnappa", "stapphok", "stripgas", "stadsduva", "stare", "stenskvatta", "stjartand",
+         "spetsbergsgas", "storlom", "storre-korsnabb", "storre-strandpipare", "storskarv", "storskrake", "storspov", "strandskata",
          "stromstare", "svart-rodstjart", "svarta", "svarthakedopping", "svarthalsad-dopping", "svartsnappa",
-         "svarttarna", "svartvit-flugsnappare", "tallbit", "tjader", "tobisgrissla", "toppskarv", "tordmule",
+         "svarttarna", "svartvit-flugsnappare", "tajgasangare", "tallbit", "tjader", "tobisgrissla", "toppskarv", "tordmule",
          "tornfalk", "tornsangare", "tornseglare", "tornskata", "tradgardssangare", "tradlarka", "trana",
-         "tretaig-mas", "turkduva", "vaktel", "vassangare", "vattenrall", "videsparv", "vigg", "vinterhampling",
+         "tretaig-hackspett", "tretaig-mas", "tundragas", "turkduva", "vaktel", "vassangare", "vattenrall", "videsparv", "vigg", "vinterhampling",
          "vit-stork", "vitkindad-gas"}
 
-VANSTER_DJUR = {"akergroda", "atlig-groda", "bisam", "brunbjorn", "brunratta", "buskmus", "dovhjort", "dvargnabbmus",
-                "falthare", "grasiding", "gravling", "hasselsnok", "igelkott", "iller", "jarv", "knubbsal",
+VANSTER_DJUR = {"akergroda", "atlig-groda", "bisam", "brunbjorn", "brunratta", "dovhjort", "dvargnabbmus",
+                "falthare", "grasiding", "gravling", "hasselsnok", "igelkott", "iller", "knubbsal",
                 "kopparodla", "lappnabbmus", "lokgroda", "lovgroda", "mardhund", "mindre-dvargnabbmus",
-                "mindre-skogsmus", "mindre-vattensalamander", "mullvad", "radjur", "sandodla", "skogshare",
+                "mindre-skogsmus", "mullvad", "radjur", "skogshare",
                 "skogslammel", "skogsmard", "skogssork", "smavessla", "strandpadda", "tumlare", "varg", "vattensork"}   # däggdjur, grod- och kräldjur
 # Övriga djur tittar åt höger eller rakt fram.
 
@@ -119,11 +120,12 @@ def main():
                 continue
             if mapp == "fagelmarkorer" and f.stem not in VANSTER | HOGER:
                 print("OBS:", f.name, "står inte i VANSTER eller HOGER, läggs in som den är", file=sys.stderr)
-            im = Image.open(f).convert("RGBA")
+            egen = f.parent.parent / "egna/32px" / f.name   # ritad av tools/rita_groddjur.py, tittar redan åt höger
+            im = Image.open(egen if egen.exists() else f).convert("RGBA")
             if im.size != (32, 32):
                 print("hoppar över", f.name, im.size, "(ska vara 32 × 32)", file=sys.stderr)
                 continue
-            if f.stem in (VANSTER if mapp == "fagelmarkorer" else VANSTER_DJUR):
+            if not egen.exists() and f.stem in (VANSTER if mapp == "fagelmarkorer" else VANSTER_DJUR):
                 im = ImageOps.mirror(im)
             im.save(UT / f"{nyckel[f.stem]}.png", optimize=True)
             med_kant(im).save(UT / f"{nyckel[f.stem]}-karta.png", optimize=True)
